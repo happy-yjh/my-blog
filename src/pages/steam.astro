@@ -288,7 +288,20 @@ const favoriteGames = [
 				background: rgba(255, 255, 255, 0.1);
 			}
 		</style>
-	</head>
+	<style>
+ body{background:var(--bg-color)!important;color:var(--text-color)!important}
+ main{width:min(1040px,calc(100% - 3rem));margin:0 auto!important;padding:4.5rem 0 2rem!important}
+ .glass-card{background:transparent!important;border:0!important;border-bottom:2px solid var(--heading-color);border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0 0 2.5rem!important}
+ .name{font-size:clamp(2.6rem,6vw,4.5rem)!important;color:var(--heading-color)!important}
+ .fav-card,.game-pill{background:transparent!important;border:0!important;border-bottom:1px solid var(--card-border)!important;border-radius:0!important;box-shadow:none!important}
+ .fav-card:hover,.game-pill:hover{transform:none!important}
+ .steam-link-btn{border-radius:999px!important}
+ .user-meta,.recent-title,.section-header,.fav-meta,.game-pill-time{color:var(--muted)!important}
+ .fav-info,.game-pill-name,.steam-link-btn{color:var(--heading-color)!important}
+ .avatar-box{background:var(--code-bg)!important}
+ @media(max-width:640px){main{width:calc(100% - 2rem)}}
+</style>
+</head>
 	<body>
 		<Header />
 		<main>

@@ -123,12 +123,24 @@ const categories = [
 				color: #94a3b8; /* 浅灰白字 */
 			}
 		</style>
-	</head>
+	<style>
+ main{width:min(1040px,calc(100% - 3rem))!important;margin:0 auto!important}
+ .page-header{padding:4.5rem 0 2.5rem;border-bottom:2px solid var(--heading-color);margin-bottom:3rem}
+ .page-header h1{font-size:clamp(2.6rem,6vw,4.5rem)}
+ .group-title{border:0!important;padding:0!important;font-size:1.5rem}
+ .links-grid{gap:0!important;border-top:1px solid var(--card-border)}
+ .link-card{background:transparent!important;border:0!important;border-bottom:1px solid var(--card-border)!important;border-radius:0!important;box-shadow:none!important;padding:1.4rem .5rem!important}
+ .link-card:hover{transform:none!important}
+ .link-name{font-family:var(--serif);font-size:1.25rem}
+ .link-card:hover .link-name{color:var(--accent)}
+ @media(max-width:640px){main{width:calc(100% - 2rem)!important}}
+</style>
+</head>
 	<body>
 		<Header />
 		<main>
 			<div class="page-header">
-				<h1>🌐 网站推荐</h1>
+				<div class="eyebrow">Index</div><h1>网站推荐</h1>
 				<p>记录与分享值得收藏的技术文档、实用工具与设计灵感。</p>
 			</div>
 

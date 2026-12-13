@@ -346,7 +346,19 @@ try {
 				}
 			}
 		</style>
-	</head>
+	<style>
+ body{background:var(--bg-color)!important;color:var(--text-color)!important}
+ main{width:min(1040px,calc(100% - 3rem));margin:0 auto!important;padding:4.5rem 0 2rem!important}
+ .page-header{border-bottom:2px solid var(--heading-color);padding-bottom:2.5rem;margin-bottom:3rem}
+ .page-title{font-size:clamp(2.6rem,6vw,4.5rem)!important;color:var(--heading-color)!important}
+ .douban-card{background:transparent!important;border:0!important;border-bottom:1px solid var(--card-border)!important;border-radius:0!important;box-shadow:none!important}
+ .douban-card:hover{transform:none!important}
+ .douban-cover{border-radius:0!important;filter:saturate(.82)}
+ .douban-card:hover .douban-cover{filter:none}
+ .item-title{font-family:var(--serif)}
+ @media(max-width:640px){main{width:calc(100% - 2rem)}}
+</style>
+</head>
 	<body>
 		<Header />
 		<main>

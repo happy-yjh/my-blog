@@ -56,8 +56,8 @@ const { title, description, image = FallbackImage } = Astro.props;
 		if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
 			return localStorage.getItem('theme');
 		}
-		// 默认暗色模式，符合整体毛玻璃极客质感
-		return 'dark';
+		// 默认跟随系统，极简编辑风以浅色纸面为第一印象
+		return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 	})();
 
 	if (theme === 'dark') {

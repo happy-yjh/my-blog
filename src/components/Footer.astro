@@ -3,7 +3,7 @@ const today = new Date();
 ---
 
 <footer>
-	<p>&copy; {today.getFullYear()} 浪浪山小鱼. All rights reserved.</p>
+	<p>© {today.getFullYear()} 浪浪山小鱼 · 记录、整理、慢慢生长</p>
 	<div class="social-links">
 		<a href="https://github.com/happy-yjh" target="_blank" rel="noopener noreferrer" class="github-link">
 			<span class="sr-only">GitHub</span>
@@ -17,28 +17,7 @@ const today = new Date();
 </footer>
 
 <style>
-	footer {
-		padding: 2.5em 1em;
-		text-align: center;
-		color: var(--text-color);
-		border-top: 1px solid var(--card-border);
-		margin-top: 3rem;
-	}
-	footer p {
-		margin: 0 0 0.8em 0;
-		font-size: 0.95rem;
-	}
-	.social-links {
-		display: flex;
-		justify-content: center;
-	}
-	.github-link {
-		color: var(--text-color);
-		display: inline-flex;
-		align-items: center;
-		text-decoration: none;
-	}
-	.github-link:hover {
-		color: var(--accent);
-	}
+ footer { width:min(1040px,calc(100% - 3rem)); margin:5rem auto 0; padding:2rem 0 3rem; border-top:2px solid var(--heading-color); display:flex; justify-content:space-between; align-items:center; gap:1rem; color:var(--muted); font-size:.88rem; }
+ footer p{margin:0}.social-links{display:flex}.github-link{color:var(--muted);display:inline-flex}.github-link:hover{color:var(--accent)}
+ @media(max-width:640px){footer{width:calc(100% - 2rem)}}
 </style>
