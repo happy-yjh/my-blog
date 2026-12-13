@@ -41,17 +41,18 @@ if (otherItems.length) doubanGroups.push({status:'其他', items: otherItems});
  .actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.5rem}
  .btn{border:1px solid var(--card-border);background:var(--surface);border-radius:999px;padding:.55rem 1.2rem;text-decoration:none;font-size:.92rem}
  .btn:hover{border-color:var(--accent);color:var(--accent)}
- .douban{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
- .group-title{display:flex;align-items:center;gap:.8rem;margin:2rem 0 1rem;font-size:1.25rem}
+ .douban{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+ .group-title{display:flex;align-items:center;gap:.8rem;margin:1.6rem 0 .8rem;font-size:1.25rem}
  .group-title::after{content:"";flex:1;border-top:1px solid var(--card-border)}
  .group-count{color:var(--muted);font-size:.85rem;font-weight:400}
- .dcard{display:flex;gap:1rem;border:1px solid var(--card-border);border-radius:16px;background:var(--surface);padding:1rem;text-decoration:none;transition:.2s}
+ .dcard{display:flex;gap:.8rem;border:1px solid var(--card-border);border-radius:14px;background:var(--surface);padding:.7rem;text-decoration:none;transition:.2s}
  .dcard:hover{transform:translateY(-3px);border-color:var(--accent)}
- .poster{flex:0 0 72px;height:100px;border-radius:10px;object-fit:cover;background:linear-gradient(150deg,#1479d6,#38bdf8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.6rem;font-weight:800}
- .dcard h3{margin:.2rem 0 .35rem;font-size:1.05rem}
+ .poster{flex:0 0 52px;height:72px;border-radius:10px;object-fit:cover;background:linear-gradient(150deg,#1479d6,#38bdf8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.6rem;font-weight:800}
+ .dcard h3{margin:.15rem 0 .25rem;font-size:.98rem;line-height:1.35}
  .tag{display:inline-block;font-size:.75rem;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:.12rem .6rem}
  .stars{color:#f59e0b;font-size:.85rem;letter-spacing:.15em}
- .comment,.date{color:var(--muted);font-size:.88rem;margin:.3rem 0 0}
+ .comment,.date{color:var(--muted);font-size:.84rem;margin:.2rem 0 0}
+ .comment{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
  .cache-note{color:var(--muted);font-size:.85rem}
  @media(max-width:700px){main{width:calc(100% - 2rem)}.intro{grid-template-columns:1fr;padding-top:3rem}.avatar{width:88px;height:88px}.games,.fav,.douban{grid-template-columns:1fr}}
 </style>
