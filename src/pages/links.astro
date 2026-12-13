@@ -164,6 +164,13 @@ const categories = [
  .lane-card .link-name{font-size:1.05rem;font-weight:700}
  .lane-card .link-desc{color:var(--muted);font-size:.86rem}
  .lane-hint{color:var(--muted);font-size:.85rem;margin:-1.6rem 0 2.4rem}
+
+ .mega-card{border:1px solid var(--card-border);border-radius:22px;background:var(--surface);padding:1.4rem 0;box-shadow:0 18px 44px rgba(11,31,51,.06)}
+ .mega-row{display:grid;grid-template-columns:8.5rem 1fr;align-items:center;gap:.5rem;padding:.7rem 0}
+ .mega-row + .mega-row{border-top:1px dashed var(--card-border)}
+ .mega-label{font-weight:800;font-size:1.02rem;padding-left:1.4rem;color:var(--heading-color)}
+ .mega-card .lane{border:0;border-radius:0;background:transparent;padding:.4rem 0}
+ @media(max-width:640px){.mega-row{grid-template-columns:1fr}.mega-label{padding-left:1.1rem}}
  @media(max-width:640px){main{width:calc(100% - 2rem)!important}.lane-card{min-width:160px}}
 </style>
 </head>
@@ -176,21 +183,23 @@ const categories = [
 				<p class="lane-hint" style="margin:.6rem 0 0">站点像弹幕一样循环滚动，悬停暂停，点击直达。</p>
 			</div>
 
-			{categories.map((group, gi) => (
-				<section class="group-section">
-					<div class="group-title">{group.title}</div>
-					<div class="lane">
-						<div class="lane-track" style={`animation-duration:${26 + gi * 7}s`}>
-							{[...group.links, ...group.links].map((item) => (
-								<a href={item.url} target="_blank" rel="noopener noreferrer" class="lane-card">
-									<span class="link-name">{item.name} ↗</span>
-									<span class="link-desc">{item.desc}</span>
-								</a>
-							))}
+			<div class="mega-card">
+				{categories.map((group, gi) => (
+					<div class="mega-row">
+						<div class="mega-label">{group.title}</div>
+						<div class="lane">
+							<div class="lane-track" style={`animation-duration:${26 + gi * 7}s`}>
+								{[...group.links, ...group.links].map((item) => (
+									<a href={item.url} target="_blank" rel="noopener noreferrer" class="lane-card">
+										<span class="link-name">{item.name} ↗</span>
+										<span class="link-desc">{item.desc}</span>
+									</a>
+								))}
+							</div>
 						</div>
 					</div>
-				</section>
-			))}
+				))}
+			</div>
 		</main>
 		<Footer />
 	</body>
