@@ -20,14 +20,20 @@ const tools = [
 <style>
  main{width:min(1040px,calc(100% - 3rem));margin:0 auto}
  .tool-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2.5rem}
- .tool-card{border:1px solid var(--card-border);border-radius:16px;background:var(--surface);padding:1.2rem;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:.2s}
- .tool-card:hover{transform:translateY(-3px);border-color:var(--accent)}
- .tool-card.active{border-color:var(--accent);background:var(--accent-soft)}
- .tool-card .icon{font-size:1.7rem}
+ .tool-card{position:relative;overflow:hidden;border:1px solid var(--card-border);border-radius:18px;background:var(--surface);padding:1.3rem;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:.25s}
+ .tool-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent-soft),transparent 55%);opacity:0;transition:.25s}
+ .tool-card>*{position:relative}
+ .tool-card:hover{transform:translateY(-5px);border-color:var(--accent);box-shadow:0 16px 34px rgba(20,121,214,.16)}
+ .tool-card:hover::before{opacity:1}
+ .tool-card:hover .icon{transform:scale(1.18) rotate(-6deg)}
+ .tool-card.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 12px 28px rgba(20,121,214,.18)}
+ .tool-card.active::after{content:'使用中';position:absolute;top:.8rem;right:.8rem;font-size:.72rem;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:.15rem .6rem}
+ .tool-card .icon{font-size:1.9rem;display:inline-block;transition:.25s;filter:drop-shadow(0 4px 8px rgba(20,121,214,.25))}
  .tool-card h3{margin:.5rem 0 .25rem;font-size:1rem}
  .tool-card p{margin:0;color:var(--muted);font-size:.85rem}
- .panel{display:none;border-top:2px solid var(--heading-color);padding:2rem 0 3rem}
- .panel.active{display:block}
+ .panel{display:none;border:1px solid var(--card-border);border-radius:22px;background:var(--surface);padding:2rem;margin-bottom:3rem;box-shadow:0 18px 44px rgba(11,31,51,.06)}
+ .panel.active{display:block;animation:panel-in .35s ease}
+ @keyframes panel-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
  .panel h2{margin:0 0 1.2rem;font-size:1.6rem}
  textarea,input[type=text],input[type=number]{width:100%;padding:.9rem 1rem;border:1px solid var(--card-border);border-radius:12px;background:var(--surface);color:var(--heading-color);font:inherit}
  textarea{min-height:180px;resize:vertical;line-height:1.7;font-family:var(--mono);font-size:.92rem}
