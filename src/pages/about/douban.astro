@@ -6,7 +6,11 @@ import { SITE_TITLE } from '../../consts';
 import { getDoubanItems } from '../../lib/douban';
 const { items: doubanItems } = await getDoubanItems();
 const groupOrder = ['看过','想看'];
-const doubanGroups = groupOrder.map(status=>({status, items: doubanItems.filter(i=>i.status===status)})).filter(g=>g.items.length);
+const doubanGroups = groupOrder.map(status=>{
+ const items = doubanItems.filter(i=>i.status===status);
+ const years = [...new Set(items.map(i=>i.date.slice(0,4)))].sort().reverse().map(year=>({year, items:items.filter(i=>i.date.startsWith(year))}));
+ return {status, items, years};
+}).filter(g=>g.items.length);
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -27,6 +31,8 @@ const doubanGroups = groupOrder.map(status=>({status, items: doubanItems.filter(
  .group-title{display:flex;align-items:center;gap:.8rem;margin:1.6rem 0 .8rem;font-size:1.25rem}
  .group-title::after{content:"";flex:1;border-top:1px solid var(--card-border)}
  .group-count{color:var(--muted);font-size:.85rem;font-weight:400}
+ .year-title{display:flex;align-items:center;gap:.8rem;margin:1.4rem 0 .9rem;font-size:1.05rem;color:var(--accent)}
+ .year-title::after{content:"";flex:1;border-top:1px dashed var(--card-border)}
  summary.group-title{cursor:pointer;list-style:none}
  summary.group-title::-webkit-details-marker{display:none}
  summary.group-title::before{content:"▸";color:var(--accent)}
@@ -47,30 +53,40 @@ const doubanGroups = groupOrder.map(status=>({status, items: doubanItems.filter(
   group.status==='想看' ? (
   <details>
    <summary class="group-title">{group.status}<span class="group-count">{group.items.length} 条，点击展开</span></summary>
-   <div class="douban">
-    {group.items.map(item=>(
-     <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
-      {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
-      <div><span class="tag">{item.status}</span><h3>{item.title}</h3>
-      {item.stars>0 && <div class="stars">{'★'.repeat(item.stars)}{'☆'.repeat(5-item.stars)} <span>{item.rating}</span></div>}
-      <p class="date">标记于 {item.date}</p></div>
-     </a>
-    ))}
-   </div>
+   {group.years.map(y=>(
+    <>
+     <h4 class="year-title">{y.year} 年<span class="group-count">{y.items.length} 条</span></h4>
+     <div class="douban">
+      {y.items.map(item=>(
+       <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
+        {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
+        <div><span class="tag">{item.status}</span><h3>{item.title}</h3>
+        {item.stars>0 && <div class="stars">{'★'.repeat(item.stars)}{'☆'.repeat(5-item.stars)} <span>{item.rating}</span></div>}
+        <p class="date">标记于 {item.date}</p></div>
+       </a>
+      ))}
+     </div>
+    </>
+   ))}
   </details>
   ) : (
   <>
    <h3 class="group-title">{group.status}<span class="group-count">{group.items.length} 条</span></h3>
-   <div class="douban">
-    {group.items.map(item=>(
-     <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
-      {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
-      <div><span class="tag">{item.status}</span><h3>{item.title}</h3>
-      {item.stars>0 && <div class="stars">{'★'.repeat(item.stars)}{'☆'.repeat(5-item.stars)} <span>{item.rating}</span></div>}
-      <p class="date">标记于 {item.date}</p></div>
-     </a>
-    ))}
-   </div>
+   {group.years.map(y=>(
+    <>
+     <h4 class="year-title">{y.year} 年<span class="group-count">{y.items.length} 条</span></h4>
+     <div class="douban">
+      {y.items.map(item=>(
+       <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
+        {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
+        <div><span class="tag">{item.status}</span><h3>{item.title}</h3>
+        {item.stars>0 && <div class="stars">{'★'.repeat(item.stars)}{'☆'.repeat(5-item.stars)} <span>{item.rating}</span></div>}
+        <p class="date">标记于 {item.date}</p></div>
+       </a>
+      ))}
+     </div>
+    </>
+   ))}
   </>
   )
  ))}
