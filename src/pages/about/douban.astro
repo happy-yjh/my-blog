@@ -1,0 +1,96 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { SITE_TITLE } from '../../consts';
+import { getDoubanItems } from '../../lib/douban';
+const { items: doubanItems } = await getDoubanItems();
+const groupOrder = ['看过','想看'];
+const doubanGroups = groupOrder.map(status=>{
+ const items = doubanItems.filter(i=>i.status===status);
+ const years = [...new Set(items.map(i=>i.date.slice(0,4)))].sort().reverse().map(year=>({year, items:items.filter(i=>i.date.startsWith(year))}));
+ return {status, items, years};
+}).filter(g=>g.items.length);
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<BaseHead title={`豆瓣书影音 - ${SITE_TITLE}`} description="浪浪山小鱼的已看和想看" />
+<style>
+ main{width:min(1040px,calc(100% - 3rem));margin:0 auto;padding-bottom:3rem}
+ .back{color:var(--accent);text-decoration:none;font-size:.92rem}
+ .douban{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:1.1rem .9rem}
+ .dcard{display:block;text-decoration:none;transition:.2s}
+ .dcard:hover{transform:translateY(-4px)}
+ .dcard:hover .poster{border-color:var(--accent);box-shadow:0 14px 30px rgba(20,121,214,.2)}
+ .poster{width:100%;aspect-ratio:2/3;border-radius:14px;object-fit:cover;border:1px solid var(--card-border);background:linear-gradient(150deg,#1479d6,#38bdf8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.4rem;font-weight:800;transition:.2s}
+ .dcard h3{margin:.55rem 0 .2rem;font-size:.94rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .tag{display:inline-block;font-size:.75rem;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:.12rem .6rem}
+ .stars{color:#f59e0b;font-size:.85rem;letter-spacing:.15em}
+ .date{color:var(--muted);font-size:.84rem;margin:.2rem 0 0}
+ .group-title{display:flex;align-items:center;gap:.8rem;margin:1.6rem 0 .8rem;font-size:1.25rem}
+ .group-title::after{content:"";flex:1;border-top:1px solid var(--card-border)}
+ .group-count{color:var(--muted);font-size:.85rem;font-weight:400}
+ .year-title{display:flex;align-items:center;gap:.8rem;margin:1.4rem 0 .9rem;font-size:1.05rem;color:var(--accent)}
+ .year-title::after{content:"";flex:1;border-top:1px dashed var(--card-border)}
+ summary.group-title{cursor:pointer;list-style:none}
+ summary.group-title::-webkit-details-marker{display:none}
+ summary.group-title::before{content:"▸";color:var(--accent)}
+ details[open] summary.group-title::before{content:"▾"}
+ @media(max-width:700px){main{width:calc(100% - 2rem)}}
+</style>
+</head>
+<body>
+<Header />
+<main>
+ <section class="page-intro">
+  <a class="back" href="/about">← 返回关于我</a>
+  <div class="eyebrow" style="margin-top:1rem">Movies & Books</div>
+  <h1>豆瓣书影音</h1>
+  <p>已看 {doubanGroups[0]?.items.length ?? 0} 条，想看 {doubanGroups[1]?.items.length ?? 0} 条，海报墙浏览。</p>
+ </section>
+ {doubanGroups.map(group=>(
+  group.status==='想看' ? (
+  <details>
+   <summary class="group-title">{group.status}<span class="group-count">{group.items.length} 条，点击展开</span></summary>
+   {group.years.map(y=>(
+    <>
+     <h4 class="year-title">{y.year} 年<span class="group-count">{y.items.length} 条</span></h4>
+     <div class="douban">
+      {y.items.map(item=>(
+       <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
+        {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
+        <div><span class="tag">{item.status}</span><h3>{item.title}</h3>
+        {item.stars>0 && <div class="stars">{'★'.repeat(item.stars)}{'☆'.repeat(5-item.stars)} <span>{item.rating}</span></div>}
+        <p class="date">标记于 {item.date}</p></div>
+       </a>
+      ))}
+     </div>
+    </>
+   ))}
+  </details>
+  ) : (
+  <>
+   <h3 class="group-title">{group.status}<span class="group-count">{group.items.length} 条</span></h3>
+   {group.years.map(y=>(
+    <>
+     <h4 class="year-title">{y.year} 年<span class="group-count">{y.items.length} 条</span></h4>
+     <div class="douban">
+      {y.items.map(item=>(
+       <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
+        {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
+        <div><span class="tag">{item.status}</span><h3>{item.title}</h3>
+        {item.stars>0 && <div class="stars">{'★'.repeat(item.stars)}{'☆'.repeat(5-item.stars)} <span>{item.rating}</span></div>}
+        <p class="date">标记于 {item.date}</p></div>
+       </a>
+      ))}
+     </div>
+    </>
+   ))}
+  </>
+  )
+ ))}
+</main>
+<Footer />
+</body>
+</html>
