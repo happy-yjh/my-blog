@@ -18,6 +18,16 @@ for (let d=new Date(start); d<=today; d.setDate(d.getDate()+1)) {
 }
 const yearCounts = [...new Set(doubanItems.map(i=>i.date.slice(0,4)))].sort().map(y=>({year:y, count:doubanItems.filter(i=>i.date.startsWith(y)).length}));
 const maxYear = Math.max(...yearCounts.map(y=>y.count));
+let ghCells = [];
+let ghTotal = '';
+try {
+  const res = await fetch('https://github.com/users/happy-yjh/contributions', { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000) });
+  const html = await res.text();
+  ghCells = [...html.matchAll(/data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d)"/g)].map(m => ({ date: m[1], level: Number(m[2]) }));
+  const totalMatch = html.match(/([\d,]+)\s+contributions/);
+  ghTotal = totalMatch ? totalMatch[1] : '';
+} catch {}
+
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -83,6 +93,8 @@ const maxYear = Math.max(...yearCounts.map(y=>y.count));
  .year-bar{height:10px;border-radius:99px;background:var(--accent-soft);overflow:hidden}
  .year-bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
  .heat-enter{margin-top:1.4rem;color:var(--accent);font-weight:700}
+ .cell.gh0{background:#ebedf0}.cell.gh1{background:#9be9a8}.cell.gh2{background:#40c463}.cell.gh3{background:#30a14e}.cell.gh4{background:#216e39}
+
  @media(max-width:700px){main{width:calc(100% - 2rem)}.intro{grid-template-columns:1fr;padding-top:3rem}.avatar{width:88px;height:88px}.games,.fav{grid-template-columns:1fr}}
 </style>
 </head>
@@ -99,6 +111,18 @@ const maxYear = Math.max(...yearCounts.map(y=>y.count));
   <img class="avatar" src="/favicon.svg" alt="浪浪山小鱼 Logo" />
  </section>
 
+ <section id="github">
+  <div class="eyebrow">GitHub</div>
+  <h2 class="section-title">GitHub 活动</h2>
+  <p class="section-desc">最近一年的代码贡献{ghTotal && <span>，共 {ghTotal} 次</span>}。</p>
+  <a class="heat-card" href="https://github.com/happy-yjh" target="_blank" rel="noopener noreferrer">
+   <div class="heat-scroll"><div class="heat">
+    {ghCells.map(c=>(<span class={`cell gh${c.level}`} title={c.date}></span>))}
+   </div></div>
+   <div class="heat-legend">少 <span class="cell gh0"></span><span class="cell gh1"></span><span class="cell gh2"></span><span class="cell gh3"></span><span class="cell gh4"></span> 多</div>
+   <div class="heat-enter">去 GitHub 看看 →</div>
+  </a>
+ </section>
  <section id="douban">
   <div class="eyebrow">Movies & Books</div>
   <h2 class="section-title">豆瓣活动</h2>
@@ -116,6 +140,7 @@ const maxYear = Math.max(...yearCounts.map(y=>y.count));
    <div class="heat-enter">查看已看和想看 →</div>
   </a>
  </section>
+
 </main>
 <Footer />
 </body>
