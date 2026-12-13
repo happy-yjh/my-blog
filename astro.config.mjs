@@ -7,6 +7,10 @@ import { defineConfig, fontProviders } from 'astro/config';
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://yandl.space',
+	redirects: {
+		'/steam': '/about#games',
+		'/douban': '/about#douban',
+	},
 	integrations: [mdx(), sitemap()],
 	fonts: [
 		{
