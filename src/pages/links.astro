@@ -6,22 +6,33 @@ import { SITE_TITLE } from '../consts';
 
 const categories = [
 	{
-		title: '常用开发文档',
+		title: '🎮 游戏资讯',
 		links: [
-			{ name: 'Astro 官方中文站', desc: '新一代速度极快的内容型静态网站框架', url: 'https://docs.astro.build/zh-cn/' },
-			{ name: 'Cloudflare 文档', desc: '全球 CDN、边缘计算与安全服务体系', url: 'https://developers.cloudflare.com/' },
-			{ name: 'MDN Web 文档', desc: '最权威前端 HTML、CSS、JS 开发者标准手册', url: 'https://developer.mozilla.org/zh-CN/' },
-			{ name: 'GitHub', desc: '全球开源代码托管与协作平台', url: 'https://github.com/' },
-			{ name: 'Can I use', desc: '快速查询浏览器对前端特性的兼容性支持情况', url: 'https://caniuse.com/' },
+			{ name: 'GameSpot', desc: '老牌游戏评测站，评分严谨', url: 'https://www.gamespot.com/' },
+			{ name: 'PC Gamer', desc: 'PC 游戏专长，硬件与 MOD 也强', url: 'https://www.pcgamer.com/' },
+			{ name: 'Kotaku', desc: '资讯快，游戏文化与趣闻多', url: 'https://kotaku.com/' },
+			{ name: 'VG247', desc: '资讯更新快，指南攻略多', url: 'https://www.vg247.com/' },
+			{ name: 'Gematsu', desc: '日系游戏资讯最全的英文站', url: 'https://www.gematsu.com/' },
 		]
 	},
 	{
-		title: '精选工具与设计资源',
+		title: '🎬 影视书影',
 		links: [
-			{ name: 'Iconify', desc: '汇聚 10 万+ 开源矢量 SVG 图标库', url: 'https://iconify.design/' },
-			{ name: 'Tailwind CSS', desc: '原子化、高效现代化的 CSS 样式方案', url: 'https://tailwindcss.com/' },
-			{ name: 'Squoosh', desc: 'Google 出品的在线图片压缩工具', url: 'https://squoosh.app/' },
-			{ name: 'Bangumi 番组计划', desc: '动画、游戏、图书二次元标记分享平台', url: 'https://bgm.tv' },
+			{ name: 'IMDb', desc: '全球最大影视数据库，Top 250', url: 'https://www.imdb.com/' },
+			{ name: '烂番茄', desc: '影评人新鲜度评分', url: 'https://www.rottentomatoes.com/' },
+			{ name: 'Letterboxd', desc: '影迷片单与短评社区', url: 'https://letterboxd.com/' },
+			{ name: 'TMDB', desc: '影视数据库，海报剧照齐全', url: 'https://www.themoviedb.org/' },
+		]
+	},
+	{
+		title: '💻 开发/学习',
+		links: [
+			{ name: 'GitHub', desc: '代码托管与开源社区', url: 'https://github.com/' },
+			{ name: 'Astro 文档', desc: '本站所用的静态网站框架', url: 'https://docs.astro.build/zh-cn/' },
+			{ name: 'Hacker News', desc: '英文科技资讯与讨论', url: 'https://news.ycombinator.com/' },
+			{ name: 'Kaggle', desc: '数据分析练手与竞赛', url: 'https://www.kaggle.com/' },
+			{ name: '掘金', desc: '中文开发者社区', url: 'https://juejin.cn/' },
+			{ name: 'V2EX', desc: '程序员社区', url: 'https://www.v2ex.com/' },
 		]
 	}
 ];
@@ -30,7 +41,7 @@ const categories = [
 <!doctype html>
 <html lang="zh-CN">
 	<head>
-		<BaseHead title={`网站推荐 - ${SITE_TITLE}`} description="精选实用的开发文档、工具与站长资源导航" />
+		<BaseHead title={`网站推荐 - ${SITE_TITLE}`} description="按兴趣整理的游戏、影视、工具与开发站点推荐" />
 		<style>
 			main {
 				max-width: 860px;
@@ -133,7 +144,34 @@ const categories = [
  .link-card:hover{transform:none!important}
  .link-name{font-family:var(--serif);font-size:1.25rem}
  .link-card:hover .link-name{color:var(--accent)}
- @media(max-width:640px){main{width:calc(100% - 2rem)!important}}
+
+ .danmaku-wrap{position:relative;height:190px;border:1px solid var(--card-border);border-radius:20px;overflow:hidden;margin-bottom:1rem;background:linear-gradient(135deg,var(--accent-soft),transparent 60%),var(--surface)}
+ .danmaku-wrap::after{content:"弹幕区 · 悬停暂停";position:absolute;right:1rem;bottom:.7rem;color:var(--muted);font-size:.78rem}
+ .danmaku{position:absolute;left:100%;white-space:nowrap;font-weight:700;text-shadow:0 1px 0 rgba(255,255,255,.6);animation:fly linear forwards;will-change:transform}
+ .danmaku-wrap:hover .danmaku{animation-play-state:paused}
+ @keyframes fly{to{transform:translateX(calc(-100vw - 100%))}}
+ .danmaku-bar{display:flex;gap:.7rem;margin-bottom:3rem}
+ .danmaku-bar input{flex:1;padding:.65rem 1rem;border:1px solid var(--card-border);border-radius:999px;background:var(--surface);color:var(--heading-color);font:inherit}
+ .danmaku-bar button{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:.65rem 1.4rem;cursor:pointer;font:inherit;font-weight:700}
+ .danmaku-bar button.ghost{background:var(--surface);color:var(--heading-color);border-color:var(--card-border)}
+
+ .lane{overflow:hidden;border:1px solid var(--card-border);border-radius:18px;background:var(--surface);padding:1rem 0;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+ .lane-track{display:flex;gap:1rem;width:max-content;padding:0 .5rem;animation:lane-scroll linear infinite;will-change:transform}
+ .lane:hover .lane-track{animation-play-state:paused}
+ @keyframes lane-scroll{to{transform:translateX(-50%)}}
+ .lane-card{flex:0 0 auto;display:flex;flex-direction:column;gap:.3rem;border:1px solid var(--card-border);border-radius:14px;background:var(--bg,#fff);padding:.9rem 1.2rem;text-decoration:none;min-width:190px;transition:.2s}
+ .lane-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,121,214,.15)}
+ .lane-card .link-name{font-size:1.05rem;font-weight:700}
+ .lane-card .link-desc{color:var(--muted);font-size:.86rem}
+ .lane-hint{color:var(--muted);font-size:.85rem;margin:-1.6rem 0 2.4rem}
+
+ .mega-card{border:1px solid var(--card-border);border-radius:22px;background:var(--surface);padding:1.4rem 0;box-shadow:0 18px 44px rgba(11,31,51,.06)}
+ .mega-row{display:grid;grid-template-columns:8.5rem 1fr;align-items:center;gap:.5rem;padding:.7rem 0}
+ .mega-row + .mega-row{border-top:1px dashed var(--card-border)}
+ .mega-label{font-weight:800;font-size:1.02rem;padding-left:1.4rem;color:var(--heading-color)}
+ .mega-card .lane{border:0;border-radius:0;background:transparent;padding:.4rem 0}
+ @media(max-width:640px){.mega-row{grid-template-columns:1fr}.mega-label{padding-left:1.1rem}}
+ @media(max-width:640px){main{width:calc(100% - 2rem)!important}.lane-card{min-width:160px}}
 </style>
 </head>
 	<body>
@@ -141,22 +179,27 @@ const categories = [
 		<main>
 			<div class="page-header">
 				<div class="eyebrow">Index</div><h1>网站推荐</h1>
-				<p>记录与分享值得收藏的技术文档、实用工具与设计灵感。</p>
+				<p>按兴趣收藏的游戏资讯、影视与开发站点。</p>
+				<p class="lane-hint" style="margin:.6rem 0 0">站点像弹幕一样循环滚动，悬停暂停，点击直达。</p>
 			</div>
 
-			{categories.map((group) => (
-				<section class="group-section">
-					<div class="group-title">{group.title}</div>
-					<div class="links-grid">
-						{group.links.map((item) => (
-							<a href={item.url} target="_blank" rel="noopener noreferrer" class="link-card">
-								<h3 class="link-name">{item.name} ↗</h3>
-								<p class="link-desc">{item.desc}</p>
-							</a>
-						))}
+			<div class="mega-card">
+				{categories.map((group, gi) => (
+					<div class="mega-row">
+						<div class="mega-label">{group.title}</div>
+						<div class="lane">
+							<div class="lane-track" style={`animation-duration:${26 + gi * 7}s`}>
+								{[...group.links, ...group.links].map((item) => (
+									<a href={item.url} target="_blank" rel="noopener noreferrer" class="lane-card">
+										<span class="link-name">{item.name} ↗</span>
+										<span class="link-desc">{item.desc}</span>
+									</a>
+								))}
+							</div>
+						</div>
 					</div>
-				</section>
-			))}
+				))}
+			</div>
 		</main>
 		<Footer />
 	</body>
