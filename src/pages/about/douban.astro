@@ -1,0 +1,80 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { SITE_TITLE } from '../../consts';
+import { getDoubanItems } from '../../lib/douban';
+const { items: doubanItems } = await getDoubanItems();
+const groupOrder = ['看过','想看'];
+const doubanGroups = groupOrder.map(status=>({status, items: doubanItems.filter(i=>i.status===status)})).filter(g=>g.items.length);
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<BaseHead title={`豆瓣书影音 - ${SITE_TITLE}`} description="浪浪山小鱼的已看和想看" />
+<style>
+ main{width:min(1040px,calc(100% - 3rem));margin:0 auto;padding-bottom:3rem}
+ .back{color:var(--accent);text-decoration:none;font-size:.92rem}
+ .douban{display:flex;gap:.7rem;overflow-x:auto;padding-bottom:.6rem;scroll-snap-type:x mandatory}
+ .douban .dcard{flex:0 0 min(320px,82vw);scroll-snap-align:start}
+ .dcard{display:flex;gap:.8rem;border:1px solid var(--card-border);border-radius:14px;background:var(--surface);padding:.7rem;text-decoration:none;transition:.2s}
+ .dcard:hover{transform:translateY(-3px);border-color:var(--accent)}
+ .poster{flex:0 0 52px;height:72px;border-radius:10px;object-fit:cover;background:linear-gradient(150deg,#1479d6,#38bdf8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.6rem;font-weight:800}
+ .dcard h3{margin:.15rem 0 .25rem;font-size:.98rem;line-height:1.35}
+ .tag{display:inline-block;font-size:.75rem;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:.12rem .6rem}
+ .stars{color:#f59e0b;font-size:.85rem;letter-spacing:.15em}
+ .date{color:var(--muted);font-size:.84rem;margin:.2rem 0 0}
+ .group-title{display:flex;align-items:center;gap:.8rem;margin:1.6rem 0 .8rem;font-size:1.25rem}
+ .group-title::after{content:"";flex:1;border-top:1px solid var(--card-border)}
+ .group-count{color:var(--muted);font-size:.85rem;font-weight:400}
+ summary.group-title{cursor:pointer;list-style:none}
+ summary.group-title::-webkit-details-marker{display:none}
+ summary.group-title::before{content:"▸";color:var(--accent)}
+ details[open] summary.group-title::before{content:"▾"}
+ @media(max-width:700px){main{width:calc(100% - 2rem)}}
+</style>
+</head>
+<body>
+<Header />
+<main>
+ <section class="page-intro">
+  <a class="back" href="/about">← 返回关于我</a>
+  <div class="eyebrow" style="margin-top:1rem">Movies & Books</div>
+  <h1>豆瓣书影音</h1>
+  <p>已看 {doubanGroups[0]?.items.length ?? 0} 条，想看 {doubanGroups[1]?.items.length ?? 0} 条，横向滑动浏览。</p>
+ </section>
+ {doubanGroups.map(group=>(
+  group.status==='想看' ? (
+  <details>
+   <summary class="group-title">{group.status}<span class="group-count">{group.items.length} 条，点击展开</span></summary>
+   <div class="douban">
+    {group.items.map(item=>(
+     <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
+      {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
+      <div><span class="tag">{item.status}</span><h3>{item.title}</h3>
+      {item.stars>0 && <div class="stars">{'★'.repeat(item.stars)}{'☆'.repeat(5-item.stars)} <span>{item.rating}</span></div>}
+      <p class="date">标记于 {item.date}</p></div>
+     </a>
+    ))}
+   </div>
+  </details>
+  ) : (
+  <>
+   <h3 class="group-title">{group.status}<span class="group-count">{group.items.length} 条</span></h3>
+   <div class="douban">
+    {group.items.map(item=>(
+     <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
+      {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
+      <div><span class="tag">{item.status}</span><h3>{item.title}</h3>
+      {item.stars>0 && <div class="stars">{'★'.repeat(item.stars)}{'☆'.repeat(5-item.stars)} <span>{item.rating}</span></div>}
+      <p class="date">标记于 {item.date}</p></div>
+     </a>
+    ))}
+   </div>
+  </>
+  )
+ ))}
+</main>
+<Footer />
+</body>
+</html>
