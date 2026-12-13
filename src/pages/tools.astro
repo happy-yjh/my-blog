@@ -19,8 +19,8 @@ const tools = [
 <BaseHead title="在线小工具" description="文本统计、JSON 格式化、时间戳转换、颜色转换等在线小工具集合" />
 <style>
  main{width:min(1040px,calc(100% - 3rem));margin:0 auto}
- .tool-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2.5rem}
- .tool-card{position:relative;overflow:hidden;border:1px solid var(--card-border);border-radius:18px;background:var(--surface);padding:1.3rem;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:.25s}
+ .tool-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin-bottom:2.5rem}
+ .tool-card{position:relative;overflow:hidden;border:1px solid var(--card-border);border-radius:14px;background:var(--surface);padding:.85rem 1rem;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:.25s}
  .tool-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent-soft),transparent 55%);opacity:0;transition:.25s}
  .tool-card>*{position:relative}
  .tool-card:hover{transform:translateY(-5px);border-color:var(--accent);box-shadow:0 16px 34px rgba(20,121,214,.16)}
@@ -28,9 +28,9 @@ const tools = [
  .tool-card:hover .icon{transform:scale(1.18) rotate(-6deg)}
  .tool-card.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 12px 28px rgba(20,121,214,.18)}
  .tool-card.active::after{content:'使用中';position:absolute;top:.8rem;right:.8rem;font-size:.72rem;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:.15rem .6rem}
- .tool-card .icon{font-size:1.9rem;display:inline-block;transition:.25s;filter:drop-shadow(0 4px 8px rgba(20,121,214,.25))}
- .tool-card h3{margin:.5rem 0 .25rem;font-size:1rem}
- .tool-card p{margin:0;color:var(--muted);font-size:.85rem}
+ .tool-card .icon{font-size:1.35rem;display:inline-block;transition:.25s;filter:drop-shadow(0 4px 8px rgba(20,121,214,.25))}
+ .tool-card h3{margin:.35rem 0 .15rem;font-size:.92rem}
+ .tool-card p{margin:0;color:var(--muted);font-size:.78rem}
  .panel{display:none;border:1px solid var(--card-border);border-radius:22px;background:var(--surface);padding:2rem;margin-bottom:3rem;box-shadow:0 18px 44px rgba(11,31,51,.06)}
  .panel.active{display:block;animation:panel-in .35s ease}
  @keyframes panel-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -42,7 +42,7 @@ const tools = [
  .btn{border:1px solid var(--card-border);background:var(--surface);border-radius:999px;padding:.5rem 1.2rem;cursor:pointer;font:inherit;font-size:.92rem;color:var(--heading-color)}
  .btn:hover{border-color:var(--accent);color:var(--accent)}
  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
- .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1.2rem}
+ .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin-top:1.2rem}
  .stat{border:1px solid var(--card-border);border-radius:14px;background:var(--surface);padding:1rem;color:var(--muted);font-size:.88rem}
  .stat b{display:block;font-size:1.9rem;color:var(--heading-color);line-height:1.2}
  .out{font-family:var(--mono);font-size:.92rem;white-space:pre-wrap;word-break:break-all;background:var(--code-bg);color:var(--code-text);border-radius:12px;padding:1rem;min-height:3rem}
