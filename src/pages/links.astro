@@ -144,7 +144,17 @@ const categories = [
  .link-card:hover{transform:none!important}
  .link-name{font-family:var(--serif);font-size:1.25rem}
  .link-card:hover .link-name{color:var(--accent)}
- @media(max-width:640px){main{width:calc(100% - 2rem)!important}}
+
+ .danmaku-wrap{position:relative;height:190px;border:1px solid var(--card-border);border-radius:20px;overflow:hidden;margin-bottom:1rem;background:linear-gradient(135deg,var(--accent-soft),transparent 60%),var(--surface)}
+ .danmaku-wrap::after{content:"弹幕区 · 悬停暂停";position:absolute;right:1rem;bottom:.7rem;color:var(--muted);font-size:.78rem}
+ .danmaku{position:absolute;left:100%;white-space:nowrap;font-weight:700;text-shadow:0 1px 0 rgba(255,255,255,.6);animation:fly linear forwards;will-change:transform}
+ .danmaku-wrap:hover .danmaku{animation-play-state:paused}
+ @keyframes fly{to{transform:translateX(calc(-100vw - 100%))}}
+ .danmaku-bar{display:flex;gap:.7rem;margin-bottom:3rem}
+ .danmaku-bar input{flex:1;padding:.65rem 1rem;border:1px solid var(--card-border);border-radius:999px;background:var(--surface);color:var(--heading-color);font:inherit}
+ .danmaku-bar button{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:.65rem 1.4rem;cursor:pointer;font:inherit;font-weight:700}
+ .danmaku-bar button.ghost{background:var(--surface);color:var(--heading-color);border-color:var(--card-border)}
+ @media(max-width:640px){main{width:calc(100% - 2rem)!important}.danmaku-wrap{height:150px}}
 </style>
 </head>
 	<body>
@@ -152,9 +162,15 @@ const categories = [
 		<main>
 			<div class="page-header">
 				<div class="eyebrow">Index</div><h1>网站推荐</h1>
-				<p>记录与分享值得收藏的技术文档、实用工具与设计灵感。</p>
+				<p>按兴趣收藏的游戏资讯、影视与开发站点。</p>
 			</div>
 
+			<div class="danmaku-wrap" id="danmaku-wrap" aria-hidden="true"></div>
+			<div class="danmaku-bar">
+				<input id="danmaku-input" type="text" maxlength="40" placeholder="发一条弹幕试试…" />
+				<button id="danmaku-send">发送</button>
+				<button id="danmaku-toggle" class="ghost">关弹幕</button>
+			</div>
 			{categories.map((group) => (
 				<section class="group-section">
 					<div class="group-title">{group.title}</div>
@@ -169,6 +185,37 @@ const categories = [
 				</section>
 			))}
 		</main>
+		<script>
+			const wrap = document.getElementById('danmaku-wrap');
+			const phrases = ['GameSpot 评分严谨','PC Gamer yyds','Kotaku 资讯真快','VG247 攻略齐全','Gematsu 日系最全','IMDb Top250 刷起来','烂番茄新鲜度','Letterboxd 记片单','TMDB 海报好全','GitHub 逛开源','Hacker News 吃瓜','Kaggle 练数据分析','掘金摸鱼','V2EX 水贴','好站收藏了','前排！','爷爷你关注的博主更新了','这波推荐可以','码住码住','像素锦鲤镇楼'];
+			const colors = ['#1479d6','#0b3b66','#2fa84f','#f59e0b','#ec4899','#7c3aed','#0891b2'];
+			let enabled = true;
+			function shoot(text, mine) {
+				if (!enabled || !wrap) return;
+				const el = document.createElement('span');
+				el.className = 'danmaku';
+				el.textContent = text;
+				el.style.top = (8 + Math.random() * 78) + '%';
+				el.style.color = mine ? '#ec4899' : colors[Math.floor(Math.random() * colors.length)];
+				el.style.fontSize = (mine ? 20 : 14 + Math.random() * 8) + 'px';
+				el.style.opacity = mine ? '1' : String(0.75 + Math.random() * 0.25);
+				el.style.animationDuration = (7 + Math.random() * 6) + 's';
+				wrap.appendChild(el);
+				el.addEventListener('animationend', () => el.remove());
+			}
+			phrases.forEach((t, i) => setTimeout(() => shoot(t), i * 650));
+			setInterval(() => shoot(phrases[Math.floor(Math.random() * phrases.length)]), 1800);
+			const input = document.getElementById('danmaku-input');
+			const send = () => { const v = input.value.trim(); if (v) { shoot(v, true); input.value = ''; } };
+			document.getElementById('danmaku-send').addEventListener('click', send);
+			input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+			const toggle = document.getElementById('danmaku-toggle');
+			toggle.addEventListener('click', () => {
+				enabled = !enabled;
+				wrap.style.display = enabled ? '' : 'none';
+				toggle.textContent = enabled ? '关弹幕' : '开弹幕';
+			});
+		</script>
 		<Footer />
 	</body>
 </html>
