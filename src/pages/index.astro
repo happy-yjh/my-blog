@@ -25,19 +25,19 @@ const sections = [
  .hero h1 em{color:var(--accent);font-style:normal}
  .lede{font-size:clamp(1.05rem,2vw,1.3rem);line-height:1.9;color:var(--muted);max-width:38rem}
  .meta{display:flex;gap:2rem;flex-wrap:wrap;margin-top:2.5rem;font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
- .index{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:2.5rem 0 4rem}
- .row{display:grid;grid-template-columns:4rem 1fr 2fr 2rem;gap:1.5rem;align-items:baseline;padding:1.6rem 0;border-bottom:1px solid var(--card-border);text-decoration:none}
- .row:hover h2{color:var(--accent);transform:translateX(.35rem)}
- .no{grid-area:no;font-family:var(--mono);font-size:.78rem;color:var(--accent)}
- .row h2{grid-area:title;font-size:clamp(1.5rem,3vw,2.2rem);margin:0;transition:.2s}
- .row p{grid-area:desc;margin:.4rem 0 0;color:var(--muted)}
- .arrow{grid-area:arrow;font-size:1.3rem;color:var(--muted);text-align:right}
+ .row-top{display:flex;justify-content:space-between;align-items:center}.index{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:2.5rem 0 4rem}
+ .row{display:flex;flex-direction:column;gap:.5rem;min-height:11rem;padding:1.6rem;border:1px solid var(--card-border);background:color-mix(in srgb,var(--surface) 88%,transparent);text-decoration:none;transition:.25s}
+ .row:hover h2{transform:translateX(.35rem)}
+ .no{font-family:var(--mono);font-size:.78rem;color:var(--accent)}
+ .row h2{font-size:clamp(1.5rem,3vw,2.2rem);margin:0;transition:.2s}
+ .row p{margin:.4rem 0 0;color:var(--muted)}
+ .arrow{margin-left:auto;font-size:1.3rem;color:var(--muted);text-align:right}
  .latest{display:grid;grid-template-columns:1fr 2fr;gap:3rem;padding:3rem;margin-bottom:4rem;background:var(--heading-color);color:var(--bg-color)}.latest h2,.latest .eyebrow{color:var(--bg-color)}.latest p{color:color-mix(in srgb,var(--bg-color) 72%,transparent)}.latest a:hover h2{color:var(--bg-color);text-decoration:underline;text-underline-offset:6px}
  .latest h2{font-size:clamp(1.8rem,4vw,3rem);margin:.5rem 0 1rem}
  .latest a{text-decoration:none}.latest a:hover h2{color:var(--accent)}
  .date{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
  .about{max-width:42rem;color:var(--muted);padding-bottom:2rem}
- @media(max-width:700px){main{width:calc(100% - 2rem)}.hero{grid-template-columns:1fr;padding:3.5rem 0;gap:2.5rem}.hero-visual{max-width:100%;transform:none}.hero::after{display:none}.hero h1{font-size:2.7rem}.meta{gap:1rem}.index{grid-template-columns:1fr}.row{min-height:0}.latest{grid-template-columns:1fr;gap:1rem;padding:2rem}}
+ @media(max-width:700px){main{width:calc(100% - 2rem)}.hero{grid-template-columns:1fr;padding:3.5rem 0;gap:2.5rem}.hero-visual{max-width:100%;transform:none}.hero-visual img{aspect-ratio:auto}.hero::after{display:none}.hero h1{font-size:2.7rem}.meta{gap:1rem}.index{grid-template-columns:1fr}.row{display:flex;flex-direction:column;gap:.5rem;min-height:11rem;padding:1.6rem;border:1px solid var(--card-border);background:color-mix(in srgb,var(--surface) 88%,transparent);text-decoration:none;transition:.25s}.latest{grid-template-columns:1fr;gap:.5rem;padding:1.6rem}}
 </style>
 </head>
 <body>
@@ -53,7 +53,7 @@ const sections = [
   <figure class="hero-visual"><img src={heroImage.src} alt="博客视觉图" /><figcaption><span>Digital garden</span><span>Vol. 01</span></figcaption></figure>
  </section>
  <nav class="index" aria-label="快速探索">
-  {sections.map(s=><a class="row" href={s.href}><span class="no">{s.no}</span><h2>{s.title}</h2><p>{s.desc}</p><span class="arrow">↗</span></a>)}
+  {sections.map(s=><a class="row" href={s.href}><span class="row-top"><span class="no">{s.no}</span><span class="arrow">↗</span></span><h2>{s.title}</h2><p>{s.desc}</p></a>)}
  </nav>
  {latest && <section class="latest"><div><div class="eyebrow">Latest writing</div><p class="date">{latest.data.pubDate.toLocaleDateString('zh-CN')}</p></div><a href={`/blog/${latest.id}/`}><h2>{latest.data.title}</h2><p>{latest.data.description}</p><span>继续阅读 →</span></a></section>}
  <section class="about"><div class="eyebrow">About</div><p>本站基于 Astro 纯静态框架构建，代码托管于 GitHub，并通过 Cloudflare Pages 分发。如果你也对网站搭建、前端技术或工具开发感兴趣，欢迎通过顶部的社交链接与我交流。</p></section>
