@@ -75,7 +75,7 @@ const doubanGroups = groupOrder.map(status=>({status, items: doubanItems.filter(
  <section id="douban">
   <div class="eyebrow">Movies & Books</div>
   <h2 class="section-title">豆瓣书影音</h2>
-  <p class="section-desc">记录我看过的光影、翻过的书页与生活注脚。{fromCache && <span class="cache-note">（豆瓣接口暂时不可用，以下为最近一次同步的数据）</span>}</p>
+  <p class="section-desc">记录我看过的光影、翻过的书页与生活注脚。{fromCache && <span class="cache-note">（数据为最近一次全量同步）</span>}</p>
   {doubanGroups.map(group=>(
    group.status==='想看' ? (
    <details class="want-group">
@@ -83,7 +83,7 @@ const doubanGroups = groupOrder.map(status=>({status, items: doubanItems.filter(
     <div class="douban">
      {group.items.map(item=>(
       <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
-       {item.poster ? <img class="poster" src={item.poster} alt={item.title} loading="lazy" /> : <div class="poster">{item.title.slice(0,1)}</div>}
+       {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
        <div>
         <span class="tag">{item.status}</span>
         <h3>{item.title}</h3>
@@ -100,7 +100,7 @@ const doubanGroups = groupOrder.map(status=>({status, items: doubanItems.filter(
     <div class="douban">
      {group.items.map(item=>(
       <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
-       {item.poster ? <img class="poster" src={item.poster} alt={item.title} loading="lazy" /> : <div class="poster">{item.title.slice(0,1)}</div>}
+       {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
        <div>
         <span class="tag">{item.status}</span>
         <h3>{item.title}</h3>

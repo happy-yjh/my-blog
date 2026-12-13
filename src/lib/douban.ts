@@ -1,6 +1,6 @@
 import cache from '../data/douban-cache.json';
 import { DOUBAN_USER_ID } from '../data/profile';
-export type DoubanItem = { title:string; status:string; link:string; date:string; stars:number; rating:string; comment:string; poster?:string };
+export type DoubanItem = { title:string; status:string; link:string; date:string; stars:number; rating:string; comment:string; poster?:string; posterUrl?:string };
 const RATING: Record<string,{stars:number;label:string}> = { '力荐':{stars:5,label:'力荐'},'推荐':{stars:4,label:'推荐'},'还行':{stars:3,label:'还行'},'较差':{stars:2,label:'较差'},'很差':{stars:1,label:'很差'} };
 async function fetchWithTimeout(url:string, ms=6000, headers:Record<string,string>={}) {
   const ctrl = new AbortController();
@@ -9,6 +9,7 @@ async function fetchWithTimeout(url:string, ms=6000, headers:Record<string,strin
 }
 const clean = (s='') => s.replace(/<!\[CDATA\[|\]\]>/g,'').trim();
 export async function getDoubanItems(): Promise<{items:DoubanItem[]; fromCache:boolean}> {
+  if ((cache as DoubanItem[]).length > 50) return {items: cache as DoubanItem[], fromCache:true};
   try {
     const res = await fetchWithTimeout(`https://www.douban.com/feed/people/${DOUBAN_USER_ID}/interests`, 6000, {'User-Agent':'Mozilla/5.0'});
     if (!res.ok) throw new Error(`Douban RSS ${res.status}`);
