@@ -34,7 +34,11 @@ html { scroll-behavior: smooth; }
 body {
   font-family: var(--sans);
   margin: 0;
-  background: var(--bg-color);
+  background:
+    radial-gradient(circle at 85% -10%, var(--accent-soft) 0, transparent 34rem),
+    linear-gradient(var(--card-border) 1px, transparent 1px),
+    var(--bg-color);
+  background-size: auto, 100% 7rem, auto;
   color: var(--text-color);
   font-size: 16px;
   line-height: 1.75;

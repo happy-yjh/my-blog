@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 import { getCollection } from 'astro:content';
+import heroImage from '../assets/blog-placeholder-1.jpg';
 const posts = (await getCollection('blog')).sort((a,b)=>b.data.pubDate.valueOf()-a.data.pubDate.valueOf());
 const latest = posts[0];
 const sections = [
@@ -19,34 +20,37 @@ const sections = [
 <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 <style>
  main{width:min(1040px,calc(100% - 3rem));margin:0 auto}
- .hero{padding:6rem 0 4.5rem;border-bottom:2px solid var(--heading-color)}
+ .hero{position:relative;padding:5.5rem 0 4.5rem;border-bottom:2px solid var(--heading-color);display:grid;grid-template-columns:1.25fr .75fr;gap:4rem;align-items:center;overflow:hidden}.hero::after{content:"浪";position:absolute;right:-.15em;top:-.28em;font-family:var(--serif);font-size:22rem;line-height:1;color:var(--heading-color);opacity:.045;pointer-events:none}.hero-copy{position:relative;z-index:1}.hero-visual{position:relative;z-index:1;margin:0;transform:rotate(2deg)}.hero-visual img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1) contrast(1.05);border:1px solid var(--heading-color);box-shadow:14px 14px 0 var(--accent-soft),14px 14px 0 1px var(--card-border)}.hero-visual figcaption{display:flex;justify-content:space-between;margin-top:1rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
  .hero h1{font-size:clamp(3rem,8vw,6.4rem);line-height:1.08;margin:1rem 0 1.5rem;max-width:9em}
  .hero h1 em{color:var(--accent);font-style:normal}
  .lede{font-size:clamp(1.05rem,2vw,1.3rem);line-height:1.9;color:var(--muted);max-width:38rem}
  .meta{display:flex;gap:2rem;flex-wrap:wrap;margin-top:2.5rem;font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
- .index{padding:1rem 0 4rem}
+ .index{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:2.5rem 0 4rem}
  .row{display:grid;grid-template-columns:4rem 1fr 2fr 2rem;gap:1.5rem;align-items:baseline;padding:1.6rem 0;border-bottom:1px solid var(--card-border);text-decoration:none}
  .row:hover h2{color:var(--accent);transform:translateX(.35rem)}
  .no{font-family:var(--mono);font-size:.78rem;color:var(--accent)}
  .row h2{font-size:clamp(1.5rem,3vw,2.2rem);margin:0;transition:.2s}
- .row p{margin:0;color:var(--muted)}
+ .row p{grid-column:2;margin:.4rem 0 0;color:var(--muted)}
  .arrow{font-size:1.3rem;color:var(--muted)}
- .latest{display:grid;grid-template-columns:1fr 2fr;gap:3rem;padding:4rem 0;border-top:2px solid var(--heading-color)}
+ .latest{display:grid;grid-template-columns:1fr 2fr;gap:3rem;padding:3rem;margin-bottom:4rem;background:var(--heading-color);color:var(--bg-color)}.latest h2,.latest .eyebrow{color:var(--bg-color)}.latest p{color:color-mix(in srgb,var(--bg-color) 72%,transparent)}.latest a:hover h2{color:var(--bg-color);text-decoration:underline;text-underline-offset:6px}
  .latest h2{font-size:clamp(1.8rem,4vw,3rem);margin:.5rem 0 1rem}
  .latest a{text-decoration:none}.latest a:hover h2{color:var(--accent)}
  .date{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
  .about{max-width:42rem;color:var(--muted);padding-bottom:2rem}
- @media(max-width:700px){main{width:calc(100% - 2rem)}.hero{padding:3.5rem 0}.row{grid-template-columns:2.5rem 1fr 1.5rem}.row p{grid-column:2}.latest{grid-template-columns:1fr;gap:1rem}}
+ @media(max-width:700px){main{width:calc(100% - 2rem)}.hero{grid-template-columns:1fr;padding:3.5rem 0;gap:2.5rem}.hero-visual{max-width:22rem}.index{grid-template-columns:1fr}.row{min-height:0}.latest{grid-template-columns:1fr;gap:1rem;padding:2rem}}
 </style>
 </head>
 <body>
 <Header />
 <main>
  <section class="hero">
+  <div class="hero-copy">
   <div class="eyebrow">Personal notes · Tools · Life</div>
   <h1>你好，我是<br /><em>浪浪山小鱼</em>。</h1>
   <p class="lede">欢迎来到我的个人数字花园。这里记录技术沉淀与开发笔记，也整理精选工具、资源导航，以及游戏和书影音的生活切片。</p>
   <div class="meta"><span>Astro</span><span>Cloudflare Pages</span><span>Est. 2026</span></div>
+  </div>
+  <figure class="hero-visual"><img src={heroImage.src} alt="博客视觉图" /><figcaption><span>Digital garden</span><span>Vol. 01</span></figcaption></figure>
  </section>
  <nav class="index" aria-label="快速探索">
   {sections.map(s=><a class="row" href={s.href}><span class="no">{s.no}</span><h2>{s.title}</h2><p>{s.desc}</p><span class="arrow">↗</span></a>)}
