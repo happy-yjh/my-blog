@@ -7,7 +7,7 @@ import { SITE_TITLE } from '../consts';
 <header>
 	<nav>
 		<div class="nav-top">
-			<h2><a href="/">{SITE_TITLE}</a></h2>
+			<h2><a href="/"><img class="logo" src="/favicon.svg" alt="" width="34" height="34" /><span>{SITE_TITLE}</span></a></h2>
 			<div class="action-buttons">
 				<ThemeToggle />
 				<a href="https://github.com/happy-yjh" target="_blank" rel="noopener noreferrer" class="github-link" aria-label="GitHub">
@@ -33,129 +33,16 @@ import { SITE_TITLE } from '../consts';
 </header>
 
 <style>
-	header {
-		margin: 0;
-		padding: 0 1.5rem;
-		background: rgba(11, 15, 23, 0.85);
-		backdrop-filter: blur(16px);
-		-webkit-backdrop-filter: blur(16px);
-		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-		position: sticky;
-		top: 0;
-		z-index: 100;
-	}
-
-	nav {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		max-width: 960px;
-		margin: 0 auto;
-		height: 64px;
-	}
-
-	.nav-top {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-	}
-
-	h2 {
-		margin: 0;
-		font-size: 1.15rem;
-		font-weight: 700;
-		white-space: nowrap;
-	}
-
-	h2 a {
-		text-decoration: none;
-		color: #ffffff;
-		letter-spacing: -0.01em;
-	}
-
-	.internal-links {
-		display: flex;
-		align-items: center;
-		gap: 1.25rem;
-	}
-
-	.internal-links a {
-		padding: 0.5rem 0.2rem;
-		color: #94a3b8;
-		text-decoration: none;
-		font-size: 0.95rem;
-		font-weight: 500;
-		white-space: nowrap;
-		border-bottom: 2px solid transparent;
-		transition: all 0.2s ease;
-	}
-
-	.internal-links a:hover,
-	.internal-links a.active {
-		color: #38bdf8;
-		border-bottom-color: #38bdf8;
-	}
-
-	.action-buttons {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.github-link {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		color: #94a3b8;
-		text-decoration: none;
-		transition: color 0.2s ease;
-	}
-
-	.github-link:hover {
-		color: #ffffff;
-	}
-
-	/* 📱 手机端响应式适配 (屏幕宽度小于 768px 时生效) */
-	@media (max-width: 768px) {
-		header {
-			padding: 0.6rem 1rem;
-		}
-
-		nav {
-			flex-direction: column;
-			align-items: stretch;
-			height: auto;
-			gap: 0.5rem;
-		}
-
-		.nav-top {
-			justify-content: space-between;
-			width: 100%;
-		}
-
-		h2 {
-			font-size: 1.05rem;
-		}
-
-		/* 导航栏单行支持横向平滑手势滑动，文字不折行、不重叠 */
-		.internal-links {
-			display: flex;
-			gap: 1.25rem;
-			overflow-x: auto;
-			white-space: nowrap;
-			-webkit-overflow-scrolling: touch;
-			padding-bottom: 4px;
-			scrollbar-width: none;
-		}
-
-		.internal-links::-webkit-scrollbar {
-			display: none;
-		}
-
-		.internal-links a {
-			font-size: 0.9rem;
-			padding: 0.25rem 0;
-			flex-shrink: 0;
-		}
-	}
+ header { position: sticky; top: 0; z-index: 100; background: var(--bg-color); border-bottom: 1px solid var(--card-border); }
+ nav { width: min(1040px, calc(100% - 3rem)); margin: 0 auto; min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+ .nav-top { display:flex; align-items:center; gap:1rem; }
+ h2 { margin:0; font-size:1rem; white-space:nowrap; }
+ h2 a { display:flex; align-items:center; gap:.65rem; text-decoration:none; color:var(--heading-color); } .logo{border-radius:9px; box-shadow:0 6px 16px rgba(20,121,214,.25);}
+ .internal-links { display:flex; align-items:center; gap:1.5rem; }
+ .internal-links a { color:var(--muted); text-decoration:none; font-size:.9rem; padding:.35rem 0; border-bottom:1px solid transparent; white-space:nowrap; }
+ .internal-links a:hover,.internal-links a.active { color:var(--heading-color); border-bottom-color:var(--accent); }
+ .action-buttons { display:flex; align-items:center; gap:.65rem; }
+ .github-link { color:var(--muted); display:inline-flex; }
+ .github-link:hover { color:var(--accent); }
+ @media(max-width:820px){ nav{width:calc(100% - 2rem); flex-direction:column; align-items:stretch; gap:.35rem; padding:.75rem 0 .55rem;} .nav-top{justify-content:space-between;} .internal-links{display:grid;grid-template-columns:repeat(3,1fr);gap:.15rem .5rem;} .internal-links a{font-size:.85rem;text-align:center;} }
 </style>

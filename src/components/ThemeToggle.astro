@@ -21,30 +21,9 @@
 </button>
 
 <style>
-	.theme-toggle-btn {
-		background: rgba(255, 255, 255, 0.08);
-		border: 1px solid rgba(255, 255, 255, 0.12);
-		border-radius: 8px;
-		width: 36px;
-		height: 36px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		cursor: pointer;
-		color: #f1f5f9;
-		transition: all 0.2s ease;
-		padding: 0;
-	}
-	.theme-toggle-btn:hover {
-		background: rgba(255, 255, 255, 0.16);
-		transform: scale(1.05);
-	}
-	.theme-icon {
-		transition: transform 0.2s ease;
-	}
-	.hidden {
-		display: none !important;
-	}
+ .theme-toggle-btn { background:transparent; border:1px solid var(--card-border); border-radius:999px; width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; color:var(--muted); padding:0; }
+ .theme-toggle-btn:hover { color:var(--accent); border-color:var(--accent); }
+ .hidden { display:none!important; }
 </style>
 
 <script is:inline>
@@ -71,7 +50,7 @@
 		// 移除旧监听避免重复绑定
 		toggleBtn.onclick = () => {
 			const isDark = document.documentElement.classList.toggle('dark');
-			localStorage.setItem('theme', isDark ? 'dark' : 'light');
+			localStorage.setItem('theme-v2', isDark ? 'dark' : 'light');
 			updateThemeIcons();
 		};
 	}
