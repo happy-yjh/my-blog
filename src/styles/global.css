@@ -9,8 +9,8 @@
   --header-bg: rgba(250, 249, 246, 0.92);
   --code-bg: #f0eee8;
   --code-text: #24221f;
-  --accent: #31594a;
-  --accent-soft: #e6ede8;
+  --accent: #26241f;
+  --accent-soft: #eceae4;
   --serif: "Noto Serif SC", "Songti SC", "STSong", SimSun, Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -26,8 +26,8 @@ html.dark {
   --header-bg: rgba(20, 19, 17, 0.92);
   --code-bg: #26241f;
   --code-text: #f0ece3;
-  --accent: #93bda7;
-  --accent-soft: #22302a;
+  --accent: #e8e3d8;
+  --accent-soft: #2a2823;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
