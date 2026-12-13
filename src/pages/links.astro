@@ -154,7 +154,17 @@ const categories = [
  .danmaku-bar input{flex:1;padding:.65rem 1rem;border:1px solid var(--card-border);border-radius:999px;background:var(--surface);color:var(--heading-color);font:inherit}
  .danmaku-bar button{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:.65rem 1.4rem;cursor:pointer;font:inherit;font-weight:700}
  .danmaku-bar button.ghost{background:var(--surface);color:var(--heading-color);border-color:var(--card-border)}
- @media(max-width:640px){main{width:calc(100% - 2rem)!important}.danmaku-wrap{height:150px}}
+
+ .lane{overflow:hidden;border:1px solid var(--card-border);border-radius:18px;background:var(--surface);padding:1rem 0;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+ .lane-track{display:flex;gap:1rem;width:max-content;padding:0 .5rem;animation:lane-scroll linear infinite;will-change:transform}
+ .lane:hover .lane-track{animation-play-state:paused}
+ @keyframes lane-scroll{to{transform:translateX(-50%)}}
+ .lane-card{flex:0 0 auto;display:flex;flex-direction:column;gap:.3rem;border:1px solid var(--card-border);border-radius:14px;background:var(--bg,#fff);padding:.9rem 1.2rem;text-decoration:none;min-width:190px;transition:.2s}
+ .lane-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,121,214,.15)}
+ .lane-card .link-name{font-size:1.05rem;font-weight:700}
+ .lane-card .link-desc{color:var(--muted);font-size:.86rem}
+ .lane-hint{color:var(--muted);font-size:.85rem;margin:-1.6rem 0 2.4rem}
+ @media(max-width:640px){main{width:calc(100% - 2rem)!important}.lane-card{min-width:160px}}
 </style>
 </head>
 	<body>
@@ -163,59 +173,25 @@ const categories = [
 			<div class="page-header">
 				<div class="eyebrow">Index</div><h1>网站推荐</h1>
 				<p>按兴趣收藏的游戏资讯、影视与开发站点。</p>
+				<p class="lane-hint" style="margin:.6rem 0 0">站点像弹幕一样循环滚动，悬停暂停，点击直达。</p>
 			</div>
 
-			<div class="danmaku-wrap" id="danmaku-wrap" aria-hidden="true"></div>
-			<div class="danmaku-bar">
-				<input id="danmaku-input" type="text" maxlength="40" placeholder="发一条弹幕试试…" />
-				<button id="danmaku-send">发送</button>
-				<button id="danmaku-toggle" class="ghost">关弹幕</button>
-			</div>
-			{categories.map((group) => (
+			{categories.map((group, gi) => (
 				<section class="group-section">
 					<div class="group-title">{group.title}</div>
-					<div class="links-grid">
-						{group.links.map((item) => (
-							<a href={item.url} target="_blank" rel="noopener noreferrer" class="link-card">
-								<h3 class="link-name">{item.name} ↗</h3>
-								<p class="link-desc">{item.desc}</p>
-							</a>
-						))}
+					<div class="lane">
+						<div class="lane-track" style={`animation-duration:${26 + gi * 7}s`}>
+							{[...group.links, ...group.links].map((item) => (
+								<a href={item.url} target="_blank" rel="noopener noreferrer" class="lane-card">
+									<span class="link-name">{item.name} ↗</span>
+									<span class="link-desc">{item.desc}</span>
+								</a>
+							))}
+						</div>
 					</div>
 				</section>
 			))}
 		</main>
-		<script>
-			const wrap = document.getElementById('danmaku-wrap');
-			const phrases = ['GameSpot 评分严谨','PC Gamer yyds','Kotaku 资讯真快','VG247 攻略齐全','Gematsu 日系最全','IMDb Top250 刷起来','烂番茄新鲜度','Letterboxd 记片单','TMDB 海报好全','GitHub 逛开源','Hacker News 吃瓜','Kaggle 练数据分析','掘金摸鱼','V2EX 水贴','好站收藏了','前排！','爷爷你关注的博主更新了','这波推荐可以','码住码住','像素锦鲤镇楼'];
-			const colors = ['#1479d6','#0b3b66','#2fa84f','#f59e0b','#ec4899','#7c3aed','#0891b2'];
-			let enabled = true;
-			function shoot(text, mine) {
-				if (!enabled || !wrap) return;
-				const el = document.createElement('span');
-				el.className = 'danmaku';
-				el.textContent = text;
-				el.style.top = (8 + Math.random() * 78) + '%';
-				el.style.color = mine ? '#ec4899' : colors[Math.floor(Math.random() * colors.length)];
-				el.style.fontSize = (mine ? 20 : 14 + Math.random() * 8) + 'px';
-				el.style.opacity = mine ? '1' : String(0.75 + Math.random() * 0.25);
-				el.style.animationDuration = (7 + Math.random() * 6) + 's';
-				wrap.appendChild(el);
-				el.addEventListener('animationend', () => el.remove());
-			}
-			phrases.forEach((t, i) => setTimeout(() => shoot(t), i * 650));
-			setInterval(() => shoot(phrases[Math.floor(Math.random() * phrases.length)]), 1800);
-			const input = document.getElementById('danmaku-input');
-			const send = () => { const v = input.value.trim(); if (v) { shoot(v, true); input.value = ''; } };
-			document.getElementById('danmaku-send').addEventListener('click', send);
-			input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
-			const toggle = document.getElementById('danmaku-toggle');
-			toggle.addEventListener('click', () => {
-				enabled = !enabled;
-				wrap.style.display = enabled ? '' : 'none';
-				toggle.textContent = enabled ? '关弹幕' : '开弹幕';
-			});
-		</script>
 		<Footer />
 	</body>
 </html>
