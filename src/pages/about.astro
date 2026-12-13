@@ -6,10 +6,8 @@ import { SITE_TITLE } from '../consts';
 import { STEAM_ID, DOUBAN_USER_ID, recentSteamGames, favoriteGames } from '../data/profile';
 import { getDoubanItems } from '../lib/douban';
 const { items: doubanItems, fromCache } = await getDoubanItems();
-const groupOrder = ['看过','在看','想看','读过','在读','想读','听过','在听','想听'];
+const groupOrder = ['看过','想看'];
 const doubanGroups = groupOrder.map(status=>({status, items: doubanItems.filter(i=>i.status===status)})).filter(g=>g.items.length);
-const otherItems = doubanItems.filter(i=>!groupOrder.includes(i.status));
-if (otherItems.length) doubanGroups.push({status:'其他', items: otherItems});
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -41,7 +39,8 @@ if (otherItems.length) doubanGroups.push({status:'其他', items: otherItems});
  .actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.5rem}
  .btn{border:1px solid var(--card-border);background:var(--surface);border-radius:999px;padding:.55rem 1.2rem;text-decoration:none;font-size:.92rem}
  .btn:hover{border-color:var(--accent);color:var(--accent)}
- .douban{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+ .douban{display:flex;gap:.7rem;overflow-x:auto;padding-bottom:.6rem;scroll-snap-type:x mandatory}
+ .douban .dcard{flex:0 0 min(320px,82vw);scroll-snap-align:start}
  .group-title{display:flex;align-items:center;gap:.8rem;margin:1.6rem 0 .8rem;font-size:1.25rem}
  .group-title::after{content:"";flex:1;border-top:1px solid var(--card-border)}
  .group-count{color:var(--muted);font-size:.85rem;font-weight:400}
@@ -54,7 +53,7 @@ if (otherItems.length) doubanGroups.push({status:'其他', items: otherItems});
  .comment,.date{color:var(--muted);font-size:.84rem;margin:.2rem 0 0}
  .comment{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
  .cache-note{color:var(--muted);font-size:.85rem}
- @media(max-width:700px){main{width:calc(100% - 2rem)}.intro{grid-template-columns:1fr;padding-top:3rem}.avatar{width:88px;height:88px}.games,.fav,.douban{grid-template-columns:1fr}}
+ @media(max-width:700px){main{width:calc(100% - 2rem)}.intro{grid-template-columns:1fr;padding-top:3rem}.avatar{width:88px;height:88px}.games,.fav{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -120,9 +119,6 @@ if (otherItems.length) doubanGroups.push({status:'其他', items: otherItems});
     </div>
    </>
   ))}
-  <div class="actions">
-   <a class="btn" href={`https://www.douban.com/people/${DOUBAN_USER_ID}/`} target="_blank" rel="noopener noreferrer">↗ 豆瓣个人主页</a>
-  </div>
  </section>
 </main>
 <Footer />
