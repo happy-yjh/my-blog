@@ -53,11 +53,11 @@ const { title, description, image = FallbackImage } = Astro.props;
 <!-- 🌙 主题防闪烁初始化脚本 (页面渲染前立即生效) -->
 <script is:inline>
 	const theme = (() => {
-		if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
-			return localStorage.getItem('theme');
+		if (typeof localStorage !== 'undefined' && localStorage.getItem('theme-v2')) {
+			return localStorage.getItem('theme-v2');
 		}
 		// 默认跟随系统，极简编辑风以浅色纸面为第一印象
-		return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+		return 'light';
 	})();
 
 	if (theme === 'dark') {

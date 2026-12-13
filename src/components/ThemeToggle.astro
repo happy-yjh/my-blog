@@ -50,7 +50,7 @@
 		// 移除旧监听避免重复绑定
 		toggleBtn.onclick = () => {
 			const isDark = document.documentElement.classList.toggle('dark');
-			localStorage.setItem('theme', isDark ? 'dark' : 'light');
+			localStorage.setItem('theme-v2', isDark ? 'dark' : 'light');
 			updateThemeIcons();
 		};
 	}

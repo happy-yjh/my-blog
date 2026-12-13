@@ -1,33 +1,33 @@
 :root {
-  --bg-color: #faf9f6;
+  --bg-color: #f5f8fc;
   --surface: #ffffff;
-  --text-color: #3f3d39;
-  --muted: #77736b;
-  --heading-color: #171614;
+  --text-color: #425466;
+  --muted: #71869a;
+  --heading-color: #0b1f33;
   --card-bg: #ffffff;
-  --card-border: #dedbd3;
-  --header-bg: rgba(250, 249, 246, 0.92);
-  --code-bg: #f0eee8;
-  --code-text: #24221f;
-  --accent: #26241f;
-  --accent-soft: #eceae4;
+  --card-border: #d9e6f2;
+  --header-bg: rgba(255,255,255,.9);
+  --code-bg: #eaf2fa;
+  --code-text: #12314d;
+  --accent: #1479d6;
+  --accent-soft: #e1f0fd;
   --serif: "Noto Serif SC", "Songti SC", "STSong", SimSun, Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 html.dark {
-  --bg-color: #141311;
-  --surface: #1c1b18;
-  --text-color: #c9c4ba;
-  --muted: #989184;
-  --heading-color: #f4f1ea;
-  --card-bg: #1c1b18;
-  --card-border: #35322c;
-  --header-bg: rgba(20, 19, 17, 0.92);
-  --code-bg: #26241f;
-  --code-text: #f0ece3;
-  --accent: #e8e3d8;
-  --accent-soft: #2a2823;
+  --bg-color: #0a1622;
+  --surface: #102233;
+  --text-color: #b9cbdd;
+  --muted: #7f97ad;
+  --heading-color: #eef7ff;
+  --card-bg: #102233;
+  --card-border: #1e3a52;
+  --header-bg: rgba(10,22,34,.92);
+  --code-bg: #132b42;
+  --code-text: #dff1ff;
+  --accent: #4db2ff;
+  --accent-soft: #123653;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -35,7 +35,7 @@ body {
   font-family: var(--sans);
   margin: 0;
   background:
-    radial-gradient(circle at 85% -10%, var(--accent-soft) 0, transparent 34rem),
+    radial-gradient(circle at 85% -10%, var(--accent-soft) 0, transparent 34rem), radial-gradient(circle at 0 30%, var(--accent-soft) 0, transparent 26rem),
     linear-gradient(var(--card-border) 1px, transparent 1px),
     var(--bg-color);
   background-size: auto, 100% 7rem, auto;
@@ -46,7 +46,7 @@ body {
   text-rendering: optimizeLegibility;
   transition: background-color .25s ease, color .25s ease;
 }
-h1,h2,h3,h4,h5,h6 { color: var(--heading-color); font-family: var(--serif); font-weight: 700; line-height: 1.3; letter-spacing: .01em; }
+h1,h2,h3,h4,h5,h6 { color: var(--heading-color); font-family: var(--sans); font-weight: 800; letter-spacing:-.02em; line-height: 1.3; letter-spacing: .01em; }
 a { color: inherit; }
 p { margin: 0 0 1.25rem; }
 ul,ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }

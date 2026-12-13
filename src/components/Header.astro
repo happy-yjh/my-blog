@@ -7,7 +7,7 @@ import { SITE_TITLE } from '../consts';
 <header>
 	<nav>
 		<div class="nav-top">
-			<h2><a href="/">{SITE_TITLE}</a></h2>
+			<h2><a href="/"><img class="logo" src="/favicon.svg" alt="" width="34" height="34" /><span>{SITE_TITLE}</span></a></h2>
 			<div class="action-buttons">
 				<ThemeToggle />
 				<a href="https://github.com/happy-yjh" target="_blank" rel="noopener noreferrer" class="github-link" aria-label="GitHub">
@@ -37,8 +37,7 @@ import { SITE_TITLE } from '../consts';
  nav { width: min(1040px, calc(100% - 3rem)); margin: 0 auto; min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
  .nav-top { display:flex; align-items:center; gap:1rem; }
  h2 { margin:0; font-size:1rem; white-space:nowrap; }
- h2 a { text-decoration:none; color:var(--heading-color); }
- h2 a::before { content:""; display:inline-block; width:.55rem; height:.55rem; background:var(--accent); margin-right:.65rem; }
+ h2 a { display:flex; align-items:center; gap:.65rem; text-decoration:none; color:var(--heading-color); } .logo{border-radius:9px; box-shadow:0 6px 16px rgba(20,121,214,.25);}
  .internal-links { display:flex; align-items:center; gap:1.5rem; }
  .internal-links a { color:var(--muted); text-decoration:none; font-size:.9rem; padding:.35rem 0; border-bottom:1px solid transparent; white-space:nowrap; }
  .internal-links a:hover,.internal-links a.active { color:var(--heading-color); border-bottom-color:var(--accent); }
