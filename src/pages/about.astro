@@ -6,6 +6,10 @@ import { SITE_TITLE } from '../consts';
 import { STEAM_ID, DOUBAN_USER_ID, recentSteamGames, favoriteGames } from '../data/profile';
 import { getDoubanItems } from '../lib/douban';
 const { items: doubanItems, fromCache } = await getDoubanItems();
+const groupOrder = ['看过','在看','想看','读过','在读','想读','听过','在听','想听'];
+const doubanGroups = groupOrder.map(status=>({status, items: doubanItems.filter(i=>i.status===status)})).filter(g=>g.items.length);
+const otherItems = doubanItems.filter(i=>!groupOrder.includes(i.status));
+if (otherItems.length) doubanGroups.push({status:'其他', items: otherItems});
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -38,6 +42,9 @@ const { items: doubanItems, fromCache } = await getDoubanItems();
  .btn{border:1px solid var(--card-border);background:var(--surface);border-radius:999px;padding:.55rem 1.2rem;text-decoration:none;font-size:.92rem}
  .btn:hover{border-color:var(--accent);color:var(--accent)}
  .douban{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+ .group-title{display:flex;align-items:center;gap:.8rem;margin:2rem 0 1rem;font-size:1.25rem}
+ .group-title::after{content:"";flex:1;border-top:1px solid var(--card-border)}
+ .group-count{color:var(--muted);font-size:.85rem;font-weight:400}
  .dcard{display:flex;gap:1rem;border:1px solid var(--card-border);border-radius:16px;background:var(--surface);padding:1rem;text-decoration:none;transition:.2s}
  .dcard:hover{transform:translateY(-3px);border-color:var(--accent)}
  .poster{flex:0 0 72px;height:100px;border-radius:10px;object-fit:cover;background:linear-gradient(150deg,#1479d6,#38bdf8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.6rem;font-weight:800}
@@ -93,20 +100,25 @@ const { items: doubanItems, fromCache } = await getDoubanItems();
   <div class="eyebrow">Movies & Books</div>
   <h2 class="section-title">豆瓣书影音</h2>
   <p class="section-desc">记录我看过的光影、翻过的书页与生活注脚。{fromCache && <span class="cache-note">（豆瓣接口暂时不可用，以下为最近一次同步的数据）</span>}</p>
-  <div class="douban">
-   {doubanItems.map(item=>(
-    <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
-     {item.poster ? <img class="poster" src={item.poster} alt={item.title} loading="lazy" /> : <div class="poster">{item.title.slice(0,1)}</div>}
-     <div>
-      <span class="tag">{item.status}</span>
-      <h3>{item.title}</h3>
-      {item.stars>0 && <div class="stars">{'★'.repeat(item.stars)}{'☆'.repeat(5-item.stars)} <span>{item.rating}</span></div>}
-      {item.comment && <p class="comment">“{item.comment}”</p>}
-      <p class="date">标记于 {item.date}</p>
-     </div>
-    </a>
-   ))}
-  </div>
+  {doubanGroups.map(group=>(
+   <>
+    <h3 class="group-title">{group.status}<span class="group-count">{group.items.length} 条</span></h3>
+    <div class="douban">
+     {group.items.map(item=>(
+      <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
+       {item.poster ? <img class="poster" src={item.poster} alt={item.title} loading="lazy" /> : <div class="poster">{item.title.slice(0,1)}</div>}
+       <div>
+        <span class="tag">{item.status}</span>
+        <h3>{item.title}</h3>
+        {item.stars>0 && <div class="stars">{'★'.repeat(item.stars)}{'☆'.repeat(5-item.stars)} <span>{item.rating}</span></div>}
+        {item.comment && <p class="comment">“{item.comment}”</p>}
+        <p class="date">标记于 {item.date}</p>
+       </div>
+      </a>
+     ))}
+    </div>
+   </>
+  ))}
   <div class="actions">
    <a class="btn" href={`https://www.douban.com/people/${DOUBAN_USER_ID}/`} target="_blank" rel="noopener noreferrer">↗ 豆瓣个人主页</a>
   </div>
