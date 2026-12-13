@@ -4,14 +4,13 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 import { getCollection } from 'astro:content';
-import heroImage from '../assets/blog-placeholder-1.jpg';
 const posts = (await getCollection('blog')).sort((a,b)=>b.data.pubDate.valueOf()-a.data.pubDate.valueOf());
 const latest = posts[0];
 const sections = [
   { no:'01', title:'技术博客', desc:'阅读学习笔记、踩坑心得与技术总结。', href:'/blog' },
   { no:'02', title:'网站推荐', desc:'精选的开发文档、实用工具与设计资源。', href:'/links' },
   { no:'03', title:'在线小工具', desc:'自己编写的高效轻量网页小工具。', href:'/tools' },
-  { no:'04', title:'游戏与书影', desc:'Steam 游戏记录，以及豆瓣书影音动态。', href:'/steam' },
+  { no:'04', title:'关于我', desc:'个人介绍，以及豆瓣书影音动态。', href:'/about' },
 ];
 ---
 <!doctype html>
@@ -20,7 +19,7 @@ const sections = [
 <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 <style>
  main{width:min(1040px,calc(100% - 3rem));margin:0 auto}
- .hero{position:relative;padding:5.5rem 0 4.5rem;border-bottom:2px solid var(--heading-color);display:grid;grid-template-columns:1.25fr .75fr;gap:4rem;align-items:center;overflow:hidden}.hero::after{content:"浪";position:absolute;right:-.15em;top:-.28em;font-family:var(--serif);font-size:22rem;line-height:1;color:var(--heading-color);opacity:.045;pointer-events:none}.hero-copy{position:relative;z-index:1}.hero-visual{position:relative;z-index:1;margin:0;}.hero-visual img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border:1px solid var(--card-border);border-radius:20px;box-shadow:0 24px 60px rgba(20,121,214,.18)}.hero-visual figcaption{display:flex;justify-content:space-between;margin-top:1rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+ .hero{position:relative;padding:5.5rem 0 4.5rem;border-bottom:2px solid var(--heading-color);display:grid;grid-template-columns:1.25fr .75fr;gap:4rem;align-items:center;overflow:hidden}.hero::after{content:"浪";position:absolute;right:-.15em;top:-.28em;font-family:var(--serif);font-size:22rem;line-height:1;color:var(--heading-color);opacity:.045;pointer-events:none}.hero-copy{position:relative;z-index:1}.hero-visual{position:relative;z-index:1;margin:0;}.hero-visual img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center;border:1px solid var(--card-border);border-radius:20px;box-shadow:0 24px 60px rgba(20,121,214,.18)}.hero-visual figcaption{display:flex;justify-content:space-between;margin-top:1rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
  .hero h1{font-size:clamp(3rem,8vw,6.4rem);line-height:1.08;margin:1rem 0 1.5rem;max-width:9em}
  .hero h1 em{color:var(--accent);font-style:normal}
  .lede{font-size:clamp(1.05rem,2vw,1.3rem);line-height:1.9;color:var(--muted);max-width:38rem}
@@ -50,7 +49,7 @@ const sections = [
   <p class="lede">欢迎来到我的个人数字花园。这里记录技术沉淀与开发笔记，也整理精选工具、资源导航，以及游戏和书影音的生活切片。</p>
   <div class="meta"><span>Astro</span><span>Cloudflare Pages</span><span>Est. 2026</span></div>
   </div>
-  <figure class="hero-visual"><img src={heroImage.src} alt="博客视觉图" /><figcaption><span>Digital garden</span><span>Vol. 01</span></figcaption></figure>
+  <figure class="hero-visual"><img src="/hero-koi.svg" alt="像素锦鲤跃浪" /><figcaption><span>Pixel koi</span><span>Vol. 01</span></figcaption></figure>
  </section>
  <nav class="index" aria-label="快速探索">
   {sections.map(s=><a class="row" href={s.href}><span class="row-top"><span class="no">{s.no}</span><span class="arrow">↗</span></span><h2>{s.title}</h2><p>{s.desc}</p></a>)}

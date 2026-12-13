@@ -1,0 +1,120 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_TITLE } from '../consts';
+import { getDoubanItems } from '../lib/douban';
+const { items: doubanItems, fromCache } = await getDoubanItems();
+const groupOrder = ['看过','想看'];
+const doubanGroups = groupOrder.map(status=>({status, items: doubanItems.filter(i=>i.status===status)})).filter(g=>g.items.length);
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<BaseHead title={`关于我 - ${SITE_TITLE}`} description="浪浪山小鱼的个人介绍与书影音动态" />
+<style>
+ main{width:min(1040px,calc(100% - 3rem));margin:0 auto}
+ section{padding:3rem 0;border-bottom:1px solid var(--card-border)}
+ .intro{padding:4.5rem 0 3rem;border-bottom:2px solid var(--heading-color);display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:end}
+ .intro h1{font-size:clamp(2.8rem,7vw,5rem);margin:.6rem 0 1rem}
+ .intro p{color:var(--muted);max-width:38rem;font-size:1.05rem}
+ .avatar{width:128px;height:128px;border-radius:28px;box-shadow:0 18px 40px rgba(20,121,214,.2)}
+ .now{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem}
+ .now span{border:1px solid var(--card-border);background:var(--surface);border-radius:999px;padding:.45rem 1rem;font-size:.9rem}
+ h2.section-title{font-size:clamp(1.8rem,4vw,2.6rem);margin:.5rem 0 .5rem}
+ .section-desc{color:var(--muted);margin-bottom:2rem}
+ .status-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}
+ .status-pill{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--card-border);background:var(--surface);border-radius:999px;padding:.45rem 1rem;font-size:.9rem;color:var(--muted)}
+ .dot{width:9px;height:9px;border-radius:50%;background:#94a3b8}
+ .dot.online{background:#10b981}.dot.gaming{background:#1479d6}
+ .games{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+ .game{border:1px solid var(--card-border);border-radius:16px;overflow:hidden;background:var(--surface);text-decoration:none;transition:.2s}
+ .game:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 14px 32px rgba(20,121,214,.13)}
+ .game img{width:100%;aspect-ratio:231/87;object-fit:cover;display:block}
+ .game div{padding:1rem}.game h3{margin:0 0 .3rem;font-size:1.05rem}.game p{margin:0;color:var(--muted);font-size:.9rem}
+ .fav{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
+ .fav-card{display:flex;gap:1rem;align-items:center;border:1px solid var(--card-border);border-radius:16px;background:var(--surface);padding:1.1rem}
+ .fav-icon{font-size:1.8rem}.fav-card h3{margin:0;font-size:1rem}.fav-card p{margin:.15rem 0 0;color:var(--muted);font-size:.88rem}
+ .actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.5rem}
+ .btn{border:1px solid var(--card-border);background:var(--surface);border-radius:999px;padding:.55rem 1.2rem;text-decoration:none;font-size:.92rem}
+ .btn:hover{border-color:var(--accent);color:var(--accent)}
+ .douban{display:flex;gap:.7rem;overflow-x:auto;padding-bottom:.6rem;scroll-snap-type:x mandatory}
+ .douban .dcard{flex:0 0 min(320px,82vw);scroll-snap-align:start}
+ .group-title{display:flex;align-items:center;gap:.8rem;margin:1.6rem 0 .8rem;font-size:1.25rem}
+ .group-title::after{content:"";flex:1;border-top:1px solid var(--card-border)}
+ .group-count{color:var(--muted);font-size:.85rem;font-weight:400}
+ summary.group-title{cursor:pointer;list-style:none}
+ summary.group-title::-webkit-details-marker{display:none}
+ summary.group-title::before{content:"▸";color:var(--accent)}
+ details[open] summary.group-title::before{content:"▾"}
+ .dcard{display:flex;gap:.8rem;border:1px solid var(--card-border);border-radius:14px;background:var(--surface);padding:.7rem;text-decoration:none;transition:.2s}
+ .dcard:hover{transform:translateY(-3px);border-color:var(--accent)}
+ .poster{flex:0 0 52px;height:72px;border-radius:10px;object-fit:cover;background:linear-gradient(150deg,#1479d6,#38bdf8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.6rem;font-weight:800}
+ .dcard h3{margin:.15rem 0 .25rem;font-size:.98rem;line-height:1.35}
+ .tag{display:inline-block;font-size:.75rem;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:.12rem .6rem}
+ .stars{color:#f59e0b;font-size:.85rem;letter-spacing:.15em}
+ .comment,.date{color:var(--muted);font-size:.84rem;margin:.2rem 0 0}
+ .comment{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+ .cache-note{color:var(--muted);font-size:.85rem}
+ @media(max-width:700px){main{width:calc(100% - 2rem)}.intro{grid-template-columns:1fr;padding-top:3rem}.avatar{width:88px;height:88px}.games,.fav{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<Header />
+<main>
+ <section class="intro">
+  <div>
+   <div class="eyebrow">About</div>
+   <h1>浪浪山小鱼</h1>
+   <p>你好，我是浪浪山小鱼。这里是我的个人数字花园：记录技术成长，整理开发工具与资源导航，也留着书影音的生活切片。</p>
+   <div class="now"><span>💻 技术探索</span><span>🎬 书影音</span><span>🚀 效率工具</span></div>
+  </div>
+  <img class="avatar" src="/favicon.svg" alt="浪浪山小鱼 Logo" />
+ </section>
+
+ <section id="douban">
+  <div class="eyebrow">Movies & Books</div>
+  <h2 class="section-title">豆瓣书影音</h2>
+  <p class="section-desc">记录我看过的光影、翻过的书页与生活注脚。{fromCache && <span class="cache-note">（数据为最近一次全量同步）</span>}</p>
+  {doubanGroups.map(group=>(
+   group.status==='想看' ? (
+   <details class="want-group">
+    <summary class="group-title">{group.status}<span class="group-count">{group.items.length} 条，点击展开</span></summary>
+    <div class="douban">
+     {group.items.map(item=>(
+      <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
+       {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
+       <div>
+        <span class="tag">{item.status}</span>
+        <h3>{item.title}</h3>
+        {item.stars>0 && <div class="stars">{'★'.repeat(item.stars)}{'☆'.repeat(5-item.stars)} <span>{item.rating}</span></div>}
+        <p class="date">标记于 {item.date}</p>
+       </div>
+      </a>
+     ))}
+    </div>
+   </details>
+   ) : (
+   <>
+    <h3 class="group-title">{group.status}<span class="group-count">{group.items.length} 条</span></h3>
+    <div class="douban">
+     {group.items.map(item=>(
+      <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
+       {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
+       <div>
+        <span class="tag">{item.status}</span>
+        <h3>{item.title}</h3>
+        {item.stars>0 && <div class="stars">{'★'.repeat(item.stars)}{'☆'.repeat(5-item.stars)} <span>{item.rating}</span></div>}
+        <p class="date">标记于 {item.date}</p>
+       </div>
+      </a>
+     ))}
+    </div>
+   </>
+   )
+  ))}
+ </section>
+</main>
+<Footer />
+</body>
+</html>

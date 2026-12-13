@@ -30,8 +30,10 @@ html.dark {
   --accent-soft: #123653;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; color-scheme: light; background-color: var(--bg-color); }
+html.dark { color-scheme: dark; }
 body {
+  background-color: var(--bg-color);
   font-family: var(--sans);
   margin: 0;
   background:
