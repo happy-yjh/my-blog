@@ -28,16 +28,16 @@ const sections = [
  .index{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:2.5rem 0 4rem}
  .row{display:grid;grid-template-columns:4rem 1fr 2fr 2rem;gap:1.5rem;align-items:baseline;padding:1.6rem 0;border-bottom:1px solid var(--card-border);text-decoration:none}
  .row:hover h2{color:var(--accent);transform:translateX(.35rem)}
- .no{font-family:var(--mono);font-size:.78rem;color:var(--accent)}
- .row h2{font-size:clamp(1.5rem,3vw,2.2rem);margin:0;transition:.2s}
- .row p{grid-column:2;margin:.4rem 0 0;color:var(--muted)}
- .arrow{font-size:1.3rem;color:var(--muted)}
+ .no{grid-area:no;font-family:var(--mono);font-size:.78rem;color:var(--accent)}
+ .row h2{grid-area:title;font-size:clamp(1.5rem,3vw,2.2rem);margin:0;transition:.2s}
+ .row p{grid-area:desc;margin:.4rem 0 0;color:var(--muted)}
+ .arrow{grid-area:arrow;font-size:1.3rem;color:var(--muted);text-align:right}
  .latest{display:grid;grid-template-columns:1fr 2fr;gap:3rem;padding:3rem;margin-bottom:4rem;background:var(--heading-color);color:var(--bg-color)}.latest h2,.latest .eyebrow{color:var(--bg-color)}.latest p{color:color-mix(in srgb,var(--bg-color) 72%,transparent)}.latest a:hover h2{color:var(--bg-color);text-decoration:underline;text-underline-offset:6px}
  .latest h2{font-size:clamp(1.8rem,4vw,3rem);margin:.5rem 0 1rem}
  .latest a{text-decoration:none}.latest a:hover h2{color:var(--accent)}
  .date{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
  .about{max-width:42rem;color:var(--muted);padding-bottom:2rem}
- @media(max-width:700px){main{width:calc(100% - 2rem)}.hero{grid-template-columns:1fr;padding:3.5rem 0;gap:2.5rem}.hero-visual{max-width:22rem}.index{grid-template-columns:1fr}.row{min-height:0}.latest{grid-template-columns:1fr;gap:1rem;padding:2rem}}
+ @media(max-width:700px){main{width:calc(100% - 2rem)}.hero{grid-template-columns:1fr;padding:3.5rem 0;gap:2.5rem}.hero-visual{max-width:100%;transform:none}.hero::after{display:none}.hero h1{font-size:2.7rem}.meta{gap:1rem}.index{grid-template-columns:1fr}.row{min-height:0}.latest{grid-template-columns:1fr;gap:1rem;padding:2rem}}
 </style>
 </head>
 <body>
