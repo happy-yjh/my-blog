@@ -15,12 +15,12 @@ const doubanGroups = groupOrder.map(status=>({status, items: doubanItems.filter(
 <style>
  main{width:min(1040px,calc(100% - 3rem));margin:0 auto;padding-bottom:3rem}
  .back{color:var(--accent);text-decoration:none;font-size:.92rem}
- .douban{display:flex;gap:.7rem;overflow-x:auto;padding-bottom:.6rem;scroll-snap-type:x mandatory}
- .douban .dcard{flex:0 0 min(320px,82vw);scroll-snap-align:start}
- .dcard{display:flex;gap:.8rem;border:1px solid var(--card-border);border-radius:14px;background:var(--surface);padding:.7rem;text-decoration:none;transition:.2s}
- .dcard:hover{transform:translateY(-3px);border-color:var(--accent)}
- .poster{flex:0 0 52px;height:72px;border-radius:10px;object-fit:cover;background:linear-gradient(150deg,#1479d6,#38bdf8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.6rem;font-weight:800}
- .dcard h3{margin:.15rem 0 .25rem;font-size:.98rem;line-height:1.35}
+ .douban{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:1.1rem .9rem}
+ .dcard{display:block;text-decoration:none;transition:.2s}
+ .dcard:hover{transform:translateY(-4px)}
+ .dcard:hover .poster{border-color:var(--accent);box-shadow:0 14px 30px rgba(20,121,214,.2)}
+ .poster{width:100%;aspect-ratio:2/3;border-radius:14px;object-fit:cover;border:1px solid var(--card-border);background:linear-gradient(150deg,#1479d6,#38bdf8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.4rem;font-weight:800;transition:.2s}
+ .dcard h3{margin:.55rem 0 .2rem;font-size:.94rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .tag{display:inline-block;font-size:.75rem;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:.12rem .6rem}
  .stars{color:#f59e0b;font-size:.85rem;letter-spacing:.15em}
  .date{color:var(--muted);font-size:.84rem;margin:.2rem 0 0}
@@ -41,7 +41,7 @@ const doubanGroups = groupOrder.map(status=>({status, items: doubanItems.filter(
   <a class="back" href="/about">← 返回关于我</a>
   <div class="eyebrow" style="margin-top:1rem">Movies & Books</div>
   <h1>豆瓣书影音</h1>
-  <p>已看 {doubanGroups[0]?.items.length ?? 0} 条，想看 {doubanGroups[1]?.items.length ?? 0} 条，横向滑动浏览。</p>
+  <p>已看 {doubanGroups[0]?.items.length ?? 0} 条，想看 {doubanGroups[1]?.items.length ?? 0} 条，海报墙浏览。</p>
  </section>
  {doubanGroups.map(group=>(
   group.status==='想看' ? (
