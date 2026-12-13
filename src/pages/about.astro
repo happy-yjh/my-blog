@@ -3,7 +3,6 @@ import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_TITLE } from '../consts';
-import { STEAM_ID, DOUBAN_USER_ID, recentSteamGames, favoriteGames } from '../data/profile';
 import { getDoubanItems } from '../lib/douban';
 const { items: doubanItems, fromCache } = await getDoubanItems();
 const groupOrder = ['看过','想看'];
@@ -12,7 +11,7 @@ const doubanGroups = groupOrder.map(status=>({status, items: doubanItems.filter(
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<BaseHead title={`关于我 - ${SITE_TITLE}`} description="浪浪山小鱼的个人介绍、游戏与书影音动态" />
+<BaseHead title={`关于我 - ${SITE_TITLE}`} description="浪浪山小鱼的个人介绍与书影音动态" />
 <style>
  main{width:min(1040px,calc(100% - 3rem));margin:0 auto}
  section{padding:3rem 0;border-bottom:1px solid var(--card-border)}
@@ -63,37 +62,10 @@ const doubanGroups = groupOrder.map(status=>({status, items: doubanItems.filter(
   <div>
    <div class="eyebrow">About</div>
    <h1>浪浪山小鱼</h1>
-   <p>你好，我是浪浪山小鱼。这里是我的个人数字花园：记录技术成长，整理开发工具与资源导航，也留着游戏和书影音的生活切片。</p>
-   <div class="now"><span>💻 技术探索</span><span>🎮 游戏人生</span><span>🎬 书影音</span><span>🚀 效率工具</span></div>
+   <p>你好，我是浪浪山小鱼。这里是我的个人数字花园：记录技术成长，整理开发工具与资源导航，也留着书影音的生活切片。</p>
+   <div class="now"><span>💻 技术探索</span><span>🎬 书影音</span><span>🚀 效率工具</span></div>
   </div>
   <img class="avatar" src="/favicon.svg" alt="浪浪山小鱼 Logo" />
- </section>
-
- <section id="games">
-  <div class="eyebrow">Games</div>
-  <h2 class="section-title">游戏人生</h2>
-  <p class="section-desc">Steam 动态和常玩的联机游戏，欢迎来找我组队开黑。</p>
-  <div class="status-row">
-   <strong>Steam · 浪浪山小鱼</strong>
-   <span class="status-pill"><span id="live-dot" class="dot"></span><span id="live-status">检测中…</span></span>
-  </div>
-  <div class="games">
-   {recentSteamGames.map(g=>(
-    <a class="game" href={`https://store.steampowered.com/app/${g.appid}/`} target="_blank" rel="noopener noreferrer">
-     <img src={g.icon} alt={g.name} loading="lazy" />
-     <div><h3>{g.name}</h3><p>总游玩 {g.hours}</p></div>
-    </a>
-   ))}
-  </div>
-  <div class="fav">
-   {favoriteGames.map(g=>(
-    <div class="fav-card"><div class="fav-icon">{g.icon}</div><div><h3>{g.name}</h3><p>ID: {g.id} · {g.server}</p></div></div>
-   ))}
-  </div>
-  <div class="actions">
-   <a class="btn" href={`https://steamcommunity.com/profiles/${STEAM_ID}`} target="_blank" rel="noopener noreferrer">↗ Steam 个人主页</a>
-   <a class="btn" href={`https://steamcommunity.com/profiles/${STEAM_ID}/inventory/`} target="_blank" rel="noopener noreferrer">查看个人库存</a>
-  </div>
  </section>
 
  <section id="douban">
@@ -122,23 +94,5 @@ const doubanGroups = groupOrder.map(status=>({status, items: doubanItems.filter(
  </section>
 </main>
 <Footer />
-<script define:vars={{ STEAM_ID }}>
- async function checkSteamStatus(){
-  const dot=document.getElementById('live-dot'), text=document.getElementById('live-status');
-  if(!dot||!text) return;
-  const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),6000);
-  try{
-   const res=await fetch(`https://steam-min-api.deno.dev/status?steamid=${STEAM_ID}`,{signal:ctrl.signal});
-   if(!res.ok) throw new Error('status api');
-   const data=await res.json();
-   if(data.game){dot.className='dot gaming';text.textContent=`游戏中: ${data.game}`;}
-   else if(data.online){dot.className='dot online';text.textContent='在线';}
-   else {dot.className='dot';text.textContent='离线';}
-  }catch{
-   dot.className='dot';text.textContent='状态未知';
-  }finally{clearTimeout(timer);}
- }
- checkSteamStatus();
-</script>
 </body>
 </html>
