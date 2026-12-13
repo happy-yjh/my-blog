@@ -15,7 +15,7 @@ export async function getDoubanItems(): Promise<{items:DoubanItem[]; fromCache:b
     const xml = await res.text();
     const blocks = xml.split('<item>').slice(1);
     const items: DoubanItem[] = [];
-    for (const block of blocks.slice(0,10)) {
+    for (const block of blocks.slice(0,50)) {
       const rawTitle = clean(block.match(/<title>([\s\S]*?)<\/title>/)?.[1]);
       const statusMatch = rawTitle.match(/^(看过|想看|在看|读过|想读|在读|听过|想听|在听)/);
       const status = statusMatch?.[1] ?? '看过';
