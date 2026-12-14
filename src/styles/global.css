@@ -1102,4 +1102,11 @@ table:focus-visible {
   .btn:hover {
     transform: none;
   }
-}
+}/* 悬停卡片文字对比度兜底 */
+a:hover,a:hover *{color:inherit}
+.explore-card:hover,.entry-card:hover,.quick-card:hover{background:#1479d6!important;color:#fff!important}
+.explore-card:hover *, .entry-card:hover *, .quick-card:hover *{color:#fff!important;border-color:rgba(255,255,255,.6)!important}
+:root{--on-accent:#fff;--blue:#1479d6;--blue-text:#0b63b5;--ink:#0b1f33;--line:#c9d9e8;--mono:ui-monospace,monospace}
+html.dark{--ink:#e8f2fb;--line:#27455f}
+.row:hover,.row:focus-visible{background:#1479d6!important;color:#fff!important}
+.row:hover *,.row:focus-visible *{color:#fff!important}
