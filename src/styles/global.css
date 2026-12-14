@@ -1110,3 +1110,4 @@ a:hover,a:hover *{color:inherit}
 html.dark{--ink:#e8f2fb;--line:#27455f}
 .row:hover,.row:focus-visible{background:#1479d6!important;color:#fff!important}
 .row:hover *,.row:focus-visible *{color:#fff!important}
+.row:hover .arrow{color:#1479d6!important;background:#fff!important}
