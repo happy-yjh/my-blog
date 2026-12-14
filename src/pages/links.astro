@@ -5,202 +5,318 @@ import Footer from '../components/Footer.astro';
 import { SITE_TITLE } from '../consts';
 
 const categories = [
-	{
-		title: '🎮 游戏资讯',
-		links: [
-			{ name: 'GameSpot', desc: '老牌游戏评测站，评分严谨', url: 'https://www.gamespot.com/' },
-			{ name: 'PC Gamer', desc: 'PC 游戏专长，硬件与 MOD 也强', url: 'https://www.pcgamer.com/' },
-			{ name: 'Kotaku', desc: '资讯快，游戏文化与趣闻多', url: 'https://kotaku.com/' },
-			{ name: 'VG247', desc: '资讯更新快，指南攻略多', url: 'https://www.vg247.com/' },
-			{ name: 'Gematsu', desc: '日系游戏资讯最全的英文站', url: 'https://www.gematsu.com/' },
-		]
-	},
-	{
-		title: '🎬 影视书影',
-		links: [
-			{ name: 'IMDb', desc: '全球最大影视数据库，Top 250', url: 'https://www.imdb.com/' },
-			{ name: '烂番茄', desc: '影评人新鲜度评分', url: 'https://www.rottentomatoes.com/' },
-			{ name: 'Letterboxd', desc: '影迷片单与短评社区', url: 'https://letterboxd.com/' },
-			{ name: 'TMDB', desc: '影视数据库，海报剧照齐全', url: 'https://www.themoviedb.org/' },
-		]
-	},
-	{
-		title: '💻 开发/学习',
-		links: [
-			{ name: 'GitHub', desc: '代码托管与开源社区', url: 'https://github.com/' },
-			{ name: 'Astro 文档', desc: '本站所用的静态网站框架', url: 'https://docs.astro.build/zh-cn/' },
-			{ name: 'Hacker News', desc: '英文科技资讯与讨论', url: 'https://news.ycombinator.com/' },
-			{ name: 'Kaggle', desc: '数据分析练手与竞赛', url: 'https://www.kaggle.com/' },
-			{ name: '掘金', desc: '中文开发者社区', url: 'https://juejin.cn/' },
-			{ name: 'V2EX', desc: '程序员社区', url: 'https://www.v2ex.com/' },
-		]
-	}
+  {
+    title: '🎮 游戏资讯',
+    links: [
+      { name: 'GameSpot', desc: '老牌游戏评测站，评分严谨', url: 'https://www.gamespot.com/' },
+      { name: 'PC Gamer', desc: 'PC 游戏专长，硬件与 MOD 也强', url: 'https://www.pcgamer.com/' },
+      { name: 'Kotaku', desc: '资讯快，游戏文化与趣闻多', url: 'https://kotaku.com/' },
+      { name: 'VG247', desc: '资讯更新快，指南攻略多', url: 'https://www.vg247.com/' },
+      { name: 'Gematsu', desc: '日系游戏资讯最全的英文站', url: 'https://www.gematsu.com/' },
+    ],
+  },
+  {
+    title: '🎬 影视书影',
+    links: [
+      { name: 'IMDb', desc: '全球最大影视数据库，Top 250', url: 'https://www.imdb.com/' },
+      { name: '烂番茄', desc: '影评人新鲜度评分', url: 'https://www.rottentomatoes.com/' },
+      { name: 'Letterboxd', desc: '影迷片单与短评社区', url: 'https://letterboxd.com/' },
+      { name: 'TMDB', desc: '影视数据库，海报剧照齐全', url: 'https://www.themoviedb.org/' },
+    ],
+  },
+  {
+    title: '💻 开发/学习',
+    links: [
+      { name: 'GitHub', desc: '代码托管与开源社区', url: 'https://github.com/' },
+      { name: 'Astro 文档', desc: '本站所用的静态网站框架', url: 'https://docs.astro.build/zh-cn/' },
+      { name: 'Hacker News', desc: '英文科技资讯与讨论', url: 'https://news.ycombinator.com/' },
+      { name: 'Kaggle', desc: '数据分析练手与竞赛', url: 'https://www.kaggle.com/' },
+      { name: '掘金', desc: '中文开发者社区', url: 'https://juejin.cn/' },
+      { name: 'V2EX', desc: '程序员社区', url: 'https://www.v2ex.com/' },
+    ],
+  },
 ];
 ---
 
 <!doctype html>
 <html lang="zh-CN">
-	<head>
-		<BaseHead title={`网站推荐 - ${SITE_TITLE}`} description="按兴趣整理的游戏、影视、工具与开发站点推荐" />
-		<style>
-			main {
-				max-width: 860px;
-				margin: 2rem auto 4rem;
-				padding: 0 1.25rem;
-			}
-			.page-header {
-				margin-bottom: 2rem;
-			}
-			.page-header h1 {
-				font-size: 1.8rem;
-				font-weight: 800;
-				margin: 0 0 0.5rem 0;
-			}
-			.page-header p {
-				margin: 0;
-				font-size: 0.95rem;
-				opacity: 0.8;
-			}
-			.group-section {
-				margin-bottom: 2.5rem;
-			}
-			.group-title {
-				font-size: 1.15rem;
-				font-weight: 700;
-				margin-bottom: 1rem;
-				border-left: 3px solid #0284c7;
-				padding-left: 0.6rem;
-			}
-			.links-grid {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-				gap: 12px;
-			}
+  <head>
+    <BaseHead
+      title={`网站推荐 - ${SITE_TITLE}`}
+      description="按兴趣整理的游戏、影视、工具与开发站点推荐"
+    />
+    <style>
+      .links-page {
+        width: min(1040px, calc(100% - 3rem));
+        margin: 0 auto;
+      }
 
-			/* ☀️ 默认白天模式（浅色主题）样式 */
-			.link-card {
-				background: #ffffff;
-				border: 1px solid rgba(0, 0, 0, 0.08);
-				box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-				border-radius: 12px;
-				padding: 1.1rem;
-				text-decoration: none;
-				color: inherit;
-				display: block;
-				transition: all 0.2s ease;
-			}
-			.link-card:hover {
-				transform: translateY(-2px);
-				border-color: #0284c7;
-				box-shadow: 0 4px 12px rgba(2, 132, 199, 0.15);
-			}
-			.link-name {
-				font-size: 1rem;
-				font-weight: 700;
-				margin: 0 0 6px 0;
-				color: #0f172a; /* 深灰黑字 */
-			}
-			.link-desc {
-				font-size: 0.85rem;
-				color: #475569; /* 次级深灰 */
-				margin: 0;
-				line-height: 1.5;
-			}
+      .links-page .page-intro {
+        margin-bottom: 3rem;
+        border-bottom: 2px solid var(--pixel-ink);
+      }
 
-			/* 🌙 暗色模式（.dark）下的自适应变色 */
-			:global(html.dark) .page-header h1 {
-				color: #f8fafc;
-			}
-			:global(html.dark) .page-header p {
-				color: #94a3b8;
-			}
-			:global(html.dark) .group-title {
-				color: #f1f5f9;
-				border-left-color: #38bdf8;
-			}
-			:global(html.dark) .link-card {
-				background: rgba(255, 255, 255, 0.04);
-				border: 1px solid rgba(255, 255, 255, 0.08);
-				box-shadow: none;
-			}
-			:global(html.dark) .link-card:hover {
-				background: rgba(255, 255, 255, 0.08);
-				border-color: rgba(56, 189, 248, 0.4);
-			}
-			:global(html.dark) .link-name {
-				color: #f1f5f9; /* 纯净白字 */
-			}
-			:global(html.dark) .link-desc {
-				color: #94a3b8; /* 浅灰白字 */
-			}
-		</style>
-	<style>
- main{width:min(1040px,calc(100% - 3rem))!important;margin:0 auto!important}
- .page-header{padding:4.5rem 0 2.5rem;border-bottom:2px solid var(--heading-color);margin-bottom:3rem}
- .page-header h1{font-size:clamp(2.6rem,6vw,4.5rem)}
- .group-title{border:0!important;padding:0!important;font-size:1.5rem}
- .links-grid{gap:0!important;border-top:1px solid var(--card-border)}
- .link-card{background:transparent!important;border:0!important;border-bottom:1px solid var(--card-border)!important;border-radius:0!important;box-shadow:none!important;padding:1.4rem .5rem!important}
- .link-card:hover{transform:none!important}
- .link-name{font-family:var(--serif);font-size:1.25rem}
- .link-card:hover .link-name{color:var(--accent)}
+      .category-list {
+        display: grid;
+        gap: 1.5rem;
+        margin-bottom: 4rem;
+      }
 
- .danmaku-wrap{position:relative;height:190px;border:1px solid var(--card-border);border-radius:20px;overflow:hidden;margin-bottom:1rem;background:linear-gradient(135deg,var(--accent-soft),transparent 60%),var(--surface)}
- .danmaku-wrap::after{content:"弹幕区 · 悬停暂停";position:absolute;right:1rem;bottom:.7rem;color:var(--muted);font-size:.78rem}
- .danmaku{position:absolute;left:100%;white-space:nowrap;font-weight:700;text-shadow:0 1px 0 rgba(255,255,255,.6);animation:fly linear forwards;will-change:transform}
- .danmaku-wrap:hover .danmaku{animation-play-state:paused}
- @keyframes fly{to{transform:translateX(calc(-100vw - 100%))}}
- .danmaku-bar{display:flex;gap:.7rem;margin-bottom:3rem}
- .danmaku-bar input{flex:1;padding:.65rem 1rem;border:1px solid var(--card-border);border-radius:999px;background:var(--surface);color:var(--heading-color);font:inherit}
- .danmaku-bar button{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:.65rem 1.4rem;cursor:pointer;font:inherit;font-weight:700}
- .danmaku-bar button.ghost{background:var(--surface);color:var(--heading-color);border-color:var(--card-border)}
+      .category-row {
+        display: grid;
+        grid-template-columns: 9.5rem minmax(0, 1fr);
+        align-items: center;
+        gap: 1rem;
+        padding: 1.25rem 0;
+        border: 2px solid var(--pixel-ink);
+        background: var(--surface);
+        box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
+      }
 
- .lane{overflow:hidden;border:1px solid var(--card-border);border-radius:18px;background:var(--surface);padding:1rem 0;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
- .lane-track{display:flex;gap:1rem;width:max-content;padding:0 .5rem;animation:lane-scroll linear infinite;will-change:transform}
- .lane:hover .lane-track{animation-play-state:paused}
- @keyframes lane-scroll{to{transform:translateX(-50%)}}
- .lane-card{flex:0 0 auto;display:flex;flex-direction:column;gap:.3rem;border:1px solid var(--card-border);border-radius:14px;background:var(--bg,#fff);padding:.9rem 1.2rem;text-decoration:none;min-width:190px;transition:.2s}
- .lane-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,121,214,.15)}
- .lane-card .link-name{font-size:1.05rem;font-weight:700}
- .lane-card .link-desc{color:var(--muted);font-size:.86rem}
- .lane-hint{color:var(--muted);font-size:.85rem;margin:-1.6rem 0 2.4rem}
+      .category-label {
+        min-width: 0;
+        padding: 0 0 0 1.4rem;
+        color: var(--heading-color);
+        font-size: 1.05rem;
+        font-weight: 800;
+        line-height: 1.5;
+      }
 
- .mega-card{border:1px solid var(--card-border);border-radius:22px;background:var(--surface);padding:1.4rem 0;box-shadow:0 18px 44px rgba(11,31,51,.06)}
- .mega-row{display:grid;grid-template-columns:8.5rem 1fr;align-items:center;gap:.5rem;padding:.7rem 0}
- .mega-row + .mega-row{border-top:1px dashed var(--card-border)}
- .mega-label{font-weight:800;font-size:1.02rem;padding-left:1.4rem;color:var(--heading-color)}
- .mega-card .lane{border:0;border-radius:0;background:transparent;padding:.4rem 0}
- @media(max-width:640px){.mega-row{grid-template-columns:1fr}.mega-label{padding-left:1.1rem}}
- @media(max-width:640px){main{width:calc(100% - 2rem)!important}.lane-card{min-width:160px}}
-</style>
-</head>
-	<body>
-		<Header />
-		<main>
-			<div class="page-header">
-				<div class="eyebrow">Index</div><h1>网站推荐</h1>
-				<p>按兴趣收藏的游戏资讯、影视与开发站点。</p>
-				<p class="lane-hint" style="margin:.6rem 0 0">站点像弹幕一样循环滚动，悬停暂停，点击直达。</p>
-			</div>
+      .category-index {
+        display: block;
+        margin-bottom: 0.35rem;
+        color: var(--accent-text);
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        letter-spacing: 0.14em;
+      }
 
-			<div class="mega-card">
-				{categories.map((group, gi) => (
-					<div class="mega-row">
-						<div class="mega-label">{group.title}</div>
-						<div class="lane">
-							<div class="lane-track" style={`animation-duration:${26 + gi * 7}s`}>
-								{[...group.links, ...group.links].map((item) => (
-									<a href={item.url} target="_blank" rel="noopener noreferrer" class="lane-card">
-										<span class="link-name">{item.name} ↗</span>
-										<span class="link-desc">{item.desc}</span>
-									</a>
-								))}
-							</div>
-						</div>
-					</div>
-				))}
-			</div>
-		</main>
-		<Footer />
-	</body>
+      .lane {
+        min-width: 0;
+        overflow: hidden;
+        border-left: 1px dashed var(--card-border);
+        background: var(--surface);
+        padding: 1rem 0;
+        -webkit-mask-image: linear-gradient(
+          90deg,
+          transparent,
+          #000 6%,
+          #000 94%,
+          transparent
+        );
+        mask-image: linear-gradient(
+          90deg,
+          transparent,
+          #000 6%,
+          #000 94%,
+          transparent
+        );
+      }
+
+      .lane-track {
+        display: flex;
+        width: max-content;
+        animation: lane-scroll var(--lane-duration, 30s) linear infinite;
+        will-change: transform;
+      }
+
+      .lane:hover .lane-track,
+      .lane:focus-within .lane-track {
+        animation-play-state: paused;
+      }
+
+      .lane-group {
+        display: flex;
+        flex: none;
+        gap: 1rem;
+        padding: 0 1rem 0 0.5rem;
+      }
+
+      .lane-card {
+        display: flex;
+        flex: 0 0 auto;
+        flex-direction: column;
+        gap: 0.35rem;
+        width: 15rem;
+        min-width: 0;
+        padding: 0.95rem 1.1rem;
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-sm);
+        background: var(--surface-raised);
+        color: inherit;
+        text-decoration: none;
+        transition:
+          transform 0.2s,
+          border-color 0.2s,
+          box-shadow 0.2s,
+          background-color 0.2s;
+      }
+
+      .lane-card:hover,
+      .lane-card:focus-visible {
+        transform: translateY(-3px);
+        border-color: var(--accent);
+        background: var(--surface-raised);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .link-name {
+        color: var(--heading-color);
+        font-size: 1.05rem;
+        font-weight: 800;
+        line-height: 1.4;
+        transition: color 0.2s;
+      }
+
+      .lane-card:hover .link-name,
+      .lane-card:focus-visible .link-name {
+        color: var(--accent-text);
+      }
+
+      .link-desc {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.6;
+      }
+
+      .external-mark {
+        color: var(--accent-text);
+        font-family: var(--mono);
+        font-size: 0.85em;
+      }
+
+      .lane-hint {
+        margin: 0.75rem 0 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      @keyframes lane-scroll {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+
+      @media (max-width: 760px) {
+        .category-row {
+          grid-template-columns: 1fr;
+          gap: 0;
+          padding: 1rem 0;
+        }
+
+        .category-label {
+          padding: 0 1.1rem 0.85rem;
+        }
+
+        .lane {
+          border-top: 1px dashed var(--card-border);
+          border-left: 0;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .links-page {
+          width: calc(100% - 2rem);
+        }
+
+        .category-row {
+          box-shadow: 3px 3px 0 var(--pixel-shadow-soft);
+        }
+
+        .lane-card {
+          width: 13.5rem;
+          padding: 0.85rem 1rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .lane {
+          overflow-x: auto;
+          -webkit-mask-image: none;
+          mask-image: none;
+        }
+
+        .lane-track {
+          animation: none;
+        }
+
+        .lane-group[aria-hidden='true'] {
+          display: none;
+        }
+
+        .lane-card {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <Header />
+
+    <main class="links-page">
+      <section class="page-intro">
+        <div class="eyebrow">Index</div>
+        <h1>网站推荐</h1>
+        <p>按兴趣收藏的游戏资讯、影视与开发站点。</p>
+        <p class="lane-hint">站点像弹幕一样循环滚动，悬停或聚焦暂停，点击直达。</p>
+      </section>
+
+      <div class="category-list">
+        {
+          categories.map((group, groupIndex) => (
+            <section class="category-row">
+              <h2 class="category-label">
+                <span class="category-index">
+                  {String(groupIndex + 1).padStart(2, '0')}
+                </span>
+                {group.title}
+              </h2>
+
+              <div class="lane">
+                <div
+                  class="lane-track"
+                  style={`--lane-duration:${26 + groupIndex * 7}s`}
+                >
+                  <div class="lane-group">
+                    {group.links.map((item) => (
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="lane-card"
+                      >
+                        <span class="link-name">
+                          {item.name} <span class="external-mark" aria-hidden="true">↗</span>
+                        </span>
+                        <span class="link-desc">{item.desc}</span>
+                      </a>
+                    ))}
+                  </div>
+
+                  <div class="lane-group" aria-hidden="true">
+                    {group.links.map((item) => (
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="lane-card"
+                        tabindex="-1"
+                      >
+                        <span class="link-name">
+                          {item.name} <span class="external-mark">↗</span>
+                        </span>
+                        <span class="link-desc">{item.desc}</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
+          ))
+        }
+      </div>
+    </main>
+
+    <Footer />
+  </body>
 </html>
