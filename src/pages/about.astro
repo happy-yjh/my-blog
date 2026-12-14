@@ -22,6 +22,7 @@ let ghCells = [];
 let ghTotal = '';
 try {
   const res = await fetch('https://github.com/users/happy-yjh/contributions', { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000) });
+  if (!res.ok) throw new Error('contributions fetch failed');
   const html = await res.text();
   ghCells = [...html.matchAll(/data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d)"/g)].map(m => ({ date: m[1], level: Number(m[2]) }));
   const totalMatch = html.match(/([\d,]+)\s+contributions/);
@@ -111,6 +112,7 @@ try {
   <img class="avatar" src="/favicon.svg" alt="浪浪山小鱼 Logo" />
  </section>
 
+ {ghCells.length > 0 && (
  <section id="github">
   <div class="eyebrow">GitHub</div>
   <h2 class="section-title">GitHub 活动</h2>
@@ -123,6 +125,7 @@ try {
    <div class="heat-enter">去 GitHub 看看 →</div>
   </a>
  </section>
+ )}
  <section id="douban">
   <div class="eyebrow">Movies & Books</div>
   <h2 class="section-title">豆瓣活动</h2>
