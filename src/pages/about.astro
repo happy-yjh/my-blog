@@ -97,6 +97,16 @@ try {
  .cell.gh0{background:#e9eff5}.cell.gh1{background:#b9d9f5}.cell.gh2{background:#6fb3ec}.cell.gh3{background:#2f8ade}.cell.gh4{background:#0b4f8a}
 
  @media(max-width:700px){main{width:calc(100% - 2rem)}.intro{grid-template-columns:1fr;padding-top:3rem}.avatar{width:88px;height:88px}.games,.fav{grid-template-columns:1fr}}
+
+ .heat-stack{display:grid;margin:1rem 0 2rem}
+ .heat-stack>section{grid-area:1/1;background:var(--surface);border:1px solid var(--card-border);border-radius:24px;padding:1.8rem;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;box-shadow:0 18px 44px rgba(11,31,51,.08)}
+ .heat-stack>section .heat-card{border:0;box-shadow:none;padding:0;background:transparent}
+ .heat-stack>section.front{z-index:2;transform:none;opacity:1}
+ .heat-stack>section.back{z-index:1;transform:translateY(26px) scale(.965) rotate(.6deg);opacity:.75;cursor:pointer}
+ .heat-stack>section.back:hover{transform:translateY(34px) scale(.97) rotate(.6deg);opacity:.92}
+ .stack-bar{display:flex;gap:.6rem;margin:0 0 3.2rem}
+ .stack-bar button{border:1px solid var(--card-border);background:var(--surface);color:var(--muted);border-radius:999px;padding:.45rem 1.1rem;cursor:pointer;font:inherit;font-weight:700;transition:.2s}
+ .stack-bar button.active{background:var(--accent);border-color:var(--accent);color:#fff}
 </style>
 </head>
 <body>
@@ -112,8 +122,9 @@ try {
   <img class="avatar" src="/favicon.svg" alt="浪浪山小鱼 Logo" />
  </section>
 
+ <div class="heat-stack" id="heat-stack">
  {ghCells.length > 0 && (
- <section id="github">
+ <section id="github" class="front">
   <div class="eyebrow">GitHub</div>
   <h2 class="section-title">GitHub 活动</h2>
   <p class="section-desc">最近一年的代码贡献{ghTotal && <span>，共 {ghTotal} 次</span>}。</p>
@@ -126,7 +137,7 @@ try {
   </a>
  </section>
  )}
- <section id="douban">
+ <section id="douban" class="back">
   <div class="eyebrow">Movies & Books</div>
   <h2 class="section-title">豆瓣活动</h2>
   <p class="section-desc">记录我看过的光影与生活注脚。点击活动图查看全部已看和想看。</p>
@@ -143,8 +154,24 @@ try {
    <div class="heat-enter">查看已看和想看 →</div>
   </a>
  </section>
+ </div>
+ <div class="stack-bar"><button data-target="github" class="active">GitHub 活动</button><button data-target="douban">豆瓣活动</button><span style="align-self:center;color:var(--muted);font-size:.85rem">点击下方露出的卡片可交换前后</span></div>
 
 </main>
+
+<script>
+ const stack = document.getElementById('heat-stack');
+ const cards = [...stack.querySelectorAll(':scope > section')];
+ const btns = [...document.querySelectorAll('.stack-bar button')];
+ function bring(id) {
+   cards.forEach(c => { c.classList.toggle('front', c.id === id); c.classList.toggle('back', c.id !== id); });
+   btns.forEach(b => b.classList.toggle('active', b.dataset.target === id));
+ }
+ cards.forEach(c => c.addEventListener('click', (e) => {
+   if (c.classList.contains('back')) { e.preventDefault(); bring(c.id); }
+ }));
+ btns.forEach(b => b.addEventListener('click', () => bring(b.dataset.target)));
+</script>
 <Footer />
 </body>
 </html>
