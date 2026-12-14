@@ -1258,3 +1258,600 @@ main > *:nth-child(6) { animation-delay: 350ms; }
     transition: none !important;
   }
 }
+/* 追加到 global.css 最后：统一主题作用域、对比度与交互状态 */
+
+:root {
+  /* 品牌色保持 #1479d6；文字色与实心按钮色单独保证 WCAG 对比度 */
+  --accent-brand: #1479d6;
+  --accent: #1479d6;
+  --accent-text: #0b63b5;
+  --accent-solid: #0f6fc7;
+  --accent-solid-hover: #0e6dc5;
+  --on-accent: #ffffff;
+
+  --bg-color: #f5f8fc;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-muted: #edf3f9;
+  --text-color: #425466;
+  --muted: #566b7f;
+  --heading-color: #0b1f33;
+  --card-bg: #ffffff;
+  --card-border: #c9d9e8;
+  --header-bg: rgba(255, 255, 255, .9);
+  --code-bg: #eaf2fa;
+  --code-text: #12314d;
+  --input-bg: #ffffff;
+  --input-border: #8296a8;
+  --accent-soft: #e1f0fd;
+
+  --selection-bg: color-mix(in srgb, var(--accent-brand) 24%, transparent);
+  --selection-text: var(--heading-color);
+
+  --accent-line: color-mix(in srgb, var(--accent-brand) 38%, transparent);
+  --accent-glow: color-mix(in srgb, var(--accent-brand) 18%, transparent);
+
+  --shadow-xs: 0 1px 2px rgba(11, 31, 51, .04), 0 1px 1px rgba(11, 31, 51, .03);
+  --shadow-sm: 0 1px 2px rgba(11, 31, 51, .05), 0 8px 18px -8px rgba(20, 121, 214, .16);
+  --shadow-md: 0 2px 4px rgba(11, 31, 51, .05), 0 16px 32px -12px rgba(20, 121, 214, .22);
+  --shadow-lg: 0 4px 10px rgba(11, 31, 51, .06), 0 30px 60px -20px rgba(20, 121, 214, .3);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, .8);
+
+  /* 用主题值承接旧版 prefers-color-scheme 规则，默认始终浅色 */
+  --theme-fx-grid: color-mix(in srgb, var(--accent-brand) 12%, transparent);
+  --theme-fx-glow-a: var(--accent-soft);
+  --theme-fx-glow-b: var(--accent-brand);
+  --theme-fx-glow-opacity: .55;
+  --theme-fx-card-bg: linear-gradient(145deg, #ffffff 0%, #f8fbff 100%);
+  --theme-fx-card-inset: rgba(255, 255, 255, .7);
+  --theme-fx-card-shadow: color-mix(in srgb, var(--accent-brand) 38%, transparent);
+
+  --fx-grid: var(--theme-fx-grid);
+  --fx-glow-a: var(--theme-fx-glow-a);
+  --fx-glow-b: var(--theme-fx-glow-b);
+  --fx-glow-opacity: var(--theme-fx-glow-opacity);
+  --fx-card-bg: var(--theme-fx-card-bg);
+  --fx-card-inset: var(--theme-fx-card-inset);
+  --fx-card-shadow: var(--theme-fx-card-shadow);
+}
+
+/* 核心变量与特效变量使用完全相同的主题作用域 */
+html.dark,
+html[data-theme="dark"],
+html.dark body,
+html[data-theme="dark"] body,
+body.dark,
+body[data-theme="dark"] {
+  color-scheme: dark;
+
+  --accent-brand: #1479d6;
+  --accent: #1479d6;
+  --accent-text: #62b7ff;
+  --accent-solid: #0f6fc7;
+  --accent-solid-hover: #0e6dc5;
+  --on-accent: #ffffff;
+
+  --bg-color: #0a1622;
+  --surface: #102233;
+  --surface-raised: #152b40;
+  --surface-muted: #0d1c2b;
+  --text-color: #c7d6e4;
+  --muted: #8fa5b8;
+  --heading-color: #eef7ff;
+  --card-bg: #102233;
+  --card-border: #2a4a66;
+  --header-bg: rgba(10, 22, 34, .92);
+  --code-bg: #0c1a28;
+  --code-text: #e3f2ff;
+  --input-bg: #0d1c2b;
+  --input-border: #3d607c;
+  --accent-soft: #123653;
+
+  --selection-bg: color-mix(in srgb, var(--accent-text) 28%, transparent);
+  --selection-text: var(--heading-color);
+
+  --accent-line: color-mix(in srgb, var(--accent-text) 42%, transparent);
+  --accent-glow: color-mix(in srgb, var(--accent-text) 20%, transparent);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .45), 0 8px 18px -8px rgba(0, 0, 0, .55);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, .45), 0 16px 32px -12px rgba(0, 0, 0, .65);
+  --shadow-lg: 0 4px 10px rgba(0, 0, 0, .5), 0 30px 60px -20px rgba(0, 0, 0, .75);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, .05);
+
+  --theme-fx-grid: color-mix(in srgb, var(--accent-text) 16%, transparent);
+  --theme-fx-glow-a: #123653;
+  --theme-fx-glow-b: var(--accent-brand);
+  --theme-fx-glow-opacity: .3;
+  --theme-fx-card-bg: linear-gradient(145deg, #152b40 0%, #102233 100%);
+  --theme-fx-card-inset: rgba(255, 255, 255, .07);
+  --theme-fx-card-shadow: rgba(0, 0, 0, .8);
+
+  --fx-grid: var(--theme-fx-grid);
+  --fx-glow-a: var(--theme-fx-glow-a);
+  --fx-glow-b: var(--theme-fx-glow-b);
+  --fx-glow-opacity: var(--theme-fx-glow-opacity);
+  --fx-card-bg: var(--theme-fx-card-bg);
+  --fx-card-inset: var(--theme-fx-card-inset);
+  --fx-card-shadow: var(--theme-fx-card-shadow);
+}
+
+/* 默认浅色，不跟随系统暗色 */
+html:not(.dark):not([data-theme="dark"]) {
+  color-scheme: light;
+}
+
+/* body.dark 时同步 html 背景，避免滚动越界处露出浅色 */
+@supports selector(:has(*)) {
+  html:has(> body.dark),
+  html:has(> body[data-theme="dark"]) {
+    --bg-color: #0a1622;
+    color-scheme: dark;
+    background-color: #0a1622;
+  }
+}
+
+/* 覆盖旧版系统暗色规则：系统暗色不再自动改变主题 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(.light)
+    body:not([data-theme="light"]):not(.light) {
+    --fx-grid: var(--theme-fx-grid);
+    --fx-glow-a: var(--theme-fx-glow-a);
+    --fx-glow-b: var(--theme-fx-glow-b);
+    --fx-glow-opacity: var(--theme-fx-glow-opacity);
+    --fx-card-bg: var(--theme-fx-card-bg);
+    --fx-card-inset: var(--theme-fx-card-inset);
+    --fx-card-shadow: var(--theme-fx-card-shadow);
+  }
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+  text-shadow: none;
+}
+
+:focus-visible {
+  outline-color: var(--accent-text);
+}
+
+/* 文字链接使用可读强调色，不直接使用品牌色 */
+:is(a:not([class]), .prose a, .post-content a, .article-content a, .page-intro a):is(:hover, :focus-visible) {
+  color: var(--accent-text);
+}
+
+.site-nav a:is(:hover, :focus-visible, [aria-current="page"]) {
+  color: var(--accent-text);
+}
+
+.eyebrow {
+  max-width: 100%;
+  color: var(--accent-text);
+}
+
+/* 实心按钮：避免白字直接压在较亮的品牌蓝上 */
+.btn {
+  border-color: var(--accent-solid);
+  background-color: var(--accent-solid);
+  color: var(--on-accent);
+}
+
+.btn:hover {
+  border-color: var(--accent-solid-hover);
+  background-color: var(--accent-solid-hover);
+  color: var(--on-accent);
+  filter: none;
+}
+
+.btn:active {
+  background-color: var(--accent-solid);
+  filter: none;
+}
+
+.btn:focus-visible {
+  outline-color: var(--accent-text);
+}
+
+/* 常见可交互标签：蓝底必须配白字 */
+:is(a, button, [role="button"]):is(
+  .tag,
+  .chip,
+  .pill,
+  .badge,
+  .filter-chip,
+  .category,
+  .page-number,
+  .pagination-link
+):is(:hover, :focus-visible, .is-active, .active, [aria-current="page"]),
+:is(.pagination a, .page-numbers a):is(:hover, :focus-visible, .is-active, .active, [aria-current="page"]) {
+  border-color: var(--accent-solid);
+  background: var(--accent-solid);
+  background-image: none;
+  color: var(--on-accent);
+  -webkit-text-fill-color: currentColor;
+  text-decoration: none;
+}
+
+/* 暗色下常见卡片、面板、弹层不再保留硬编码白底 */
+:is(html.dark, html[data-theme="dark"], body.dark, body[data-theme="dark"])
+  :is(
+    .card,
+    .post-card,
+    .project-card,
+    .latest-card,
+    .card-surface,
+    .content-card,
+    .info-card,
+    .activity-card,
+    .stack-card
+  ) {
+  border-color: var(--card-border);
+  background: var(--fx-card-bg);
+  color: var(--text-color);
+}
+
+:is(html.dark, html[data-theme="dark"], body.dark, body[data-theme="dark"])
+  :is(
+    .panel,
+    .surface,
+    .sidebar-card,
+    .widget,
+    .modal,
+    .dialog,
+    .dropdown,
+    .popover,
+    .menu
+  ) {
+  border-color: var(--card-border);
+  background-color: var(--surface);
+  color: var(--text-color);
+}
+
+/* 表单控件跟随主题 */
+:where(
+  input:not([type]),
+  input[type="text"],
+  input[type="search"],
+  input[type="email"],
+  input[type="url"],
+  input[type="tel"],
+  input[type="number"],
+  input[type="password"],
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  input[type="month"],
+  input[type="week"],
+  select,
+  textarea
+) {
+  border-color: var(--input-border);
+  background-color: var(--input-bg);
+  color: var(--text-color);
+}
+
+:where(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* 标题渐变不再落到接近背景色的 accent-soft */
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  :is(
+    .page-intro h1,
+    .page-title,
+    .post-title,
+    .section-title,
+    h1
+  ) {
+    background-image: linear-gradient(
+      100deg,
+      var(--heading-color) 0%,
+      var(--heading-color) 58%,
+      var(--accent-text) 100%
+    );
+  }
+}
+
+/* 堆叠活动图：状态样式与 JS 同步字段保持一致 */
+.stack-pips {
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.stack-pips .pip {
+  flex: 0 0 auto;
+  border-color: var(--card-border);
+  border-radius: var(--radius-xs);
+  background-color: var(--surface-muted);
+  color: var(--muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.stack-pips .pip:not(:is(
+  .is-active,
+  .active,
+  .is-current,
+  .current,
+  .is-selected,
+  .selected,
+  .is-on,
+  .on,
+  [aria-selected="true"],
+  [aria-current="true"],
+  [data-active="true"],
+  [data-state="active"]
+)):hover {
+  border-color: var(--accent-text);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.stack-pips .pip:is(
+  .is-active,
+  .active,
+  .is-current,
+  .current,
+  .is-selected,
+  .selected,
+  .is-on,
+  .on,
+  [aria-selected="true"],
+  [aria-current="true"],
+  [data-active="true"],
+  [data-state="active"]
+) {
+  border-color: var(--accent-solid);
+  background: var(--accent-solid);
+  color: var(--on-accent);
+  opacity: 1;
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--accent-brand) 35%, transparent);
+  transform: translateY(-1px);
+}
+
+.stack-pips .pip:focus-visible {
+  outline-color: var(--accent-text);
+  outline-offset: 3px;
+}
+
+.stack-hint {
+  min-height: 1.75em;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* 深蓝活动区：恢复其固定深色视觉，并修复按钮、卡片、代码和选区 */
+html .latest {
+  color: #ffffff;
+}
+
+html .latest :is(
+  .card,
+  .post-card,
+  .project-card,
+  .latest-card,
+  .activity-card,
+  .stack-card
+) {
+  border-color: rgba(255, 255, 255, .18);
+  background: linear-gradient(145deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .06));
+  color: #ffffff;
+}
+
+html .latest :is(
+  .page-intro h1,
+  .page-title,
+  .post-title,
+  .section-title,
+  h1,
+  h2,
+  h3,
+  h4
+) {
+  color: #ffffff;
+}
+
+html .latest .eyebrow {
+  color: #ffffff;
+}
+
+html .latest :is(.btn, a.btn) {
+  border-color: #ffffff;
+  background-color: #ffffff;
+  color: #0b5fae;
+  -webkit-text-fill-color: currentColor;
+}
+
+html .latest :is(.btn, a.btn):is(:hover, :focus-visible) {
+  border-color: #eaf5ff;
+  background-color: #eaf5ff;
+  color: #084f94 !important;
+  -webkit-text-fill-color: #084f94 !important;
+  filter: none;
+}
+
+html .latest :is(blockquote, details, kbd) {
+  border-color: rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .08);
+  color: #ffffff;
+}
+
+html .latest summary {
+  color: #ffffff;
+}
+
+html .latest :not(pre) > code {
+  border-color: rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .12);
+  color: #ffffff;
+}
+
+html .latest pre {
+  border-color: rgba(255, 255, 255, .18);
+  background-color: #061a3a;
+  color: #eaf6ff;
+}
+
+html .latest table {
+  border-color: rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .06);
+  color: #ffffff;
+}
+
+html .latest :is(th, td) {
+  border-color: rgba(255, 255, 255, .14);
+}
+
+html .latest thead th {
+  background: rgba(255, 255, 255, .12);
+  color: #ffffff;
+}
+
+html .latest tbody tr:nth-child(even),
+html .latest tbody tr:hover {
+  background: rgba(255, 255, 255, .08);
+}
+
+html .latest tfoot td,
+html .latest blockquote :is(cite, footer) {
+  color: rgba(255, 255, 255, .72);
+}
+
+html .latest .stack-pips .pip:is(
+  .is-active,
+  .active,
+  .is-current,
+  .current,
+  .is-selected,
+  .selected,
+  .is-on,
+  .on,
+  [aria-selected="true"],
+  [aria-current="true"],
+  [data-active="true"],
+  [data-state="active"]
+) {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #0b5fae;
+}
+
+.latest::selection,
+.latest ::selection {
+  background: #ffffff;
+  color: #0b2f6f;
+  text-shadow: none;
+}
+
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  html .latest :is(
+    .page-intro h1,
+    .page-title,
+    .post-title,
+    .section-title,
+    h1
+  ) {
+    background-image: linear-gradient(
+      100deg,
+      #ffffff 0%,
+      #ffffff 55%,
+      #bae6fd 100%
+    );
+  }
+}
+
+/* 移动端溢出保护：clip 不会创建额外滚动容器，也不破坏 sticky */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+:where(
+  main,
+  .page-shell,
+  article,
+  section,
+  .site-header,
+  .site-footer,
+  .latest,
+  .card,
+  .post-card,
+  .project-card,
+  .latest-card,
+  .card-surface
+) {
+  min-width: 0;
+}
+
+:where(
+  .grid,
+  .posts-grid,
+  .post-grid,
+  .projects-grid,
+  .project-grid,
+  .cards-grid
+) > * {
+  min-width: 0;
+}
+
+pre,
+table,
+figure,
+.latest {
+  max-width: 100%;
+}
+
+:where(h1, h2, h3, h4, h5, h6, .eyebrow, .stack-hint) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .page-shell {
+    width: calc(100% - 2rem);
+  }
+
+  .page-intro h1 {
+    font-size: clamp(2rem, 11vw, 2.75rem);
+  }
+
+  .eyebrow {
+    white-space: normal;
+  }
+
+  .site-nav {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+
+  .site-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .site-nav a {
+    flex: 0 0 auto;
+  }
+
+  .latest {
+    border-radius: var(--radius-lg);
+  }
+
+  .stack-pips {
+    gap: .45rem;
+  }
+}

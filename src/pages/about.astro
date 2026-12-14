@@ -554,7 +554,7 @@ try {
     <span class="pip" data-key="github">GITHUB</span>
     <span class="pip" data-key="douban">豆瓣</span>
    </div>
-   <span class="stack-hint" aria-live="polite">当前：GitHub · 点击切换到豆瓣</span>
+   <span class="stack-hint" aria-live="polite">当前：豆瓣 · 点击切换到 GitHub</span>
   </div>
   )}
  </section>
@@ -572,7 +572,7 @@ try {
        c.classList.toggle('back', !front);
      });
      btns.forEach(b => b.classList.toggle('active', (b.dataset.target || b.dataset.key) === key));
-     const label = document.querySelector('.stack-current');
+     const hint=document.querySelector('.stack-hint');if(hint)hint.textContent=key==='douban'?'当前：豆瓣 · 点击切换到 GitHub':'当前：豆瓣 · 点击切换到 GitHub';document.querySelectorAll('.pip').forEach(x=>x.classList.toggle('active',x.dataset.key===key));const label = document.querySelector('.stack-current');
      if (label) label.textContent = key === 'douban' ? '豆瓣' : 'GitHub';
    }
    cards.forEach(c => c.addEventListener('click', (e) => {
