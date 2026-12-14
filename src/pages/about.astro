@@ -4,586 +4,1259 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_TITLE } from '../consts';
 import { getDoubanItems } from '../lib/douban';
+
 const { items: doubanItems, fromCache } = await getDoubanItems();
-const watched = doubanItems.filter(i=>i.status==='看过');
-const want = doubanItems.filter(i=>i.status==='想看');
-const byDate = new Map();
-for (const i of doubanItems) byDate.set(i.date, (byDate.get(i.date)||0)+1);
-const today = new Date(); today.setHours(0,0,0,0);
-const start = new Date(today); start.setDate(start.getDate()-364);
-const heatCells = [];
-for (let d=new Date(start); d<=today; d.setDate(d.getDate()+1)) {
-  const key = d.toISOString().slice(0,10);
-  heatCells.push({date:key, count: byDate.get(key)||0, dow:d.getDay()});
+const watched = doubanItems.filter((item) => item.status === '看过');
+const want = doubanItems.filter((item) => item.status === '想看');
+
+const byDate = new Map<string, number>();
+for (const item of doubanItems) {
+  byDate.set(item.date, (byDate.get(item.date) ?? 0) + 1);
 }
-const yearCounts = [...new Set(doubanItems.map(i=>i.date.slice(0,4)))].sort().map(y=>({year:y, count:doubanItems.filter(i=>i.date.startsWith(y)).length}));
-const maxYear = Math.max(...yearCounts.map(y=>y.count));
-let ghCells = [];
+
+const formatDateKey = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const today = new Date();
+today.setHours(0, 0, 0, 0);
+
+const start = new Date(today);
+start.setDate(start.getDate() - 364);
+
+const heatCells: { date: string; count: number; dow: number }[] = [];
+for (let date = new Date(start); date <= today; date.setDate(date.getDate() + 1)) {
+  const key = formatDateKey(date);
+  heatCells.push({
+    date: key,
+    count: byDate.get(key) ?? 0,
+    dow: date.getDay(),
+  });
+}
+
+let ghCells: { date: string; level: number }[] = [];
 let ghTotal = '';
+
 try {
-  const res = await fetch('https://github.com/users/happy-yjh/contributions', { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000) });
-  if (!res.ok) throw new Error('contributions fetch failed');
-  const html = await res.text();
-  ghCells = [...html.matchAll(/data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d)"/g)].map(m => ({ date: m[1], level: Number(m[2]) }));
+  const response = await fetch('https://github.com/users/happy-yjh/contributions', {
+    headers: { 'User-Agent': 'Mozilla/5.0' },
+    signal: AbortSignal.timeout(8000),
+  });
+
+  if (!response.ok) throw new Error('contributions fetch failed');
+
+  const html = await response.text();
+  ghCells = [...html.matchAll(/data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d)"/g)].map(
+    (match) => ({ date: match[1], level: Number(match[2]) }),
+  );
+
   const totalMatch = html.match(/([\d,]+)\s+contributions/);
   ghTotal = totalMatch ? totalMatch[1] : '';
-} catch {}
-
+} catch {
+  ghCells = [];
+  ghTotal = '';
+}
 ---
+
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<BaseHead title={`关于我 - ${SITE_TITLE}`} description="浪浪山小鱼的个人介绍与书影音动态" />
-<style>
- :global(body){background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='2' height='2' fill='%231479d6' fill-opacity='.16'/%3E%3C/svg%3E");background-size:16px 16px}
- main{
-  --px-ink:#0f2b4a;
-  --px-blue:#1479d6;
-  --px-blue-d:#0b4f94;
-  --px-blue-l:#d6e8fb;
-  --px-blue-xl:#f1f7fe;
-  --px-line:#c9dcf2;
-  --px-muted:var(--muted,#5b6b7f);
-  --px-mono:ui-monospace,"SFMono-Regular","JetBrains Mono","Cascadia Mono",Menlo,Consolas,"Liberation Mono","Courier New",monospace;
-  width:min(1040px,calc(100% - 3rem));
-  margin:0 auto;
-  padding:1.25rem 0 2rem
- }
- main,main *{box-sizing:border-box}
+  <head>
+    <BaseHead title={`关于我 - ${SITE_TITLE}`} description="浪浪山小鱼的个人介绍与书影音动态" />
+    <style>
+      .about-page {
+        --px-ink: var(--pixel-ink);
+        --px-on-ink: var(--on-ink);
+        --px-panel: var(--surface);
+        --px-blue: var(--accent-fill);
+        --px-blue-hover: var(--accent-fill-hover);
+        --px-blue-text: var(--accent-text);
+        --px-blue-d: var(--accent-strong);
+        --px-blue-l: var(--accent-soft-2);
+        --px-blue-xl: var(--surface-soft);
+        --px-line: var(--card-border);
+        --px-muted: var(--muted);
+        --px-shadow: var(--pixel-shadow);
+        --px-shadow-soft: var(--pixel-shadow-soft);
+        --px-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+          'Liberation Mono', 'Courier New', monospace;
 
- /* 像素面板：硬边 + 阶梯阴影 + HUD 角标 */
- .px-panel{position:relative;background:#fff;border:2px solid var(--px-ink);box-shadow:4px 4px 0 0 var(--px-blue),8px 8px 0 0 var(--px-blue-l)}
- .px-panel::before,.px-panel::after{content:"";position:absolute;top:-6px;width:10px;height:10px;border:2px solid var(--px-blue);pointer-events:none}
- .px-panel::before{left:-6px;border-right:0;border-bottom:0}
- .px-panel::after{right:-6px;border-left:0;border-bottom:0}
+        width: min(1040px, calc(100% - 3rem));
+        margin: 0 auto;
+        padding: 1.25rem 0 2rem;
+      }
 
- .intro{margin:0;padding:.9rem 1rem 1rem}
- .hud-top{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-bottom:.9rem;padding-bottom:.7rem;border-bottom:2px dashed var(--px-line)}
- .hud-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.15rem .45rem;font-family:var(--px-mono);font-size:.7rem;line-height:1.4;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;color:var(--px-blue-d);background:var(--px-blue-xl);border:2px solid var(--px-line)}
- .hud-chip.ok{color:#0b6b3a;background:#ecfdf3;border-color:#a9e5c3}
- .hud-chip.warn{color:#8a5a00;background:#fff7e6;border-color:#f2d48a}
- .dot{display:inline-block;width:8px;height:8px;background:#94a3b8}
- .dot.online{background:#10b981;animation:px-blink 1.4s steps(1,end) infinite}
- @keyframes px-blink{50%{opacity:.25}}
- .px-dots{flex:none;width:4px;height:4px;margin:0 16px 16px auto;background:var(--px-blue);box-shadow:0 8px 0 0 var(--px-blue),8px 8px 0 0 var(--px-blue-l),0 16px 0 0 var(--px-blue-l),8px 16px 0 0 var(--px-blue),16px 16px 0 0 var(--px-blue)}
+      /* 像素面板 */
+      .px-panel {
+        position: relative;
+        border: 2px solid var(--px-ink);
+        background: var(--px-panel);
+        box-shadow:
+          4px 4px 0 0 var(--px-shadow),
+          8px 8px 0 0 var(--px-shadow-soft);
+      }
 
- .intro-grid{display:grid;grid-template-columns:auto minmax(0,1fr) 13.5rem;grid-template-areas:"avatar head stats" "avatar desc stats" "avatar now stats";gap:.35rem 1.25rem;align-items:start}
- .avatar-frame{grid-area:avatar;position:relative;width:132px;padding:6px;background:var(--px-blue-xl);border:2px solid var(--px-ink);box-shadow:4px 4px 0 0 var(--px-blue-l)}
- .avatar-frame img{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated}
- .avatar-tag{position:absolute;top:-2px;left:-2px;padding:.05rem .35rem;font-family:var(--px-mono);font-size:.62rem;line-height:1.5;letter-spacing:.12em;color:#fff;background:var(--px-ink)}
- .intro-head{grid-area:head;min-width:0}
- .eyebrow{font-family:var(--px-mono);font-size:.72rem;line-height:1.6;letter-spacing:.24em;text-transform:uppercase;color:var(--px-blue)}
- .eyebrow .hud-chip{margin-left:.5rem;letter-spacing:.08em;vertical-align:middle}
- .intro h1{margin:.15rem 0 0;font-size:clamp(1.9rem,4.6vw,3rem);line-height:1.15;letter-spacing:.02em}
- .intro-desc{grid-area:desc;max-width:40rem;margin:0;font-size:.95rem;line-height:1.7;color:var(--px-muted)}
- .now{display:flex;flex-wrap:wrap;gap:.5rem;grid-area:now;margin:.5rem 0 0;padding:0;list-style:none}
- .now li{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .6rem .3rem .35rem;font-size:.85rem;line-height:1.5;background:#fff;border:2px solid var(--px-line);box-shadow:2px 2px 0 0 var(--px-blue-l)}
- .now kbd{padding:0 .3rem;font-family:var(--px-mono);font-size:.68rem;line-height:1.5;color:#fff;background:var(--px-blue)}
- .hud-stats{display:grid;align-content:start;gap:.5rem;grid-area:stats;align-self:stretch;padding:.65rem .7rem;font-family:var(--px-mono);font-size:.7rem;line-height:1.5;color:var(--px-blue-d);background:var(--px-blue-xl);border:2px solid var(--px-line)}
- .stat{display:grid;grid-template-columns:1.6rem minmax(0,1fr) auto;align-items:center;gap:.45rem}
- .stat b,.stat-row b{font-weight:700;color:var(--px-ink)}
- .bar{height:16px;padding:2px;background:#fff;border:2px solid var(--px-ink)}
- .bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--px-blue) 0 6px,transparent 6px 8px)}
- .stat-row{display:flex;justify-content:space-between;gap:.5rem;padding-top:.45rem;border-top:2px dashed var(--px-line)}
+      .px-panel::before,
+      .px-panel::after {
+        content: '';
+        position: absolute;
+        top: -6px;
+        width: 10px;
+        height: 10px;
+        border: 2px solid var(--px-blue);
+        pointer-events: none;
+      }
 
- /* 活动日志 */
- .activity{margin:0;padding:1.6rem 0 0;border:0}
- .section-head{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;margin-bottom:1.1rem}
- .section-head h2{margin:0;font-size:1.15rem;line-height:1.4}
- .px-line{flex:1 1 2rem;height:2px;background:repeating-linear-gradient(90deg,var(--px-blue) 0 6px,transparent 6px 10px)}
- .hint{font-family:var(--px-mono);font-size:.72rem;color:var(--px-muted)}
+      .px-panel::before {
+        left: -6px;
+        border-right: 0;
+        border-bottom: 0;
+      }
 
- /* 堆叠卡片：front / back */
- .heat-stack{display:grid;margin-top:12px;padding:0 16px 18px 0}
- .heat-card{grid-area:1/1;position:relative;min-width:0;margin:0;padding:0;background:#fff;border:2px solid var(--px-ink);transition:transform .28s steps(6,end),box-shadow .28s steps(6,end),background-color .2s linear}
- .heat-card.front{z-index:2;transform:translate(0,0);box-shadow:4px 4px 0 0 var(--px-blue)}
- .heat-card.back{z-index:1;transform:translate(16px,18px) scale(.985);transform-origin:top left;background:var(--px-blue-xl);border-color:var(--px-blue-d)}
- .heat-card.front:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 0 var(--px-blue)}
- .card-pos{position:absolute;top:-11px;right:10px;z-index:3;display:none;padding:.1rem .4rem;font-family:var(--px-mono);font-size:.62rem;line-height:1.5;letter-spacing:.14em;color:#fff;background:var(--px-ink);pointer-events:none}
- .heat-card.front .card-pos{display:block}
- .heat-card.front .card-pos::before{content:"FRONT"}
+      .px-panel::after {
+        right: -6px;
+        border-bottom: 0;
+        border-left: 0;
+      }
 
- .heat-link{display:flex;flex-direction:column;gap:.8rem;height:100%;padding:.9rem 1rem 1rem;color:inherit;text-decoration:none}
- .heat-link:focus-visible{outline:3px solid var(--px-blue);outline-offset:4px}
- .card-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.75rem 1rem}
- .card-title{flex:1 1 15rem;min-width:0}
- .card-title h3{margin:.15rem 0 .3rem;font-size:1.3rem;line-height:1.25}
- .card-desc{min-height:3.2em;margin:0;font-size:.88rem;line-height:1.6;color:var(--px-muted)}
- .card-stats{display:flex;flex:0 0 auto;gap:.4rem}
- .card-stats div{min-width:4.1rem;padding:.3rem .55rem;text-align:center;background:var(--px-blue-xl);border:2px solid var(--px-line)}
- .card-stats b{display:block;font-family:var(--px-mono);font-size:1.2rem;line-height:1.15;color:var(--px-blue-d)}
- .card-stats span{font-size:.7rem;color:var(--px-muted)}
+      .intro {
+        margin: 0;
+        padding: 0.9rem 1rem 1rem;
+      }
 
- /* 热力格：铺满宽度，蓝色阶 */
- .heat-wrap{display:flex;flex:1;align-items:center;min-width:0}
- .heat{display:grid;grid-template-rows:repeat(7,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;width:100%;aspect-ratio:var(--cols,53)/7}
- .cell{display:block;min-width:0;min-height:0;background:#e9f1fa}
- .heat .cell:hover{position:relative;z-index:1;outline:2px solid var(--px-ink)}
- .cell.pad{background:transparent}
- .cell.l1,.cell.gh1{background:#bcd9fa}
- .cell.l2,.cell.gh2{background:#6fb0f3}
- .cell.l3,.cell.gh3{background:#1479d6}
- .cell.l4,.cell.gh4{background:#0b4f94}
- .card-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;padding-top:.65rem;border-top:2px dashed var(--px-line)}
- .heat-legend{display:flex;align-items:center;gap:.3rem;font-family:var(--px-mono);font-size:.7rem;color:var(--px-muted)}
- .heat-legend .cell{flex:none;width:12px;height:12px}
- .heat-enter{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--px-mono);font-size:.8rem;font-weight:700;color:var(--px-blue)}
- .heat-link:hover .heat-enter{color:var(--px-blue-d)}
- .px-arrow{transition:transform .2s steps(3,end)}
- .heat-link:hover .px-arrow{transform:translateX(4px)}
+      .hud-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+        margin-bottom: 0.9rem;
+        padding-bottom: 0.7rem;
+        border-bottom: 2px dashed var(--px-line);
+      }
 
- /* 交换按钮 */
- .stack-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem .8rem}
- .stack-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem .9rem;font-family:var(--px-mono);font-size:.82rem;font-weight:700;letter-spacing:.06em;color:#fff;background:var(--px-blue);border:2px solid var(--px-ink);box-shadow:4px 4px 0 0 var(--px-ink);cursor:pointer;transition:transform .08s steps(2,end),box-shadow .08s steps(2,end),background-color .15s linear}
- .stack-btn:hover{background:var(--px-blue-d)}
- .stack-btn:active{transform:translate(4px,4px);box-shadow:0 0 0 0 var(--px-ink)}
- .stack-btn:focus-visible{outline:3px solid var(--px-blue);outline-offset:3px}
- .stack-pips{display:flex;gap:.35rem;font-family:var(--px-mono);font-size:.7rem}
- .pip{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .45rem;color:var(--px-muted);background:#fff;border:2px solid var(--px-line)}
- .pip::before{content:"";width:6px;height:6px;background:var(--px-line)}
- .stack-bar[data-front="github"] .pip[data-key="github"],.stack-bar[data-front="douban"] .pip[data-key="douban"]{color:var(--px-blue-d);background:var(--px-blue-xl);border-color:var(--px-blue)}
- .stack-bar[data-front="github"] .pip[data-key="github"]::before,.stack-bar[data-front="douban"] .pip[data-key="douban"]::before{background:var(--px-blue)}
- .stack-hint{margin-left:auto;font-family:var(--px-mono);font-size:.7rem;color:var(--px-muted)}
+      .hud-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.15rem 0.45rem;
+        border: 2px solid var(--px-line);
+        background: var(--px-blue-xl);
+        color: var(--px-blue-d);
+        font-family: var(--px-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
 
- @media (max-width:900px){
-  .intro-grid{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"avatar head" "avatar desc" "avatar now" "stats stats"}
- }
- @media (max-width:700px){
-  main{width:calc(100% - 2rem);padding-top:1rem}
-  .heat-stack{padding:0 10px 12px 0}
-  .heat-card.front{box-shadow:3px 3px 0 0 var(--px-blue)}
-  .heat-card.back{transform:translate(10px,12px) scale(.985)}
-  .heat-card.front:hover{transform:none;box-shadow:3px 3px 0 0 var(--px-blue)}
-  .heat-link{padding:.8rem .8rem .9rem}
-  .heat{gap:1px}
-  .card-stats{flex:1 1 100%}
-  .card-stats div{flex:1;min-width:0}
-  .stack-hint{flex-basis:100%;margin-left:0}
- }
- @media (max-width:520px){
-  .intro{padding:.8rem .8rem .9rem}
-  .intro-grid{grid-template-columns:88px minmax(0,1fr);gap:.4rem .9rem;grid-template-areas:"avatar head" "desc desc" "now now" "stats stats"}
-  .avatar-frame{width:88px;padding:4px}
-  .intro h1{font-size:clamp(1.5rem,7vw,1.75rem)}
-  .card-title h3{font-size:1.15rem}
-  .px-dots{display:none}
-  .hint{flex-basis:100%}
- }
- @media (prefers-reduced-motion:reduce){
-  .heat-card,.stack-btn,.px-arrow{transition:none}
-  .dot.online{animation:none}
- }
+      .hud-chip.ok {
+        border-color: color-mix(in srgb, var(--success) 45%, var(--px-line));
+        background: var(--success-soft);
+        color: var(--success);
+      }
 
-/* ============ 像素字体（仅拉丁/数字，中文回落到原有字体） ============ */
-@font-face {
-  font-family: "Press Start 2P";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src:
-    url("https://cdn.jsdelivr.net/npm/@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2") format("woff2"),
-    url("https://unpkg.com/@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2") format("woff2");
-  unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2015, U+2018-201D, U+2026, U+2190-2193, U+2212;
-}
+      .hud-chip.warn {
+        border-color: color-mix(in srgb, var(--warning) 45%, var(--px-line));
+        background: var(--warning-soft);
+        color: var(--warning);
+      }
 
-/* ============ 主题蓝变量 ============ */
-.heat-stack,
-.stack-bar {
-  --px-blue: #4f9dff;
-  --px-blue-hi: #a9d6ff;
-  --px-blue-deep: #1b4fa8;
-  --px-ink: #07173a;
-  --px-cyan: #7fe7ff;
-  --px-yellow: #ffd76a;
-  --px-btn-bg: #0d2452;
-  --px-btn-bg-on: #1f55b5;
-  --px-btn-fg: #cfe4ff;
-  --px-btn-fg-on: #ffffff;
-  --px-front-transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-  --px-back-transform: translate3d(0, 20px, 0) scale(0.92) rotate(-3deg);
-  --px-back-opacity: 0.6;
-}
+      .dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: var(--muted);
+      }
 
-/* ============ 英文 / 数字标签：像素字体 ============ */
-.px-font {
-  font-family: "Press Start 2P", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  font-size: 0.86em;
-  font-weight: 400;
-  font-style: normal;
-  font-synthesis: none;
-  line-height: 1.1;
-  letter-spacing: 0;
-  -webkit-font-smoothing: none;
-  font-smooth: never;
-  text-rendering: optimizeSpeed;
-}
+      .dot.online {
+        background: var(--success);
+        animation: px-blink 1.4s steps(1, end) infinite;
+      }
 
-/* ============ 堆叠卡片：仅 transform / opacity 合成 ============ */
-.heat-stack {
-  isolation: isolate;
-}
+      @keyframes px-blink {
+        50% {
+          opacity: 0.25;
+        }
+      }
 
-.heat-stack .front,
-.heat-stack .back {
-  transform-origin: 50% 50%;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  will-change: transform, opacity;
-  transition: none !important;
-  animation: none !important;
-}
+      .px-dots {
+        flex: none;
+        width: 4px;
+        height: 4px;
+        margin: 0 16px 16px auto;
+        background: var(--px-blue);
+        box-shadow:
+          0 8px 0 0 var(--px-blue),
+          8px 8px 0 0 var(--px-blue-l),
+          0 16px 0 0 var(--px-blue-l),
+          8px 16px 0 0 var(--px-blue),
+          16px 16px 0 0 var(--px-blue-l);
+      }
 
-.heat-stack .front {
-  z-index: 2;
-  transform: var(--px-front-transform);
-  opacity: 1;
-}
+      .intro-grid {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) 13.5rem;
+        grid-template-areas:
+          'avatar head stats'
+          'avatar desc stats'
+          'avatar now stats';
+        align-items: start;
+        gap: 0.35rem 1.25rem;
+      }
 
-.heat-stack .back {
-  z-index: 1;
-  transform: var(--px-back-transform);
-  opacity: var(--px-back-opacity);
-  pointer-events: auto;cursor:pointer;
-}
+      .avatar-frame {
+        position: relative;
+        grid-area: avatar;
+        width: 132px;
+        padding: 6px;
+        border: 2px solid var(--px-ink);
+        background: var(--px-blue-xl);
+        box-shadow: 4px 4px 0 0 var(--px-blue-l);
+      }
 
-/* ============ 中文标题：保持原字体 + 像素描边 / 硬阴影 ============ */
-.heat-stack :is(h1,h2,h3,h4,h5,h6,.card-title){-webkit-text-stroke:0;text-shadow:2px 2px 0 rgba(20,121,214,.18)}
+      .avatar-frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        image-rendering: pixelated;
+      }
 
-.heat-stack :is(h1, h2, h3, h4, h5, h6, .heat-title, .card-title, .stack-title, .title) .px-font {
-  -webkit-text-stroke-width: 0;
-  text-shadow: 1px 1px 0 var(--px-blue-deep);
-}
+      .avatar-tag {
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        padding: 0.05rem 0.35rem;
+        background: var(--px-ink);
+        color: var(--px-on-ink);
+        font-family: var(--px-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        line-height: 1.5;
+        letter-spacing: 0.08em;
+      }
 
-/* ============ 标题旁点阵点缀 ============ */
-.heat-stack .px-title-dots {
-  display: inline-block;
-  width: 4px;
-  height: 4px;
-  margin: 0 0 0 8px;
-  vertical-align: middle;
-  pointer-events: none;
-  background: var(--px-blue);
-  box-shadow:
-    4px 0 0 0 var(--px-blue),
-    8px 0 0 0 var(--px-cyan),
-    12px 0 0 0 var(--px-blue),
-    0 4px 0 0 var(--px-blue-deep),
-    4px 4px 0 0 var(--px-blue-deep),
-    8px 4px 0 0 var(--px-blue-deep),
-    12px 4px 0 0 var(--px-blue-deep);
-}
+      .intro-head {
+        grid-area: head;
+        min-width: 0;
+      }
 
-/* ============ 卡片角落像素花 / 星 / 点阵 ============ */
-.heat-stack .px-deco {
-  position: absolute;
-  z-index: 3;
-  width: 4px;
-  height: 4px;
-  pointer-events: none;
-  user-select: none;
-}
+      .about-page .eyebrow {
+        padding: 0.25rem 0.5rem;
+        border: 1px solid var(--px-line);
+        border-radius: 0;
+        background: var(--px-blue-xl);
+        color: var(--px-blue-text);
+        font-family: var(--px-mono);
+        font-size: 0.75rem;
+        letter-spacing: 0.16em;
+      }
 
-.heat-stack .px-deco--flower {
-  top: 10px;
-  right: 14px;
-  background: var(--px-yellow);
-  box-shadow:
-    0 -8px 0 0 var(--px-blue),
-    0 8px 0 0 var(--px-blue),
-    -8px 0 0 0 var(--px-blue),
-    8px 0 0 0 var(--px-blue),
-    -4px -4px 0 0 var(--px-blue-hi),
-    4px -4px 0 0 var(--px-blue-hi),
-    -4px 4px 0 0 var(--px-blue-hi),
-    4px 4px 0 0 var(--px-blue-hi);
-}
+      .about-page .eyebrow::before {
+        width: 0.45rem;
+        height: 0.45rem;
+        border-radius: 0;
+        background: currentColor;
+        box-shadow: none;
+      }
 
-.heat-stack .px-deco--star {
-  left: 14px;
-  bottom: 14px;
-  background: var(--px-cyan);
-  box-shadow:
-    0 -8px 0 0 var(--px-blue-hi),
-    0 8px 0 0 var(--px-blue-hi),
-    -8px 0 0 0 var(--px-blue-hi),
-    8px 0 0 0 var(--px-blue-hi),
-    -4px -4px 0 0 var(--px-blue),
-    4px 4px 0 0 var(--px-blue);
-  animation: px-twinkle 2.6s steps(1, end) infinite;
-}
+      .intro h1 {
+        margin: 0.35rem 0 0;
+        color: var(--heading-color);
+        font-size: clamp(1.9rem, 4.6vw, 3rem);
+        line-height: 1.15;
+        letter-spacing: 0.02em;
+      }
 
-.heat-stack .px-deco--dots {
-  right: 30px;
-  bottom: 22px;
-  background: var(--px-blue);
-  box-shadow:
-    8px 0 0 0 var(--px-blue),
-    16px 0 0 0 var(--px-blue),
-    24px 0 0 0 var(--px-blue-hi),
-    0 8px 0 0 var(--px-blue-deep),
-    8px 8px 0 0 var(--px-blue-deep),
-    16px 8px 0 0 var(--px-blue-deep),
-    24px 8px 0 0 var(--px-blue-hi),
-    0 16px 0 0 var(--px-blue-deep),
-    8px 16px 0 0 var(--px-blue-deep),
-    16px 16px 0 0 var(--px-blue-deep),
-    24px 16px 0 0 var(--px-blue-deep);
-  opacity: 0.85;
-}
+      .intro-desc {
+        grid-area: desc;
+        max-width: 40rem;
+        margin: 0;
+        color: var(--text-color);
+        font-size: 0.95rem;
+        line-height: 1.8;
+      }
 
-@keyframes px-twinkle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
+      .now {
+        display: flex;
+        flex-wrap: wrap;
+        grid-area: now;
+        gap: 0.5rem;
+        margin: 0.5rem 0 0;
+        padding: 0;
+        list-style: none;
+      }
 
-/* ============ 按钮：像素边框 + 硬阴影 ============ */
-.stack-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-}
+      .now li {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin: 0;
+        padding: 0.3rem 0.6rem 0.3rem 0.35rem;
+        border: 2px solid var(--px-line);
+        background: var(--surface);
+        color: var(--heading-color);
+        font-size: 0.85rem;
+        line-height: 1.5;
+        box-shadow: 2px 2px 0 0 var(--px-blue-l);
+      }
 
-.stack-bar :is(button, a, [role="button"]) {
-  --px-border: var(--px-blue);
-  --px-shadow: 4px 4px 0 0 var(--px-blue-deep);
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 0;
-  padding: 7px 11px;
-  border: 0;
-  border-radius: 0;
-  background: var(--px-btn-bg);
-  color: var(--px-btn-fg);
-  font: inherit;
-  font-size: 12px;
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-  -webkit-tap-highlight-color: transparent;
-  box-shadow:
-    0 -2px 0 0 var(--px-border),
-    0 2px 0 0 var(--px-border),
-    -2px 0 0 0 var(--px-border),
-    2px 0 0 0 var(--px-border),
-    inset 0 2px 0 0 rgba(255, 255, 255, 0.14),
-    inset 0 -2px 0 0 rgba(0, 0, 0, 0.28),
-    var(--px-shadow);
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms linear;
-}
+      .now kbd {
+        padding: 0 0.3rem;
+        border: 0;
+        border-radius: 0;
+        background: var(--px-blue);
+        color: var(--on-accent);
+        font-family: var(--px-mono);
+        font-size: 0.75rem;
+        line-height: 1.5;
+        box-shadow: none;
+      }
 
-.stack-bar :is(button, a, [role="button"])[aria-pressed="true"] {
-  --px-border: var(--px-blue-hi);
-  --px-shadow: 2px 2px 0 0 var(--px-blue-deep);
-  background: var(--px-btn-bg-on);
-  color: var(--px-btn-fg-on);
-  transform: translate3d(2px, 2px, 0);
-}
+      .hud-stats {
+        display: grid;
+        align-content: start;
+        align-self: stretch;
+        grid-area: stats;
+        gap: 0.5rem;
+        min-width: 0;
+        padding: 0.65rem 0.7rem;
+        border: 2px solid var(--px-line);
+        background: var(--px-blue-xl);
+        color: var(--px-blue-d);
+        font-family: var(--px-mono);
+        font-size: 0.75rem;
+        line-height: 1.5;
+      }
 
-.stack-bar :is(button, a, [role="button"]):hover {
-  transform: translate3d(-1px, -1px, 0);
-}
+      .stat {
+        display: grid;
+        grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.45rem;
+      }
 
-.stack-bar :is(button, a, [role="button"]):active {
-  --px-shadow: 1px 1px 0 0 var(--px-blue-deep);
-  transform: translate3d(3px, 3px, 0);
-}
+      .stat b,
+      .stat-row b {
+        color: var(--heading-color);
+        font-weight: 700;
+      }
 
-.stack-bar :is(button, a, [role="button"]):focus-visible {
-  outline: 2px solid var(--px-cyan);
-  outline-offset: 3px;
-}
+      .bar {
+        height: 16px;
+        padding: 2px;
+        border: 2px solid var(--px-ink);
+        background: var(--surface);
+      }
 
-.stack-bar :is(button, a, [role="button"])[disabled],
-.stack-bar :is(button, a, [role="button"])[aria-disabled="true"] {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+      .bar i {
+        display: block;
+        height: 100%;
+        background: repeating-linear-gradient(
+          90deg,
+          var(--px-blue) 0 6px,
+          transparent 6px 8px
+        );
+      }
 
-/* ============ 热力格铺满、保持紧凑 ============ */
-.heat-stack :is(.heat-grid, .heatmap, .heat-cells, .heat-map, .contribution-grid, .calendar-grid, [data-heat-grid]) {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-}
+      .stat-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding-top: 0.45rem;
+        border-top: 2px dashed var(--px-line);
+      }
 
-.heat-stack :is(.heat-grid, .heatmap, .heat-cells, .heat-map, .contribution-grid, .calendar-grid, [data-heat-grid]) > * {
-  min-width: 0;
-}
+      /* 活动日志 */
+      .activity {
+        margin: 0;
+        padding: 1.6rem 0 0;
+        border: 0;
+      }
 
-.heat-stack img,
-.heat-stack canvas {
-  image-rendering: pixelated;
-}
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem 0.7rem;
+        margin-bottom: 1.1rem;
+      }
 
-/* ============ 动效降级 ============ */
-@media (prefers-reduced-motion: reduce) {
-  .heat-stack .px-deco--star {
-    animation: none;
-  }
+      .section-head h2 {
+        margin: 0;
+        color: var(--heading-color);
+        font-size: 1.15rem;
+        line-height: 1.4;
+      }
 
-  .stack-bar :is(button, a, [role="button"]) {
-    transition: none;
-  }
-}
+      .px-line {
+        flex: 1 1 2rem;
+        height: 2px;
+        background: repeating-linear-gradient(
+          90deg,
+          var(--px-blue) 0 6px,
+          transparent 6px 10px
+        );
+      }
 
+      .hint {
+        color: var(--px-muted);
+        font-family: var(--px-mono);
+        font-size: 0.75rem;
+      }
 
-.heat-card{transition:transform .55s cubic-bezier(.22,1.2,.36,1),opacity .45s ease,box-shadow .55s ease;will-change:transform,opacity}
-.heat-card.front{transform:translate(0,0) rotate(0);opacity:1}
-.heat-card.back{transform:translate(22px,26px) rotate(1.2deg) scale(.97);opacity:.75}
-</style>
-</head>
-<body>
-<Header />
-<main>
- <section class="intro px-panel">
-  <div class="hud-top">
-   <span class="hud-chip">PLAYER 01</span>
-   <span class="hud-chip">LV.01</span>
-   <span class="hud-chip ok"><i class="dot online"></i>ONLINE</span>
-   <span class="hud-chip">MAP · ABOUT</span>
-   <span class="px-dots" aria-hidden="true"></span>
-  </div>
-  <div class="intro-grid">
-   <div class="avatar-frame">
-    <img src="/favicon.svg" alt="浪浪山小鱼 Logo" width="132" height="132" loading="eager" decoding="async" />
-    <span class="avatar-tag" aria-hidden="true">KOI-01</span>
-   </div>
-   <div class="intro-head">
-    <div class="eyebrow">About</div>
-    <h1>浪浪山小鱼</h1>
-   </div>
-   <p class="intro-desc">你好，我是浪浪山小鱼。这里是我的个人数字花园：记录技术成长，整理开发工具与资源导航，也留着书影音的生活切片。</p>
-   <ul class="now">
-    <li><kbd>1</kbd>💻 技术探索</li>
-    <li><kbd>2</kbd>🎬 书影音</li>
-    <li><kbd>3</kbd>🚀 效率工具</li>
-   </ul>
-   <aside class="hud-stats" aria-hidden="true">
-    <div class="stat"><span>HP</span><div class="bar"><i style="width:100%"></i></div><b>好奇心</b></div>
-    <div class="stat"><span>MP</span><div class="bar"><i style="width:80%"></i></div><b>咖啡因</b></div>
-    <div class="stat-row"><span>ZONE</span><b>浪浪山</b></div>
-    <div class="stat-row"><span>MODE</span><b>探索中</b></div>
-   </aside>
-  </div>
- </section>
+      /* 堆叠卡片 */
+      .heat-stack {
+        display: grid;
+        isolation: isolate;
+        margin-top: 12px;
+        padding: 0 22px 26px 0;
+      }
 
- <section class="activity">
-  <div class="section-head">
-   <span class="eyebrow">Activity Log</span>
-   <h2>活动日志</h2>
-   <span class="px-line" aria-hidden="true"></span>
-   <span class="hint">两张活动图堆叠 · 点击下方按钮交换前后</span>
-  </div>
+      .heat-card {
+        position: relative;
+        z-index: 1;
+        grid-area: 1 / 1;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 2px solid var(--px-blue-d);
+        background: var(--px-blue-xl);
+        opacity: 0.8;
+        transform: translate3d(22px, 26px, 0) rotate(1.2deg) scale(0.97);
+        transform-origin: top left;
+        will-change: transform, opacity;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        transition:
+          transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 320ms ease,
+          box-shadow 400ms ease,
+          background-color 300ms ease,
+          border-color 300ms ease;
+      }
 
-  <div class="heat-stack">
-   {ghCells.length > 0 && (
-   <section class="heat-card back" data-key="github" data-name="GitHub">
-    <span class="card-pos" aria-hidden="true"></span>
-    <a class="heat-link" href="https://github.com/happy-yjh" target="_blank" rel="noopener noreferrer">
-     <div class="card-head">
-      <div class="card-title">
-       <div class="eyebrow">GitHub</div>
-       <h3>GitHub 活动</h3>
-       <p class="card-desc">最近一年的代码贡献{ghTotal && <span>，共 {ghTotal} 次</span>}。</p>
-      </div>
-      <div class="card-stats">
-       <div><b>{ghTotal || '—'}</b><span>贡献</span></div>
-       <div><b>{ghCells.filter(c=>c.level>0).length}</b><span>活跃日</span></div>
-       <div><b>{ghCells.length}</b><span>记录天数</span></div>
-      </div>
-     </div>
-     <div class="heat-wrap">
-      <div class="heat gh" role="img" aria-label="最近一年 GitHub 贡献热力图" style={`--cols:${Math.max(1,Math.ceil(ghCells.length/7))}`}>
-       {ghCells.map(c=>(<span class={`cell gh${c.level}`} title={c.date}></span>))}
-      </div>
-     </div>
-     <div class="card-foot">
-      <div class="heat-legend">少 <span class="cell gh0"></span><span class="cell gh1"></span><span class="cell gh2"></span><span class="cell gh3"></span><span class="cell gh4"></span> 多</div>
-      <span class="heat-enter">去 GitHub 看看 <svg class="px-arrow" viewBox="0 0 12 12" width="12" height="12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 5h5v2H2zM7 3h2v6H7zM9 5h2v2H9z" /></svg></span>
-     </div>
-    </a>
-   </section>
-   )}
+      .heat-card.front {
+        z-index: 2;
+        border-color: var(--px-ink);
+        background: var(--px-panel);
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+        box-shadow: 4px 4px 0 0 var(--px-shadow);
+      }
 
-   <section class="heat-card front" data-key="douban" data-name="豆瓣">
-    <span class="card-pos" aria-hidden="true"></span>
-    <a class="heat-link" href="/about/douban">
-     <div class="card-head">
-      <div class="card-title">
-       <div class="eyebrow">Movies & Books{fromCache && <span class="hud-chip warn" title="数据来自本地缓存">CACHE</span>}</div>
-       <h3>豆瓣活动</h3>
-       <p class="card-desc">记录我看过的光影与生活注脚。点击活动图查看全部已看和想看。</p>
-      </div>
-      <div class="card-stats">
-       <div><b>{watched.length}</b><span>已看</span></div>
-       <div><b>{want.length}</b><span>想看</span></div>
-       <div><b>{doubanItems.length}</b><span>总标记</span></div>
-      </div>
-     </div>
-     <div class="heat-wrap">
-      <div class="heat db" role="img" aria-label="最近一年豆瓣标记热力图" style={`--cols:${Math.max(1,Math.ceil(((heatCells[0]?.dow ?? 0) + heatCells.length)/7))}`}>
-       {Array.from({length: heatCells[0]?.dow ?? 0}).map(()=>(<span class="cell pad"></span>))}
-       {heatCells.map(c=>(<span class={`cell${c.count?` l${Math.min(c.count,4)}`:''}`} title={`${c.date} · ${c.count} 条`}></span>))}
-      </div>
-     </div>
-     <div class="card-foot">
-      <div class="heat-legend">最近一年 · 少 <span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span> 多</div>
-      <span class="heat-enter">查看已看和想看 <svg class="px-arrow" viewBox="0 0 12 12" width="12" height="12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 5h5v2H2zM7 3h2v6H7zM9 5h2v2H9z" /></svg></span>
-     </div>
-    </a>
-   </section>
-  </div>
+      .heat-card.back {
+        cursor: pointer;
+      }
 
-  {ghCells.length > 0 && (
-  <div class="stack-bar" data-front="github">
-   <button type="button" class="stack-btn">
-    <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 2h2v2H4zM2 4h6v2H2zM4 6h2v6H4zM10 8h2v6h-2zM8 12h6v2H8zM10 14h2v2h-2z" /></svg>
-    <span>交换活动图</span>
-   </button>
-   <div class="stack-pips" aria-hidden="true">
-    <span class="pip" data-key="github">GITHUB</span>
-    <span class="pip" data-key="douban">豆瓣</span>
-   </div>
-   <span class="stack-hint" aria-live="polite">当前：GitHub · 点击切换到豆瓣</span>
-  </div>
-  )}
- </section>
-</main>
-<Footer />
-<script>
- const stack = document.querySelector('.heat-stack');
- if (stack) {
-   const cards = [...stack.querySelectorAll('.heat-card')];
-   const btns = [...document.querySelectorAll('.stack-bar button, .stack-btn')];
-   function bring(key) {
-     cards.forEach(c => {
-       const front = c.dataset.key === key;
-       c.animate(front?[{transform:'translate(46px,52px) rotate(2.5deg) scale(.94)',opacity:.4},{transform:'translate(0,0) rotate(0) scale(1)',opacity:1}]:[{transform:'translate(0,0) rotate(0) scale(1)',opacity:1},{transform:'translate(22px,26px) rotate(1.2deg) scale(.97)',opacity:.75}],{duration:650,easing:'cubic-bezier(.22,1.15,.36,1)'});c.classList.toggle('front', front);
-       c.classList.toggle('back', !front);
-     });
-     btns.forEach(b => b.classList.toggle('active', (b.dataset.target || b.dataset.key) === key));
-     const label = document.querySelector('.stack-current');
-     if (label) label.textContent = key === 'douban' ? '豆瓣' : 'GitHub';
-   }
-   cards.forEach(c => c.addEventListener('click', (e) => {
-     if (c.classList.contains('back')) { e.preventDefault(); bring(c.dataset.key); }
-   }));
-   btns.forEach(b => b.addEventListener('click', () => {
-     const key = b.dataset.target || b.dataset.key;
-     if (key) bring(key);
-     else { const back = cards.find(c => c.classList.contains('back')); if (back) bring(back.dataset.key); }
-   }));
- }
-</script>
-</body>
+      .heat-card.front:hover {
+        box-shadow: 6px 6px 0 0 var(--px-shadow);
+      }
+
+      .heat-card.is-switching {
+        pointer-events: none;
+      }
+
+      .card-pos {
+        position: absolute;
+        top: -11px;
+        right: 10px;
+        z-index: 3;
+        display: none;
+        padding: 0.1rem 0.4rem;
+        background: var(--px-ink);
+        color: var(--px-on-ink);
+        font-family: var(--px-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        line-height: 1.5;
+        letter-spacing: 0.1em;
+        pointer-events: none;
+      }
+
+      .heat-card.front .card-pos {
+        display: block;
+      }
+
+      .heat-card.front .card-pos::before {
+        content: 'FRONT';
+      }
+
+      .heat-link {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        height: 100%;
+        padding: 0.9rem 1rem 1rem;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .heat-link:focus-visible {
+        outline: 3px solid var(--focus-ring);
+        outline-offset: 4px;
+      }
+
+      .card-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem 1rem;
+      }
+
+      .card-title {
+        flex: 1 1 15rem;
+        min-width: 0;
+      }
+
+      .card-title h3 {
+        margin: 0.3rem 0;
+        color: var(--heading-color);
+        font-size: 1.3rem;
+        line-height: 1.25;
+      }
+
+      .card-desc {
+        min-height: 3.2em;
+        margin: 0;
+        color: var(--px-muted);
+        font-size: 0.88rem;
+        line-height: 1.6;
+      }
+
+      .card-stats {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 0.4rem;
+      }
+
+      .card-stats div {
+        min-width: 4.1rem;
+        padding: 0.3rem 0.55rem;
+        border: 2px solid var(--px-line);
+        background: var(--px-blue-xl);
+        text-align: center;
+      }
+
+      .card-stats b {
+        display: block;
+        color: var(--px-blue-d);
+        font-family: var(--px-mono);
+        font-size: 1.2rem;
+        line-height: 1.15;
+      }
+
+      .card-stats span {
+        color: var(--px-muted);
+        font-size: 0.75rem;
+      }
+
+      /* 热力图 */
+      .heat-wrap {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        min-width: 0;
+      }
+
+      .heat {
+        display: grid;
+        grid-template-rows: repeat(7, minmax(0, 1fr));
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 2px;
+        width: 100%;
+        min-width: 0;
+        aspect-ratio: var(--cols, 53) / 7;
+      }
+
+      .cell {
+        display: block;
+        min-width: 0;
+        min-height: 0;
+        background: var(--heat-0);
+      }
+
+      .heat .cell:hover {
+        position: relative;
+        z-index: 1;
+        outline: 2px solid var(--px-ink);
+      }
+
+      .cell.pad {
+        background: transparent;
+      }
+
+      .cell.l1,
+      .cell.gh1 {
+        background: var(--heat-1);
+      }
+
+      .cell.l2,
+      .cell.gh2 {
+        background: var(--heat-2);
+      }
+
+      .cell.l3,
+      .cell.gh3 {
+        background: var(--heat-3);
+      }
+
+      .cell.l4,
+      .cell.gh4 {
+        background: var(--heat-4);
+      }
+
+      .card-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+        padding-top: 0.65rem;
+        border-top: 2px dashed var(--px-line);
+      }
+
+      .heat-legend {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        color: var(--px-muted);
+        font-family: var(--px-mono);
+        font-size: 0.75rem;
+      }
+
+      .heat-legend .cell {
+        flex: none;
+        width: 12px;
+        height: 12px;
+      }
+
+      .heat-enter {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: var(--px-blue-text);
+        font-family: var(--px-mono);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .heat-link:hover .heat-enter,
+      .heat-link:focus-visible .heat-enter {
+        color: var(--link-hover);
+      }
+
+      .px-arrow {
+        transition: transform 0.2s steps(3, end);
+      }
+
+      .heat-link:hover .px-arrow,
+      .heat-link:focus-visible .px-arrow {
+        transform: translateX(4px);
+      }
+
+      /* 控制条 */
+      .stack-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem 0.8rem;
+        margin-top: 0.5rem;
+      }
+
+      .stack-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.9rem;
+        border: 2px solid var(--px-ink);
+        border-radius: 0;
+        background: var(--px-blue);
+        color: var(--on-accent);
+        font-family: var(--px-mono);
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        box-shadow: 4px 4px 0 0 var(--px-ink);
+        cursor: pointer;
+        transition:
+          transform 0.15s,
+          box-shadow 0.15s,
+          background-color 0.15s,
+          color 0.15s;
+      }
+
+      .stack-btn:hover {
+        background: var(--px-blue-hover);
+        color: var(--on-accent);
+      }
+
+      .stack-btn:active {
+        transform: translate(4px, 4px);
+        box-shadow: 0 0 0 0 var(--px-ink);
+      }
+
+      .stack-btn:focus-visible,
+      .pip:focus-visible {
+        outline: 3px solid var(--focus-ring);
+        outline-offset: 3px;
+      }
+
+      .stack-pips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+
+      .pip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        min-height: 2.75rem;
+        padding: 0.35rem 0.7rem;
+        border: 2px solid var(--px-line);
+        border-radius: 0;
+        background: var(--surface);
+        color: var(--px-muted);
+        font-family: var(--px-mono);
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          transform 0.15s,
+          box-shadow 0.15s,
+          background-color 0.15s,
+          border-color 0.15s,
+          color 0.15s;
+      }
+
+      .pip::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        background: var(--px-line);
+      }
+
+      .pip:hover {
+        border-color: var(--px-blue);
+        color: var(--px-blue-text);
+      }
+
+      .pip[aria-pressed='true'],
+      .stack-bar[data-front='douban'] .pip[data-key='douban'],
+      .stack-bar[data-front='github'] .pip[data-key='github'] {
+        border-color: var(--px-ink);
+        background: var(--px-blue);
+        color: var(--on-accent);
+        box-shadow: 2px 2px 0 0 var(--px-ink);
+        transform: translate(2px, 2px);
+      }
+
+      .pip[aria-pressed='true']::before,
+      .stack-bar[data-front='douban'] .pip[data-key='douban']::before,
+      .stack-bar[data-front='github'] .pip[data-key='github']::before {
+        background: var(--on-accent);
+      }
+
+      .stack-hint {
+        margin-left: auto;
+        color: var(--px-muted);
+        font-family: var(--px-mono);
+        font-size: 0.75rem;
+      }
+
+      @media (max-width: 900px) {
+        .intro-grid {
+          grid-template-columns: auto minmax(0, 1fr);
+          grid-template-areas:
+            'avatar head'
+            'avatar desc'
+            'avatar now'
+            'stats stats';
+        }
+      }
+
+      @media (max-width: 700px) {
+        .about-page {
+          width: calc(100% - 2rem);
+          padding-top: 1rem;
+        }
+
+        .heat-stack {
+          padding: 0 10px 12px 0;
+        }
+
+        .heat-card {
+          transform: translate3d(10px, 12px, 0) rotate(1.2deg) scale(0.97);
+        }
+
+        .heat-card.front {
+          box-shadow: 3px 3px 0 0 var(--px-shadow);
+          transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+        }
+
+        .heat-card.front:hover {
+          box-shadow: 3px 3px 0 0 var(--px-shadow);
+        }
+
+        .heat-link {
+          padding: 0.8rem 0.8rem 0.9rem;
+        }
+
+        .heat {
+          gap: 1px;
+        }
+
+        .card-stats {
+          flex: 1 1 100%;
+        }
+
+        .card-stats div {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .stack-hint {
+          flex-basis: 100%;
+          margin-left: 0;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .intro {
+          padding: 0.8rem 0.8rem 0.9rem;
+        }
+
+        .intro-grid {
+          grid-template-columns: 88px minmax(0, 1fr);
+          grid-template-areas:
+            'avatar head'
+            'desc desc'
+            'now now'
+            'stats stats';
+          gap: 0.4rem 0.9rem;
+        }
+
+        .avatar-frame {
+          width: 88px;
+          padding: 4px;
+        }
+
+        .intro h1 {
+          font-size: clamp(1.5rem, 7vw, 1.75rem);
+        }
+
+        .card-title h3 {
+          font-size: 1.15rem;
+        }
+
+        .px-dots {
+          display: none;
+        }
+
+        .hint {
+          flex-basis: 100%;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .heat-card,
+        .stack-btn,
+        .pip,
+        .px-arrow {
+          transition: none;
+        }
+
+        .dot.online {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <Header />
+
+    <main class="about-page">
+      <section class="intro px-panel">
+        <div class="hud-top">
+          <span class="hud-chip">PLAYER 01</span>
+          <span class="hud-chip">LV.01</span>
+          <span class="hud-chip ok"><i class="dot online"></i>ONLINE</span>
+          <span class="hud-chip">MAP · ABOUT</span>
+          <span class="px-dots" aria-hidden="true"></span>
+        </div>
+
+        <div class="intro-grid">
+          <div class="avatar-frame">
+            <img
+              src="/favicon.svg"
+              alt="浪浪山小鱼 Logo"
+              width="132"
+              height="132"
+              loading="eager"
+              decoding="async"
+            />
+            <span class="avatar-tag" aria-hidden="true">KOI-01</span>
+          </div>
+
+          <div class="intro-head">
+            <div class="eyebrow">About</div>
+            <h1>浪浪山小鱼</h1>
+          </div>
+
+          <p class="intro-desc">
+            你好，我是浪浪山小鱼。这里是我的个人数字花园：记录技术成长，整理开发工具与资源导航，也留着书影音的生活切片。
+          </p>
+
+          <ul class="now">
+            <li><kbd>1</kbd>💻 技术探索</li>
+            <li><kbd>2</kbd>🎬 书影音</li>
+            <li><kbd>3</kbd>🚀 效率工具</li>
+          </ul>
+
+          <aside class="hud-stats" aria-hidden="true">
+            <div class="stat">
+              <span>HP</span>
+              <div class="bar"><i style="width:100%"></i></div>
+              <b>好奇心</b>
+            </div>
+            <div class="stat">
+              <span>MP</span>
+              <div class="bar"><i style="width:80%"></i></div>
+              <b>咖啡因</b>
+            </div>
+            <div class="stat-row"><span>ZONE</span><b>浪浪山</b></div>
+            <div class="stat-row"><span>MODE</span><b>探索中</b></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="activity">
+        <div class="section-head">
+          <span class="eyebrow">Activity Log</span>
+          <h2>活动日志</h2>
+          <span class="px-line" aria-hidden="true"></span>
+          <span class="hint">两张活动图堆叠 · 可点击后方卡片或下方按钮切换</span>
+        </div>
+
+        <div class="heat-stack" data-front="douban">
+          {
+            ghCells.length > 0 && (
+              <section
+                class="heat-card back"
+                data-key="github"
+                data-name="GitHub"
+                aria-hidden="true"
+              >
+                <span class="card-pos" aria-hidden="true"></span>
+                <a
+                  class="heat-link"
+                  href="https://github.com/happy-yjh"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabindex="-1"
+                >
+                  <div class="card-head">
+                    <div class="card-title">
+                      <div class="eyebrow">GitHub</div>
+                      <h3>GitHub 活动</h3>
+                      <p class="card-desc">
+                        最近一年的代码贡献
+                        {ghTotal && <span>，共 {ghTotal} 次</span>}。
+                      </p>
+                    </div>
+
+                    <div class="card-stats">
+                      <div><b>{ghTotal || '—'}</b><span>贡献</span></div>
+                      <div>
+                        <b>{ghCells.filter((cell) => cell.level > 0).length}</b>
+                        <span>活跃日</span>
+                      </div>
+                      <div><b>{ghCells.length}</b><span>记录天数</span></div>
+                    </div>
+                  </div>
+
+                  <div class="heat-wrap">
+                    <div
+                      class="heat gh"
+                      role="img"
+                      aria-label="最近一年 GitHub 贡献热力图"
+                      style={`--cols:${Math.max(1, Math.ceil(ghCells.length / 7))}`}
+                    >
+                      {ghCells.map((cell) => (
+                        <span class={`cell gh${cell.level}`} title={cell.date}></span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div class="card-foot">
+                    <div class="heat-legend">
+                      少
+                      <span class="cell gh0"></span>
+                      <span class="cell gh1"></span>
+                      <span class="cell gh2"></span>
+                      <span class="cell gh3"></span>
+                      <span class="cell gh4"></span>
+                      多
+                    </div>
+                    <span class="heat-enter">
+                      去 GitHub 看看
+                      <svg
+                        class="px-arrow"
+                        viewBox="0 0 12 12"
+                        width="12"
+                        height="12"
+                        shape-rendering="crispEdges"
+                        aria-hidden="true"
+                      >
+                        <path
+                          fill="currentColor"
+                          d="M2 5h5v2H2zM7 3h2v6H7zM9 5h2v2H9z"
+                        />
+                      </svg>
+                    </span>
+                  </div>
+                </a>
+              </section>
+            )
+          }
+
+          <section class="heat-card front" data-key="douban" data-name="豆瓣">
+            <span class="card-pos" aria-hidden="true"></span>
+            <a class="heat-link" href="/about/douban">
+              <div class="card-head">
+                <div class="card-title">
+                  <div class="eyebrow">
+                    Movies & Books
+                    {
+                      fromCache && (
+                        <span class="hud-chip warn" title="数据来自本地缓存">
+                          CACHE
+                        </span>
+                      )
+                    }
+                  </div>
+                  <h3>豆瓣活动</h3>
+                  <p class="card-desc">
+                    记录我看过的光影与生活注脚。点击活动图查看全部已看和想看。
+                  </p>
+                </div>
+
+                <div class="card-stats">
+                  <div><b>{watched.length}</b><span>已看</span></div>
+                  <div><b>{want.length}</b><span>想看</span></div>
+                  <div><b>{doubanItems.length}</b><span>总标记</span></div>
+                </div>
+              </div>
+
+              <div class="heat-wrap">
+                <div
+                  class="heat db"
+                  role="img"
+                  aria-label="最近一年豆瓣标记热力图"
+                  style={`--cols:${Math.max(
+                    1,
+                    Math.ceil(((heatCells[0]?.dow ?? 0) + heatCells.length) / 7),
+                  )}`}
+                >
+                  {Array.from({ length: heatCells[0]?.dow ?? 0 }).map(() => (
+                    <span class="cell pad"></span>
+                  ))}
+                  {heatCells.map((cell) => (
+                    <span
+                      class={`cell${cell.count ? ` l${Math.min(cell.count, 4)}` : ''}`}
+                      title={`${cell.date} · ${cell.count} 条`}
+                    ></span>
+                  ))}
+                </div>
+              </div>
+
+              <div class="card-foot">
+                <div class="heat-legend">
+                  最近一年 · 少
+                  <span class="cell"></span>
+                  <span class="cell l1"></span>
+                  <span class="cell l2"></span>
+                  <span class="cell l3"></span>
+                  <span class="cell l4"></span>
+                  多
+                </div>
+                <span class="heat-enter">
+                  查看已看和想看
+                  <svg
+                    class="px-arrow"
+                    viewBox="0 0 12 12"
+                    width="12"
+                    height="12"
+                    shape-rendering="crispEdges"
+                    aria-hidden="true"
+                  >
+                    <path fill="currentColor" d="M2 5h5v2H2zM7 3h2v6H7zM9 5h2v2H9z" />
+                  </svg>
+                </span>
+              </div>
+            </a>
+          </section>
+        </div>
+
+        {
+          ghCells.length > 0 && (
+            <div class="stack-bar" data-front="douban">
+              <button
+                type="button"
+                class="stack-btn"
+                data-action="swap"
+                aria-label="切换到 GitHub 活动图"
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  width="16"
+                  height="16"
+                  shape-rendering="crispEdges"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill="currentColor"
+                    d="M4 2h2v2H4zM2 4h6v2H2zM4 6h2v6H4zM10 8h2v6h-2zM8 12h6v2H8zM10 14h2v2h-2z"
+                  />
+                </svg>
+                <span>交换活动图</span>
+              </button>
+
+              <div class="stack-pips" role="group" aria-label="选择活动图">
+                <button
+                  type="button"
+                  class="pip"
+                  data-target="douban"
+                  aria-pressed="true"
+                >
+                  豆瓣
+                </button>
+                <button
+                  type="button"
+                  class="pip"
+                  data-target="github"
+                  aria-pressed="false"
+                >
+                  GitHub
+                </button>
+              </div>
+
+              <span class="stack-hint" role="status" aria-live="polite">
+                当前：豆瓣 · 点击切换到 GitHub
+              </span>
+            </div>
+          )
+        }
+      </section>
+    </main>
+
+    <Footer />
+
+    <script>
+      const stack = document.querySelector<HTMLElement>('.heat-stack');
+      const bar = document.querySelector<HTMLElement>('.stack-bar');
+
+      if (stack && bar) {
+        const cards = Array.from(stack.querySelectorAll<HTMLElement>('.heat-card'));
+        const controls = Array.from(
+          bar.querySelectorAll<HTMLButtonElement>('[data-target]'),
+        );
+        const swapButton = bar.querySelector<HTMLButtonElement>('[data-action="swap"]');
+        const hint = bar.querySelector<HTMLElement>('.stack-hint');
+
+        let frontKey =
+          cards.find((card) => card.classList.contains('front'))?.dataset.key ?? 'douban';
+        let switchTimer: number | undefined;
+
+        const getName = (key: string): string =>
+          cards.find((card) => card.dataset.key === key)?.dataset.name ?? key;
+
+        const render = (key: string, animate: boolean) => {
+          if (!cards.some((card) => card.dataset.key === key)) return;
+
+          frontKey = key;
+
+          cards.forEach((card) => {
+            const isFront = card.dataset.key === key;
+            card.classList.toggle('front', isFront);
+            card.classList.toggle('back', !isFront);
+            card.setAttribute('aria-hidden', String(!isFront));
+
+            const link = card.querySelector<HTMLAnchorElement>('.heat-link');
+            if (link) {
+              if (isFront) link.removeAttribute('tabindex');
+              else link.setAttribute('tabindex', '-1');
+            }
+          });
+
+          controls.forEach((control) => {
+            control.setAttribute(
+              'aria-pressed',
+              String(control.dataset.target === key),
+            );
+          });
+
+          const backCard = cards.find((card) => card.dataset.key !== key);
+          const backKey = backCard?.dataset.key ?? '';
+
+          stack.dataset.front = key;
+          bar.dataset.front = key;
+
+          if (hint && backKey) {
+            hint.textContent = `当前：${getName(key)} · 点击切换到 ${getName(backKey)}`;
+          }
+
+          if (swapButton && backKey) {
+            swapButton.setAttribute('aria-label', `切换到 ${getName(backKey)} 活动图`);
+          }
+
+          if (animate) {
+            stack.classList.add('is-switching');
+            window.clearTimeout(switchTimer);
+            switchTimer = window.setTimeout(() => {
+              stack.classList.remove('is-switching');
+            }, 620);
+          }
+        };
+
+        render(frontKey, false);
+
+        controls.forEach((control) => {
+          control.addEventListener('click', () => {
+            const key = control.dataset.target;
+            if (key && key !== frontKey) render(key, true);
+          });
+        });
+
+        swapButton?.addEventListener('click', () => {
+          const backCard = cards.find((card) => card.dataset.key !== frontKey);
+          if (backCard?.dataset.key) render(backCard.dataset.key, true);
+        });
+
+        cards.forEach((card) => {
+          card.addEventListener('click', (event) => {
+            if (!card.classList.contains('back')) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            const key = card.dataset.key;
+            if (key) render(key, true);
+          });
+        });
+      }
+    </script>
+  </body>
 </html>
