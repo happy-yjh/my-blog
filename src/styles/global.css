@@ -709,3 +709,8 @@ table:focus-visible { outline-offset: 2px; }
   a:hover > img,
   .btn:hover { transform: none; }
 }
+
+/* 深色区块内链接悬停保持白色，避免蓝底蓝字 */
+.latest a, .latest a:hover, .latest a:focus-visible { color: #fff; background-image: none; }
+.latest a:hover h2, .latest a:focus-visible h2 { color: #fff !important; text-decoration: underline; text-underline-offset: 6px; }
+.latest a:hover span { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
