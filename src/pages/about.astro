@@ -44,15 +44,18 @@ try {
   --px-blue-xl:#f1f7fe;
   --px-line:#c9dcf2;
   --px-muted:var(--muted,#5b6b7f);
+  --px-surface:#fff;
   --px-mono:ui-monospace,"SFMono-Regular","JetBrains Mono","Cascadia Mono",Menlo,Consolas,"Liberation Mono","Courier New",monospace;
   width:min(1040px,calc(100% - 3rem));
   margin:0 auto;
   padding:1.25rem 0 2rem
  }
  main,main *{box-sizing:border-box}
+ :global(html.dark body){background-color:#0a1622}
+ :global(html.dark) main{--px-ink:#d7e9fa;--px-blue-d:#7cc0ff;--px-blue-l:#1d3d5c;--px-blue-xl:#12283f;--px-line:#2a4a66;--px-surface:#102233}
 
  /* 像素面板：硬边 + 阶梯阴影 + HUD 角标 */
- .px-panel{position:relative;background:#fff;border:2px solid var(--px-ink);box-shadow:4px 4px 0 0 var(--px-blue),8px 8px 0 0 var(--px-blue-l)}
+ .px-panel{position:relative;background:var(--px-surface,#fff);border:2px solid var(--px-ink);box-shadow:4px 4px 0 0 var(--px-blue),8px 8px 0 0 var(--px-blue-l)}
  .px-panel::before,.px-panel::after{content:"";position:absolute;top:-6px;width:10px;height:10px;border:2px solid var(--px-blue);pointer-events:none}
  .px-panel::before{left:-6px;border-right:0;border-bottom:0}
  .px-panel::after{right:-6px;border-left:0;border-bottom:0}
@@ -77,12 +80,12 @@ try {
  .intro h1{margin:.15rem 0 0;font-size:clamp(1.9rem,4.6vw,3rem);line-height:1.15;letter-spacing:.02em}
  .intro-desc{grid-area:desc;max-width:40rem;margin:0;font-size:.95rem;line-height:1.7;color:var(--px-muted)}
  .now{display:flex;flex-wrap:wrap;gap:.5rem;grid-area:now;margin:.5rem 0 0;padding:0;list-style:none}
- .now li{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .6rem .3rem .35rem;font-size:.85rem;line-height:1.5;background:#fff;border:2px solid var(--px-line);box-shadow:2px 2px 0 0 var(--px-blue-l)}
+ .now li{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .6rem .3rem .35rem;font-size:.85rem;line-height:1.5;background:var(--px-surface,#fff);border:2px solid var(--px-line);box-shadow:2px 2px 0 0 var(--px-blue-l)}
  .now kbd{padding:0 .3rem;font-family:var(--px-mono);font-size:.68rem;line-height:1.5;color:#fff;background:var(--px-blue)}
  .hud-stats{display:grid;align-content:start;gap:.5rem;grid-area:stats;align-self:stretch;padding:.65rem .7rem;font-family:var(--px-mono);font-size:.7rem;line-height:1.5;color:var(--px-blue-d);background:var(--px-blue-xl);border:2px solid var(--px-line)}
  .stat{display:grid;grid-template-columns:1.6rem minmax(0,1fr) auto;align-items:center;gap:.45rem}
  .stat b,.stat-row b{font-weight:700;color:var(--px-ink)}
- .bar{height:16px;padding:2px;background:#fff;border:2px solid var(--px-ink)}
+ .bar{height:16px;padding:2px;background:var(--px-surface,#fff);border:2px solid var(--px-ink)}
  .bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--px-blue) 0 6px,transparent 6px 8px)}
  .stat-row{display:flex;justify-content:space-between;gap:.5rem;padding-top:.45rem;border-top:2px dashed var(--px-line)}
 
@@ -95,7 +98,7 @@ try {
 
  /* 堆叠卡片：front / back */
  .heat-stack{display:grid;margin-top:12px;padding:0 16px 18px 0}
- .heat-card{grid-area:1/1;position:relative;min-width:0;margin:0;padding:0;background:#fff;border:2px solid var(--px-ink);transition:transform .28s steps(6,end),box-shadow .28s steps(6,end),background-color .2s linear}
+ .heat-card{grid-area:1/1;position:relative;min-width:0;margin:0;padding:0;background:var(--px-surface,#fff);border:2px solid var(--px-ink);transition:transform .28s steps(6,end),box-shadow .28s steps(6,end),background-color .2s linear}
  .heat-card.front{z-index:2;transform:translate(0,0);box-shadow:4px 4px 0 0 var(--px-blue)}
  .heat-card.back{z-index:1;transform:translate(16px,18px) scale(.985);transform-origin:top left;background:var(--px-blue-xl);border-color:var(--px-blue-d)}
  .heat-card.front:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 0 var(--px-blue)}
@@ -139,7 +142,7 @@ try {
  .stack-btn:active{transform:translate(4px,4px);box-shadow:0 0 0 0 var(--px-ink)}
  .stack-btn:focus-visible{outline:3px solid var(--px-blue);outline-offset:3px}
  .stack-pips{display:flex;gap:.35rem;font-family:var(--px-mono);font-size:.7rem}
- .pip{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .45rem;color:var(--px-muted);background:#fff;border:2px solid var(--px-line)}
+ .pip{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .45rem;color:var(--px-muted);background:var(--px-surface,#fff);border:2px solid var(--px-line)}
  .pip::before{content:"";width:6px;height:6px;background:var(--px-line)}
  .stack-bar[data-front="github"] .pip[data-key="github"],.stack-bar[data-front="douban"] .pip[data-key="douban"]{color:var(--px-blue-d);background:var(--px-blue-xl);border-color:var(--px-blue)}
  .stack-bar[data-front="github"] .pip[data-key="github"]::before,.stack-bar[data-front="douban"] .pip[data-key="douban"]::before{background:var(--px-blue)}
@@ -545,7 +548,7 @@ try {
   </div>
 
   {ghCells.length > 0 && (
-  <div class="stack-bar" data-front="github">
+  <div class="stack-bar" data-front="douban">
    <button type="button" class="stack-btn">
     <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 2h2v2H4zM2 4h6v2H2zM4 6h2v6H4zM10 8h2v6h-2zM8 12h6v2H8zM10 14h2v2h-2z" /></svg>
     <span>交换活动图</span>
@@ -572,7 +575,7 @@ try {
        c.classList.toggle('back', !front);
      });
      btns.forEach(b => b.classList.toggle('active', (b.dataset.target || b.dataset.key) === key));
-     const hint=document.querySelector('.stack-hint');if(hint)hint.textContent=key==='douban'?'当前：豆瓣 · 点击切换到 GitHub':'当前：豆瓣 · 点击切换到 GitHub';document.querySelectorAll('.pip').forEach(x=>x.classList.toggle('active',x.dataset.key===key));const label = document.querySelector('.stack-current');
+     const bar=document.querySelector('.stack-bar');if(bar)bar.dataset.front=key;const hint=document.querySelector('.stack-hint');if(hint)hint.textContent=key==='douban'?'当前：豆瓣 · 点击切换到 GitHub':'当前：GitHub · 点击切换到豆瓣';document.querySelectorAll('.pip').forEach(x=>x.classList.toggle('active',x.dataset.key===key));const label = document.querySelector('.stack-current');
      if (label) label.textContent = key === 'douban' ? '豆瓣' : 'GitHub';
    }
    cards.forEach(c => c.addEventListener('click', (e) => {

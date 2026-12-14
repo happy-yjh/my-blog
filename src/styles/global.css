@@ -1855,3 +1855,9 @@ figure,
     gap: .45rem;
   }
 }
+/* 暗色全站兜底：写死白底的面板/卡片随主题走 */
+html.dark body{background:#0a1622!important;color:#dbe7f3}
+html.dark .px-panel,html.dark .heat-card,html.dark .card,html.dark .site-card,html.dark .tool-card{background:#10202f!important;color:#dbe7f3!important;border-color:#27455f!important}
+html.dark h1,html.dark h2,html.dark h3{color:#f2f7fc!important}
+html.dark p,html.dark .card-desc{color:#a9bfd2!important}
+html.dark a{color:#7cc0ff}
