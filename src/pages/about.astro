@@ -243,19 +243,11 @@ try {
   z-index: 1;
   transform: var(--px-back-transform);
   opacity: var(--px-back-opacity);
-  pointer-events: none;
+  pointer-events: auto;cursor:pointer;
 }
 
 /* ============ 中文标题：保持原字体 + 像素描边 / 硬阴影 ============ */
-.heat-stack :is(h1, h2, h3, h4, h5, h6, .heat-title, .card-title, .stack-title, .title) {
-  -webkit-text-stroke: 2px var(--px-ink);
-  paint-order: stroke fill;
-  text-shadow:
-    2px 2px 0 var(--px-blue-deep),
-    4px 4px 0 rgba(7, 23, 58, 0.35);
-  -webkit-font-smoothing: none;
-  font-smooth: never;
-}
+.heat-stack :is(h1,h2,h3,h4,h5,h6,.card-title){-webkit-text-stroke:0;text-shadow:2px 2px 0 rgba(20,121,214,.18)}
 
 .heat-stack :is(h1, h2, h3, h4, h5, h6, .heat-title, .card-title, .stack-title, .title) .px-font {
   -webkit-text-stroke-width: 0;
@@ -491,7 +483,7 @@ try {
 
   <div class="heat-stack">
    {ghCells.length > 0 && (
-   <section class="heat-card front" data-key="github" data-name="GitHub">
+   <section class="heat-card back" data-key="github" data-name="GitHub">
     <span class="card-pos" aria-hidden="true"></span>
     <a class="heat-link" href="https://github.com/happy-yjh" target="_blank" rel="noopener noreferrer">
      <div class="card-head">
@@ -519,7 +511,7 @@ try {
    </section>
    )}
 
-   <section class={`heat-card ${ghCells.length > 0 ? 'back' : 'front'}`} data-key="douban" data-name="豆瓣">
+   <section class="heat-card front" data-key="douban" data-name="豆瓣">
     <span class="card-pos" aria-hidden="true"></span>
     <a class="heat-link" href="/about/douban">
      <div class="card-head">
@@ -565,330 +557,29 @@ try {
 </main>
 <Footer />
 <script>
-(() => {
-  'use strict';
-
-  const STATE = (window.__pxHeatStack = window.__pxHeatStack || {
-    bound: false,
-    stacks: new Map()
-  });
-
-  const CARD_SEL = '.front, .back';
-  const BTN_SEL = 'button, a, [role="button"], input[type="button"], input[type="submit"]';
-  const HEAD_SEL = 'h1, h2, h3, h4, h5, h6, .heat-title, .card-title, .stack-title, .title';
-  const SKIP_SEL =
-    'script, style, textarea, input, select, option, svg, canvas, code, pre, kbd, samp, .px-font, .px-deco, .px-title-dots, [data-no-px]';
-
-  const HAS_ASCII = /[\x21-\x7E]/;
-  const RUN_SPLIT = /([\x21-\x7E](?:[\x20-\x7E]*[\x21-\x7E])?)/;
-
-  const ALIAS = {
-    github: ['github', 'git', 'contribution', '代码', '贡献', '提交', 'commit'],
-    douban: ['douban', '豆瓣', '读书', '观影', '电影', '书', 'movie', 'book', 'read', 'film']
-  };
-
-  const reduceMQ = window.matchMedia
-    ? window.matchMedia('(prefers-reduced-motion: reduce)')
-    : null;
-  const reduced = () => !!(reduceMQ && reduceMQ.matches);
-
-  /* 把 ASCII 片段包成 .px-font，中文完全保留原字体 */
-  function pixelize(root) {
-    if (!root) return;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode(node) {
-        const v = node.nodeValue;
-        if (!v || !HAS_ASCII.test(v)) return NodeFilter.FILTER_REJECT;
-        const p = node.parentNode;
-        if (!p || p.nodeType !== 1 || p.closest(SKIP_SEL)) return NodeFilter.FILTER_REJECT;
-        return NodeFilter.FILTER_ACCEPT;
-      }
-    });
-
-    const nodes = [];
-    let n;
-    while ((n = walker.nextNode())) nodes.push(n);
-
-    for (const node of nodes) {
-      const parts = node.nodeValue.split(RUN_SPLIT);
-      if (parts.length < 2) continue;
-      const frag = document.createDocumentFragment();
-      for (let i = 0; i < parts.length; i++) {
-        const part = parts[i];
-        if (!part) continue;
-        if (i % 2 === 1) {
-          const s = document.createElement('span');
-          s.className = 'px-font';
-          s.textContent = part;
-          frag.appendChild(s);
-        } else {
-          frag.appendChild(document.createTextNode(part));
-        }
-      }
-      node.parentNode.replaceChild(frag, node);
-    }
-  }
-
-  /* 注入角落像素花 / 星 / 点阵 + 标题点阵 */
-  function decorate(card) {
-    if (card.querySelector('.px-deco')) return;
-
-    const add = (cls) => {
-      const s = document.createElement('span');
-      s.className = 'px-deco ' + cls;
-      s.setAttribute('aria-hidden', 'true');
-      card.appendChild(s);
-    };
-    add('px-deco--flower');
-    add('px-deco--star');
-    add('px-deco--dots');
-
-    const head = card.querySelector(HEAD_SEL);
-    if (head && !head.querySelector('.px-title-dots')) {
-      const s = document.createElement('span');
-      s.className = 'px-title-dots';
-      s.setAttribute('aria-hidden', 'true');
-      head.appendChild(s);
-    }
-  }
-
-  function findBar(stack) {
-    let p = stack.parentElement;
-    while (p) {
-      const b = p.querySelector('.stack-bar');
-      if (b) return b;
-      p = p.parentElement;
-    }
-    return null;
-  }
-
-  function resolve(btn, cards, index) {
-    const hay = [
-      'data-target', 'data-card', 'data-id', 'data-key', 'data-name', 'data-stack',
-      'data-for', 'data-panel', 'aria-controls', 'href', 'id', 'value', 'name', 'title'
-    ].map((a) => btn.getAttribute(a) || '').join(' ').toLowerCase();
-    const text = (btn.textContent || '').toLowerCase();
-
-    for (const c of cards) {
-      const id = (c.id || '').toLowerCase();
-      if (id && (hay.includes(id) || text.includes(id))) return c;
-    }
-    for (const c of cards) {
-      const list = ALIAS[(c.id || '').toLowerCase()];
-      if (list && list.some((k) => hay.includes(k) || text.includes(k))) return c;
-    }
-    return cards[index] || null;
-  }
-
-  function initStack(stack) {
-    if (STATE.stacks.has(stack)) return;
-
-    const cards = Array.from(stack.querySelectorAll(CARD_SEL));
-    if (cards.length < 2) return;
-
-    cards.forEach((card) => {
-      if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
-      decorate(card);
-    });
-
-    const bar = findBar(stack);
-    const buttons = bar ? Array.from(bar.querySelectorAll(BTN_SEL)) : [];
-    buttons.forEach((btn, i) => {
-      btn.__pxTarget = resolve(btn, cards, i);
-    });
-
-    pixelize(stack);
-    pixelize(bar);
-
-    const S = {
-      front: cards.find((c) => c.classList.contains('front')) || cards[0],
-      busy: false,
-      queued: null,
-      anims: [],
-      zCards: [],
-      cleanup: null,
-      raf: 0
-    };
-
-    const syncUI = () => {
-      cards.forEach((c) => {
-        const on = c === S.front;
-        c.setAttribute('aria-hidden', on ? 'false' : 'true');
-        if ('inert' in c) c.inert = !on;
-      });
-      buttons.forEach((b) => {
-        b.setAttribute('aria-pressed', b.__pxTarget === S.front ? 'true' : 'false');
-      });
-    };
-
-    const setFront = (card) => {
-      if (!card || card === S.front) return;
-      cards.forEach((c) => {
-        const on = c === card;
-        c.classList.toggle('front', on);
-        c.classList.toggle('back', !on);
-      });
-    };
-
-    const requestFront = (card) => {
-      if (!card || card === S.front) return;
-      if (S.busy) {
-        S.queued = card;
-        return;
-      }
-      setFront(card);
-    };
-
-    const stopAnim = () => {
-      if (S.raf) {
-        cancelAnimationFrame(S.raf);
-        S.raf = 0;
-      }
-      S.anims.forEach((a) => {
-        try { a.cancel(); } catch (e) {}
-      });
-      S.anims = [];
-      S.zCards.forEach((c) => { c.style.zIndex = ''; });
-      S.zCards = [];
-      S.cleanup = null;
-      S.busy = false;
-    };
-
-    /* 只用 transform / opacity，WAAPI 走合成线程，60fps */
-    const animate = (from, to) => {
-      stopAnim();
-      if (reduced() || !from || !to || from === to) return;
-
-      const cs = getComputedStyle(stack);
-      const frontT = (cs.getPropertyValue('--px-front-transform') || '').trim()
-        || 'translate3d(0,0,0) scale(1) rotate(0deg)';
-      const backT = (cs.getPropertyValue('--px-back-transform') || '').trim()
-        || 'translate3d(0,20px,0) scale(.92) rotate(-3deg)';
-      const backO = parseFloat(cs.getPropertyValue('--px-back-opacity')) || 0.6;
-      const liftT = 'translate3d(0,-18px,0) scale(1.02) rotate(2deg)';
-      const overT = 'translate3d(0,-6px,0) scale(1.03) rotate(.8deg)';
-      const D = 600;
-
-      S.busy = true;
-      S.zCards = [from, to];
-      from.style.zIndex = '3';
-      to.style.zIndex = '2';
-
-      const a = from.animate(
-        [
-          { transform: frontT, opacity: 1, easing: 'cubic-bezier(.45,0,.55,1)' },
-          { transform: liftT, opacity: 0, offset: 0.4, easing: 'cubic-bezier(.2,.8,.25,1)' },
-          { transform: backT, opacity: backO }
-        ],
-        { duration: D, fill: 'both', easing: 'linear' }
-      );
-
-      const b = to.animate(
-        [
-          { transform: backT, opacity: backO, offset: 0, easing: 'linear' },
-          { transform: backT, opacity: backO, offset: 0.2, easing: 'cubic-bezier(.2,.85,.25,1)' },
-          { transform: overT, opacity: 1, offset: 0.74, easing: 'cubic-bezier(.45,0,.35,1)' },
-          { transform: frontT, opacity: 1 }
-        ],
-        { duration: D, fill: 'both', easing: 'linear' }
-      );
-
-      S.anims = [a, b];
-
-      const done = () => {
-        if (S.cleanup !== done) return;
-        S.cleanup = null;
-        stopAnim();
-        const q = S.queued;
-        S.queued = null;
-        if (q && q !== S.front) setFront(q);
-      };
-      S.cleanup = done;
-      a.onfinish = done;
-
-      /* 出场卡完全透明后再切 z-index，避免层叠跳变 */
-      const t0 = performance.now();
-      const swapAt = D * 0.44;
-      let swapped = false;
-      const tick = (now) => {
-        if (swapped) return;
-        if (now - t0 >= swapAt) {
-          swapped = true;
-          S.raf = 0;
-          from.style.zIndex = '1';
-          to.style.zIndex = '3';
-          return;
-        }
-        S.raf = requestAnimationFrame(tick);
-      };
-      S.raf = requestAnimationFrame(tick);
-    };
-
-    const mo = new MutationObserver(() => {
-      const nf = cards.find((c) => c.classList.contains('front'));
-      if (!nf || nf === S.front) return;
-      const of = S.front;
-      S.front = nf;
-      syncUI();
-      animate(of, nf);
-    });
-    cards.forEach((c) => mo.observe(c, { attributes: true, attributeFilter: ['class'] }));
-
-    syncUI();
-
-    STATE.stacks.set(stack, {
-      buttons,
-      requestFront,
-      destroy() {
-        stopAnim();
-        mo.disconnect();
-        STATE.stacks.delete(stack);
-      }
-    });
-  }
-
-  function onClick(e) {
-    const t = e.target;
-    if (!t || typeof t.closest !== 'function') return;
-    const btn = t.closest(BTN_SEL);
-    if (!btn || !btn.closest('.stack-bar')) return;
-
-    let entry = null;
-    STATE.stacks.forEach((v) => {
-      if (v.buttons.indexOf(btn) !== -1) entry = v;
-    });
-    if (!entry) return;
-
-    const target = btn.__pxTarget;
-    if (!target) return;
-
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    entry.requestFront(target);
-  }
-
-  function initAll() {
-    document.querySelectorAll('.heat-stack').forEach(initStack);
-  }
-
-  function teardown() {
-    Array.from(STATE.stacks.values()).forEach((v) => v.destroy());
-  }
-
-  if (!STATE.bound) {
-    STATE.bound = true;
-    document.addEventListener('click', onClick, true);
-    document.addEventListener('astro:page-load', initAll);
-    document.addEventListener('astro:before-swap', teardown);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAll, { once: true });
-  } else {
-    initAll();
-  }
-})();
-
+ const stack = document.querySelector('.heat-stack');
+ if (stack) {
+   const cards = [...stack.querySelectorAll('.heat-card')];
+   const btns = [...document.querySelectorAll('.stack-bar button, .stack-btn')];
+   function bring(key) {
+     cards.forEach(c => {
+       const front = c.dataset.key === key;
+       c.classList.toggle('front', front);
+       c.classList.toggle('back', !front);
+     });
+     btns.forEach(b => b.classList.toggle('active', (b.dataset.target || b.dataset.key) === key));
+     const label = document.querySelector('.stack-current');
+     if (label) label.textContent = key === 'douban' ? '豆瓣' : 'GitHub';
+   }
+   cards.forEach(c => c.addEventListener('click', (e) => {
+     if (c.classList.contains('back')) { e.preventDefault(); bring(c.dataset.key); }
+   }));
+   btns.forEach(b => b.addEventListener('click', () => {
+     const key = b.dataset.target || b.dataset.key;
+     if (key) bring(key);
+     else { const back = cards.find(c => c.classList.contains('back')); if (back) bring(back.dataset.key); }
+   }));
+ }
 </script>
 </body>
 </html>
