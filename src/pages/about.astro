@@ -35,116 +35,860 @@ try {
 <head>
 <BaseHead title={`关于我 - ${SITE_TITLE}`} description="浪浪山小鱼的个人介绍与书影音动态" />
 <style>
- main{width:min(1040px,calc(100% - 3rem));margin:0 auto}
- section{padding:3rem 0;border-bottom:1px solid var(--card-border)}
- .intro{padding:4.5rem 0 3rem;border-bottom:2px solid var(--heading-color);display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:end}
- .intro h1{font-size:clamp(2.8rem,7vw,5rem);margin:.6rem 0 1rem}
- .intro p{color:var(--muted);max-width:38rem;font-size:1.05rem}
- .avatar{width:128px;height:128px;border-radius:28px;box-shadow:0 18px 40px rgba(20,121,214,.2)}
- .now{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem}
- .now span{border:1px solid var(--card-border);background:var(--surface);border-radius:999px;padding:.45rem 1rem;font-size:.9rem}
- h2.section-title{font-size:clamp(1.8rem,4vw,2.6rem);margin:.5rem 0 .5rem}
- .section-desc{color:var(--muted);margin-bottom:2rem}
- .status-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}
- .status-pill{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--card-border);background:var(--surface);border-radius:999px;padding:.45rem 1rem;font-size:.9rem;color:var(--muted)}
- .dot{width:9px;height:9px;border-radius:50%;background:#94a3b8}
- .dot.online{background:#10b981}.dot.gaming{background:#1479d6}
- .games{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
- .game{border:1px solid var(--card-border);border-radius:16px;overflow:hidden;background:var(--surface);text-decoration:none;transition:.2s}
- .game:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 14px 32px rgba(20,121,214,.13)}
- .game img{width:100%;aspect-ratio:231/87;object-fit:cover;display:block}
- .game div{padding:1rem}.game h3{margin:0 0 .3rem;font-size:1.05rem}.game p{margin:0;color:var(--muted);font-size:.9rem}
- .fav{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
- .fav-card{display:flex;gap:1rem;align-items:center;border:1px solid var(--card-border);border-radius:16px;background:var(--surface);padding:1.1rem}
- .fav-icon{font-size:1.8rem}.fav-card h3{margin:0;font-size:1rem}.fav-card p{margin:.15rem 0 0;color:var(--muted);font-size:.88rem}
- .actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.5rem}
- .btn{border:1px solid var(--card-border);background:var(--surface);border-radius:999px;padding:.55rem 1.2rem;text-decoration:none;font-size:.92rem}
- .btn:hover{border-color:var(--accent);color:var(--accent)}
- .douban{display:flex;gap:.7rem;overflow-x:auto;padding-bottom:.6rem;scroll-snap-type:x mandatory}
- .douban .dcard{flex:0 0 min(320px,82vw);scroll-snap-align:start}
- .group-title{display:flex;align-items:center;gap:.8rem;margin:1.6rem 0 .8rem;font-size:1.25rem}
- .group-title::after{content:"";flex:1;border-top:1px solid var(--card-border)}
- .group-count{color:var(--muted);font-size:.85rem;font-weight:400}
- summary.group-title{cursor:pointer;list-style:none}
- summary.group-title::-webkit-details-marker{display:none}
- summary.group-title::before{content:"▸";color:var(--accent)}
- details[open] summary.group-title::before{content:"▾"}
- .dcard{display:flex;gap:.8rem;border:1px solid var(--card-border);border-radius:14px;background:var(--surface);padding:.7rem;text-decoration:none;transition:.2s}
- .dcard:hover{transform:translateY(-3px);border-color:var(--accent)}
- .poster{flex:0 0 52px;height:72px;border-radius:10px;object-fit:cover;background:linear-gradient(150deg,#1479d6,#38bdf8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.6rem;font-weight:800}
- .dcard h3{margin:.15rem 0 .25rem;font-size:.98rem;line-height:1.35}
- .tag{display:inline-block;font-size:.75rem;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:.12rem .6rem}
- .stars{color:#f59e0b;font-size:.85rem;letter-spacing:.15em}
- .comment,.date{color:var(--muted);font-size:.84rem;margin:.2rem 0 0}
- .comment{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
- .cache-note{color:var(--muted);font-size:.85rem}
- .heat-card{display:block;border:1px solid var(--card-border);border-radius:20px;background:var(--surface);padding:1.6rem;text-decoration:none;transition:.2s}
- .heat-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 16px 36px rgba(20,121,214,.13)}
- .heat-stats{display:flex;gap:2.5rem;flex-wrap:wrap;margin-bottom:1.4rem}
- .heat-stats div{color:var(--muted);font-size:.9rem}
- .heat-stats b{display:block;font-size:2rem;color:var(--heading-color);line-height:1.15}
- .heat-scroll{overflow-x:auto;padding-bottom:.5rem}
- .heat{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:3px;width:max-content}
- .cell{width:11px;height:11px;border-radius:3px;background:#e8f3ec}
- .cell.l1{background:#b7e3c8}.cell.l2{background:#6fce93}.cell.l3{background:#2fa84f}.cell.l4{background:#0e6b2e}
- .heat-legend{display:flex;gap:.35rem;align-items:center;color:var(--muted);font-size:.8rem;margin-top:.8rem}
- .heat-legend .cell{display:inline-block}
- .year-bars{display:grid;gap:.45rem;margin-top:1.4rem}
- .year-row{display:grid;grid-template-columns:3.2rem 1fr 3rem;gap:.8rem;align-items:center;font-size:.88rem;color:var(--muted)}
- .year-bar{height:10px;border-radius:99px;background:var(--accent-soft);overflow:hidden}
- .year-bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
- .heat-enter{margin-top:1.4rem;color:var(--accent);font-weight:700}
- .cell.gh0{background:#ebedf0}.cell.gh1{background:#9be9a8}.cell.gh2{background:#40c463}.cell.gh3{background:#30a14e}.cell.gh4{background:#216e39}
+ :global(body){background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='2' height='2' fill='%231479d6' fill-opacity='.16'/%3E%3C/svg%3E");background-size:16px 16px}
+ main{
+  --px-ink:#0f2b4a;
+  --px-blue:#1479d6;
+  --px-blue-d:#0b4f94;
+  --px-blue-l:#d6e8fb;
+  --px-blue-xl:#f1f7fe;
+  --px-line:#c9dcf2;
+  --px-muted:var(--muted,#5b6b7f);
+  --px-mono:ui-monospace,"SFMono-Regular","JetBrains Mono","Cascadia Mono",Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+  width:min(1040px,calc(100% - 3rem));
+  margin:0 auto;
+  padding:1.25rem 0 2rem
+ }
+ main,main *{box-sizing:border-box}
 
- @media(max-width:700px){main{width:calc(100% - 2rem)}.intro{grid-template-columns:1fr;padding-top:3rem}.avatar{width:88px;height:88px}.games,.fav{grid-template-columns:1fr}}
+ /* 像素面板：硬边 + 阶梯阴影 + HUD 角标 */
+ .px-panel{position:relative;background:#fff;border:2px solid var(--px-ink);box-shadow:4px 4px 0 0 var(--px-blue),8px 8px 0 0 var(--px-blue-l)}
+ .px-panel::before,.px-panel::after{content:"";position:absolute;top:-6px;width:10px;height:10px;border:2px solid var(--px-blue);pointer-events:none}
+ .px-panel::before{left:-6px;border-right:0;border-bottom:0}
+ .px-panel::after{right:-6px;border-left:0;border-bottom:0}
+
+ .intro{margin:0;padding:.9rem 1rem 1rem}
+ .hud-top{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-bottom:.9rem;padding-bottom:.7rem;border-bottom:2px dashed var(--px-line)}
+ .hud-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.15rem .45rem;font-family:var(--px-mono);font-size:.7rem;line-height:1.4;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;color:var(--px-blue-d);background:var(--px-blue-xl);border:2px solid var(--px-line)}
+ .hud-chip.ok{color:#0b6b3a;background:#ecfdf3;border-color:#a9e5c3}
+ .hud-chip.warn{color:#8a5a00;background:#fff7e6;border-color:#f2d48a}
+ .dot{display:inline-block;width:8px;height:8px;background:#94a3b8}
+ .dot.online{background:#10b981;animation:px-blink 1.4s steps(1,end) infinite}
+ @keyframes px-blink{50%{opacity:.25}}
+ .px-dots{flex:none;width:4px;height:4px;margin:0 16px 16px auto;background:var(--px-blue);box-shadow:0 8px 0 0 var(--px-blue),8px 8px 0 0 var(--px-blue-l),0 16px 0 0 var(--px-blue-l),8px 16px 0 0 var(--px-blue),16px 16px 0 0 var(--px-blue)}
+
+ .intro-grid{display:grid;grid-template-columns:auto minmax(0,1fr) 13.5rem;grid-template-areas:"avatar head stats" "avatar desc stats" "avatar now stats";gap:.35rem 1.25rem;align-items:start}
+ .avatar-frame{grid-area:avatar;position:relative;width:132px;padding:6px;background:var(--px-blue-xl);border:2px solid var(--px-ink);box-shadow:4px 4px 0 0 var(--px-blue-l)}
+ .avatar-frame img{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated}
+ .avatar-tag{position:absolute;top:-2px;left:-2px;padding:.05rem .35rem;font-family:var(--px-mono);font-size:.62rem;line-height:1.5;letter-spacing:.12em;color:#fff;background:var(--px-ink)}
+ .intro-head{grid-area:head;min-width:0}
+ .eyebrow{font-family:var(--px-mono);font-size:.72rem;line-height:1.6;letter-spacing:.24em;text-transform:uppercase;color:var(--px-blue)}
+ .eyebrow .hud-chip{margin-left:.5rem;letter-spacing:.08em;vertical-align:middle}
+ .intro h1{margin:.15rem 0 0;font-size:clamp(1.9rem,4.6vw,3rem);line-height:1.15;letter-spacing:.02em}
+ .intro-desc{grid-area:desc;max-width:40rem;margin:0;font-size:.95rem;line-height:1.7;color:var(--px-muted)}
+ .now{display:flex;flex-wrap:wrap;gap:.5rem;grid-area:now;margin:.5rem 0 0;padding:0;list-style:none}
+ .now li{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .6rem .3rem .35rem;font-size:.85rem;line-height:1.5;background:#fff;border:2px solid var(--px-line);box-shadow:2px 2px 0 0 var(--px-blue-l)}
+ .now kbd{padding:0 .3rem;font-family:var(--px-mono);font-size:.68rem;line-height:1.5;color:#fff;background:var(--px-blue)}
+ .hud-stats{display:grid;align-content:start;gap:.5rem;grid-area:stats;align-self:stretch;padding:.65rem .7rem;font-family:var(--px-mono);font-size:.7rem;line-height:1.5;color:var(--px-blue-d);background:var(--px-blue-xl);border:2px solid var(--px-line)}
+ .stat{display:grid;grid-template-columns:1.6rem minmax(0,1fr) auto;align-items:center;gap:.45rem}
+ .stat b,.stat-row b{font-weight:700;color:var(--px-ink)}
+ .bar{height:16px;padding:2px;background:#fff;border:2px solid var(--px-ink)}
+ .bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--px-blue) 0 6px,transparent 6px 8px)}
+ .stat-row{display:flex;justify-content:space-between;gap:.5rem;padding-top:.45rem;border-top:2px dashed var(--px-line)}
+
+ /* 活动日志 */
+ .activity{margin:0;padding:1.6rem 0 0;border:0}
+ .section-head{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;margin-bottom:1.1rem}
+ .section-head h2{margin:0;font-size:1.15rem;line-height:1.4}
+ .px-line{flex:1 1 2rem;height:2px;background:repeating-linear-gradient(90deg,var(--px-blue) 0 6px,transparent 6px 10px)}
+ .hint{font-family:var(--px-mono);font-size:.72rem;color:var(--px-muted)}
+
+ /* 堆叠卡片：front / back */
+ .heat-stack{display:grid;margin-top:12px;padding:0 16px 18px 0}
+ .heat-card{grid-area:1/1;position:relative;min-width:0;margin:0;padding:0;background:#fff;border:2px solid var(--px-ink);transition:transform .28s steps(6,end),box-shadow .28s steps(6,end),background-color .2s linear}
+ .heat-card.front{z-index:2;transform:translate(0,0);box-shadow:4px 4px 0 0 var(--px-blue)}
+ .heat-card.back{z-index:1;transform:translate(16px,18px) scale(.985);transform-origin:top left;background:var(--px-blue-xl);border-color:var(--px-blue-d)}
+ .heat-card.front:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 0 var(--px-blue)}
+ .card-pos{position:absolute;top:-11px;right:10px;z-index:3;display:none;padding:.1rem .4rem;font-family:var(--px-mono);font-size:.62rem;line-height:1.5;letter-spacing:.14em;color:#fff;background:var(--px-ink);pointer-events:none}
+ .heat-card.front .card-pos{display:block}
+ .heat-card.front .card-pos::before{content:"FRONT"}
+
+ .heat-link{display:flex;flex-direction:column;gap:.8rem;height:100%;padding:.9rem 1rem 1rem;color:inherit;text-decoration:none}
+ .heat-link:focus-visible{outline:3px solid var(--px-blue);outline-offset:4px}
+ .card-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.75rem 1rem}
+ .card-title{flex:1 1 15rem;min-width:0}
+ .card-title h3{margin:.15rem 0 .3rem;font-size:1.3rem;line-height:1.25}
+ .card-desc{min-height:3.2em;margin:0;font-size:.88rem;line-height:1.6;color:var(--px-muted)}
+ .card-stats{display:flex;flex:0 0 auto;gap:.4rem}
+ .card-stats div{min-width:4.1rem;padding:.3rem .55rem;text-align:center;background:var(--px-blue-xl);border:2px solid var(--px-line)}
+ .card-stats b{display:block;font-family:var(--px-mono);font-size:1.2rem;line-height:1.15;color:var(--px-blue-d)}
+ .card-stats span{font-size:.7rem;color:var(--px-muted)}
+
+ /* 热力格：铺满宽度，蓝色阶 */
+ .heat-wrap{display:flex;flex:1;align-items:center;min-width:0}
+ .heat{display:grid;grid-template-rows:repeat(7,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;width:100%;aspect-ratio:var(--cols,53)/7}
+ .cell{display:block;min-width:0;min-height:0;background:#e9f1fa}
+ .heat .cell:hover{position:relative;z-index:1;outline:2px solid var(--px-ink)}
+ .cell.pad{background:transparent}
+ .cell.l1,.cell.gh1{background:#bcd9fa}
+ .cell.l2,.cell.gh2{background:#6fb0f3}
+ .cell.l3,.cell.gh3{background:#1479d6}
+ .cell.l4,.cell.gh4{background:#0b4f94}
+ .card-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;padding-top:.65rem;border-top:2px dashed var(--px-line)}
+ .heat-legend{display:flex;align-items:center;gap:.3rem;font-family:var(--px-mono);font-size:.7rem;color:var(--px-muted)}
+ .heat-legend .cell{flex:none;width:12px;height:12px}
+ .heat-enter{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--px-mono);font-size:.8rem;font-weight:700;color:var(--px-blue)}
+ .heat-link:hover .heat-enter{color:var(--px-blue-d)}
+ .px-arrow{transition:transform .2s steps(3,end)}
+ .heat-link:hover .px-arrow{transform:translateX(4px)}
+
+ /* 交换按钮 */
+ .stack-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem .8rem}
+ .stack-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem .9rem;font-family:var(--px-mono);font-size:.82rem;font-weight:700;letter-spacing:.06em;color:#fff;background:var(--px-blue);border:2px solid var(--px-ink);box-shadow:4px 4px 0 0 var(--px-ink);cursor:pointer;transition:transform .08s steps(2,end),box-shadow .08s steps(2,end),background-color .15s linear}
+ .stack-btn:hover{background:var(--px-blue-d)}
+ .stack-btn:active{transform:translate(4px,4px);box-shadow:0 0 0 0 var(--px-ink)}
+ .stack-btn:focus-visible{outline:3px solid var(--px-blue);outline-offset:3px}
+ .stack-pips{display:flex;gap:.35rem;font-family:var(--px-mono);font-size:.7rem}
+ .pip{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .45rem;color:var(--px-muted);background:#fff;border:2px solid var(--px-line)}
+ .pip::before{content:"";width:6px;height:6px;background:var(--px-line)}
+ .stack-bar[data-front="github"] .pip[data-key="github"],.stack-bar[data-front="douban"] .pip[data-key="douban"]{color:var(--px-blue-d);background:var(--px-blue-xl);border-color:var(--px-blue)}
+ .stack-bar[data-front="github"] .pip[data-key="github"]::before,.stack-bar[data-front="douban"] .pip[data-key="douban"]::before{background:var(--px-blue)}
+ .stack-hint{margin-left:auto;font-family:var(--px-mono);font-size:.7rem;color:var(--px-muted)}
+
+ @media (max-width:900px){
+  .intro-grid{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"avatar head" "avatar desc" "avatar now" "stats stats"}
+ }
+ @media (max-width:700px){
+  main{width:calc(100% - 2rem);padding-top:1rem}
+  .heat-stack{padding:0 10px 12px 0}
+  .heat-card.front{box-shadow:3px 3px 0 0 var(--px-blue)}
+  .heat-card.back{transform:translate(10px,12px) scale(.985)}
+  .heat-card.front:hover{transform:none;box-shadow:3px 3px 0 0 var(--px-blue)}
+  .heat-link{padding:.8rem .8rem .9rem}
+  .heat{gap:1px}
+  .card-stats{flex:1 1 100%}
+  .card-stats div{flex:1;min-width:0}
+  .stack-hint{flex-basis:100%;margin-left:0}
+ }
+ @media (max-width:520px){
+  .intro{padding:.8rem .8rem .9rem}
+  .intro-grid{grid-template-columns:88px minmax(0,1fr);gap:.4rem .9rem;grid-template-areas:"avatar head" "desc desc" "now now" "stats stats"}
+  .avatar-frame{width:88px;padding:4px}
+  .intro h1{font-size:clamp(1.5rem,7vw,1.75rem)}
+  .card-title h3{font-size:1.15rem}
+  .px-dots{display:none}
+  .hint{flex-basis:100%}
+ }
+ @media (prefers-reduced-motion:reduce){
+  .heat-card,.stack-btn,.px-arrow{transition:none}
+  .dot.online{animation:none}
+ }
+
+/* ============ 像素字体（仅拉丁/数字，中文回落到原有字体） ============ */
+@font-face {
+  font-family: "Press Start 2P";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src:
+    url("https://cdn.jsdelivr.net/npm/@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2") format("woff2"),
+    url("https://unpkg.com/@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2015, U+2018-201D, U+2026, U+2190-2193, U+2212;
+}
+
+/* ============ 主题蓝变量 ============ */
+.heat-stack,
+.stack-bar {
+  --px-blue: #4f9dff;
+  --px-blue-hi: #a9d6ff;
+  --px-blue-deep: #1b4fa8;
+  --px-ink: #07173a;
+  --px-cyan: #7fe7ff;
+  --px-yellow: #ffd76a;
+  --px-btn-bg: #0d2452;
+  --px-btn-bg-on: #1f55b5;
+  --px-btn-fg: #cfe4ff;
+  --px-btn-fg-on: #ffffff;
+  --px-front-transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  --px-back-transform: translate3d(0, 20px, 0) scale(0.92) rotate(-3deg);
+  --px-back-opacity: 0.6;
+}
+
+/* ============ 英文 / 数字标签：像素字体 ============ */
+.px-font {
+  font-family: "Press Start 2P", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.86em;
+  font-weight: 400;
+  font-style: normal;
+  font-synthesis: none;
+  line-height: 1.1;
+  letter-spacing: 0;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+}
+
+/* ============ 堆叠卡片：仅 transform / opacity 合成 ============ */
+.heat-stack {
+  isolation: isolate;
+}
+
+.heat-stack .front,
+.heat-stack .back {
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
+  transition: none !important;
+  animation: none !important;
+}
+
+.heat-stack .front {
+  z-index: 2;
+  transform: var(--px-front-transform);
+  opacity: 1;
+}
+
+.heat-stack .back {
+  z-index: 1;
+  transform: var(--px-back-transform);
+  opacity: var(--px-back-opacity);
+  pointer-events: none;
+}
+
+/* ============ 中文标题：保持原字体 + 像素描边 / 硬阴影 ============ */
+.heat-stack :is(h1, h2, h3, h4, h5, h6, .heat-title, .card-title, .stack-title, .title) {
+  -webkit-text-stroke: 2px var(--px-ink);
+  paint-order: stroke fill;
+  text-shadow:
+    2px 2px 0 var(--px-blue-deep),
+    4px 4px 0 rgba(7, 23, 58, 0.35);
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.heat-stack :is(h1, h2, h3, h4, h5, h6, .heat-title, .card-title, .stack-title, .title) .px-font {
+  -webkit-text-stroke-width: 0;
+  text-shadow: 1px 1px 0 var(--px-blue-deep);
+}
+
+/* ============ 标题旁点阵点缀 ============ */
+.heat-stack .px-title-dots {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin: 0 0 0 8px;
+  vertical-align: middle;
+  pointer-events: none;
+  background: var(--px-blue);
+  box-shadow:
+    4px 0 0 0 var(--px-blue),
+    8px 0 0 0 var(--px-cyan),
+    12px 0 0 0 var(--px-blue),
+    0 4px 0 0 var(--px-blue-deep),
+    4px 4px 0 0 var(--px-blue-deep),
+    8px 4px 0 0 var(--px-blue-deep),
+    12px 4px 0 0 var(--px-blue-deep);
+}
+
+/* ============ 卡片角落像素花 / 星 / 点阵 ============ */
+.heat-stack .px-deco {
+  position: absolute;
+  z-index: 3;
+  width: 4px;
+  height: 4px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.heat-stack .px-deco--flower {
+  top: 10px;
+  right: 14px;
+  background: var(--px-yellow);
+  box-shadow:
+    0 -8px 0 0 var(--px-blue),
+    0 8px 0 0 var(--px-blue),
+    -8px 0 0 0 var(--px-blue),
+    8px 0 0 0 var(--px-blue),
+    -4px -4px 0 0 var(--px-blue-hi),
+    4px -4px 0 0 var(--px-blue-hi),
+    -4px 4px 0 0 var(--px-blue-hi),
+    4px 4px 0 0 var(--px-blue-hi);
+}
+
+.heat-stack .px-deco--star {
+  left: 14px;
+  bottom: 14px;
+  background: var(--px-cyan);
+  box-shadow:
+    0 -8px 0 0 var(--px-blue-hi),
+    0 8px 0 0 var(--px-blue-hi),
+    -8px 0 0 0 var(--px-blue-hi),
+    8px 0 0 0 var(--px-blue-hi),
+    -4px -4px 0 0 var(--px-blue),
+    4px 4px 0 0 var(--px-blue);
+  animation: px-twinkle 2.6s steps(1, end) infinite;
+}
+
+.heat-stack .px-deco--dots {
+  right: 30px;
+  bottom: 22px;
+  background: var(--px-blue);
+  box-shadow:
+    8px 0 0 0 var(--px-blue),
+    16px 0 0 0 var(--px-blue),
+    24px 0 0 0 var(--px-blue-hi),
+    0 8px 0 0 var(--px-blue-deep),
+    8px 8px 0 0 var(--px-blue-deep),
+    16px 8px 0 0 var(--px-blue-deep),
+    24px 8px 0 0 var(--px-blue-hi),
+    0 16px 0 0 var(--px-blue-deep),
+    8px 16px 0 0 var(--px-blue-deep),
+    16px 16px 0 0 var(--px-blue-deep),
+    24px 16px 0 0 var(--px-blue-deep);
+  opacity: 0.85;
+}
+
+@keyframes px-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* ============ 按钮：像素边框 + 硬阴影 ============ */
+.stack-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.stack-bar :is(button, a, [role="button"]) {
+  --px-border: var(--px-blue);
+  --px-shadow: 4px 4px 0 0 var(--px-blue-deep);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 0;
+  background: var(--px-btn-bg);
+  color: var(--px-btn-fg);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    0 -2px 0 0 var(--px-border),
+    0 2px 0 0 var(--px-border),
+    -2px 0 0 0 var(--px-border),
+    2px 0 0 0 var(--px-border),
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.14),
+    inset 0 -2px 0 0 rgba(0, 0, 0, 0.28),
+    var(--px-shadow);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms linear;
+}
+
+.stack-bar :is(button, a, [role="button"])[aria-pressed="true"] {
+  --px-border: var(--px-blue-hi);
+  --px-shadow: 2px 2px 0 0 var(--px-blue-deep);
+  background: var(--px-btn-bg-on);
+  color: var(--px-btn-fg-on);
+  transform: translate3d(2px, 2px, 0);
+}
+
+.stack-bar :is(button, a, [role="button"]):hover {
+  transform: translate3d(-1px, -1px, 0);
+}
+
+.stack-bar :is(button, a, [role="button"]):active {
+  --px-shadow: 1px 1px 0 0 var(--px-blue-deep);
+  transform: translate3d(3px, 3px, 0);
+}
+
+.stack-bar :is(button, a, [role="button"]):focus-visible {
+  outline: 2px solid var(--px-cyan);
+  outline-offset: 3px;
+}
+
+.stack-bar :is(button, a, [role="button"])[disabled],
+.stack-bar :is(button, a, [role="button"])[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============ 热力格铺满、保持紧凑 ============ */
+.heat-stack :is(.heat-grid, .heatmap, .heat-cells, .heat-map, .contribution-grid, .calendar-grid, [data-heat-grid]) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.heat-stack :is(.heat-grid, .heatmap, .heat-cells, .heat-map, .contribution-grid, .calendar-grid, [data-heat-grid]) > * {
+  min-width: 0;
+}
+
+.heat-stack img,
+.heat-stack canvas {
+  image-rendering: pixelated;
+}
+
+/* ============ 动效降级 ============ */
+@media (prefers-reduced-motion: reduce) {
+  .heat-stack .px-deco--star {
+    animation: none;
+  }
+
+  .stack-bar :is(button, a, [role="button"]) {
+    transition: none;
+  }
+}
+
 </style>
 </head>
 <body>
 <Header />
 <main>
- <section class="intro">
-  <div>
-   <div class="eyebrow">About</div>
-   <h1>浪浪山小鱼</h1>
-   <p>你好，我是浪浪山小鱼。这里是我的个人数字花园：记录技术成长，整理开发工具与资源导航，也留着书影音的生活切片。</p>
-   <div class="now"><span>💻 技术探索</span><span>🎬 书影音</span><span>🚀 效率工具</span></div>
+ <section class="intro px-panel">
+  <div class="hud-top">
+   <span class="hud-chip">PLAYER 01</span>
+   <span class="hud-chip">LV.01</span>
+   <span class="hud-chip ok"><i class="dot online"></i>ONLINE</span>
+   <span class="hud-chip">MAP · ABOUT</span>
+   <span class="px-dots" aria-hidden="true"></span>
   </div>
-  <img class="avatar" src="/favicon.svg" alt="浪浪山小鱼 Logo" />
- </section>
-
- {ghCells.length > 0 && (
- <section id="github">
-  <div class="eyebrow">GitHub</div>
-  <h2 class="section-title">GitHub 活动</h2>
-  <p class="section-desc">最近一年的代码贡献{ghTotal && <span>，共 {ghTotal} 次</span>}。</p>
-  <a class="heat-card" href="https://github.com/happy-yjh" target="_blank" rel="noopener noreferrer">
-   <div class="heat-scroll"><div class="heat">
-    {ghCells.map(c=>(<span class={`cell gh${c.level}`} title={c.date}></span>))}
-   </div></div>
-   <div class="heat-legend">少 <span class="cell gh0"></span><span class="cell gh1"></span><span class="cell gh2"></span><span class="cell gh3"></span><span class="cell gh4"></span> 多</div>
-   <div class="heat-enter">去 GitHub 看看 →</div>
-  </a>
- </section>
- )}
- <section id="douban">
-  <div class="eyebrow">Movies & Books</div>
-  <h2 class="section-title">豆瓣活动</h2>
-  <p class="section-desc">记录我看过的光影与生活注脚。点击活动图查看全部已看和想看。</p>
-  <a class="heat-card" href="/about/douban">
-   <div class="heat-stats">
-    <div>已看<b>{watched.length}</b></div>
-    <div>想看<b>{want.length}</b></div>
-    <div>总标记<b>{doubanItems.length}</b></div>
+  <div class="intro-grid">
+   <div class="avatar-frame">
+    <img src="/favicon.svg" alt="浪浪山小鱼 Logo" width="132" height="132" loading="eager" decoding="async" />
+    <span class="avatar-tag" aria-hidden="true">KOI-01</span>
    </div>
-   <div class="heat-scroll"><div class="heat">
-    {heatCells.map(c=>(<span class={`cell${c.count?` l${Math.min(c.count,4)}`:''}`} title={`${c.date} · ${c.count} 条`}></span>))}
-   </div></div>
-   <div class="heat-legend">最近一年 · 少 <span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span> 多</div>
-   <div class="heat-enter">查看已看和想看 →</div>
-  </a>
+   <div class="intro-head">
+    <div class="eyebrow">About</div>
+    <h1>浪浪山小鱼</h1>
+   </div>
+   <p class="intro-desc">你好，我是浪浪山小鱼。这里是我的个人数字花园：记录技术成长，整理开发工具与资源导航，也留着书影音的生活切片。</p>
+   <ul class="now">
+    <li><kbd>1</kbd>💻 技术探索</li>
+    <li><kbd>2</kbd>🎬 书影音</li>
+    <li><kbd>3</kbd>🚀 效率工具</li>
+   </ul>
+   <aside class="hud-stats" aria-hidden="true">
+    <div class="stat"><span>HP</span><div class="bar"><i style="width:100%"></i></div><b>好奇心</b></div>
+    <div class="stat"><span>MP</span><div class="bar"><i style="width:80%"></i></div><b>咖啡因</b></div>
+    <div class="stat-row"><span>ZONE</span><b>浪浪山</b></div>
+    <div class="stat-row"><span>MODE</span><b>探索中</b></div>
+   </aside>
+  </div>
  </section>
 
+ <section class="activity">
+  <div class="section-head">
+   <span class="eyebrow">Activity Log</span>
+   <h2>活动日志</h2>
+   <span class="px-line" aria-hidden="true"></span>
+   <span class="hint">两张活动图堆叠 · 点击下方按钮交换前后</span>
+  </div>
+
+  <div class="heat-stack">
+   {ghCells.length > 0 && (
+   <section class="heat-card front" data-key="github" data-name="GitHub">
+    <span class="card-pos" aria-hidden="true"></span>
+    <a class="heat-link" href="https://github.com/happy-yjh" target="_blank" rel="noopener noreferrer">
+     <div class="card-head">
+      <div class="card-title">
+       <div class="eyebrow">GitHub</div>
+       <h3>GitHub 活动</h3>
+       <p class="card-desc">最近一年的代码贡献{ghTotal && <span>，共 {ghTotal} 次</span>}。</p>
+      </div>
+      <div class="card-stats">
+       <div><b>{ghTotal || '—'}</b><span>贡献</span></div>
+       <div><b>{ghCells.filter(c=>c.level>0).length}</b><span>活跃日</span></div>
+       <div><b>{ghCells.length}</b><span>记录天数</span></div>
+      </div>
+     </div>
+     <div class="heat-wrap">
+      <div class="heat gh" role="img" aria-label="最近一年 GitHub 贡献热力图" style={`--cols:${Math.max(1,Math.ceil(ghCells.length/7))}`}>
+       {ghCells.map(c=>(<span class={`cell gh${c.level}`} title={c.date}></span>))}
+      </div>
+     </div>
+     <div class="card-foot">
+      <div class="heat-legend">少 <span class="cell gh0"></span><span class="cell gh1"></span><span class="cell gh2"></span><span class="cell gh3"></span><span class="cell gh4"></span> 多</div>
+      <span class="heat-enter">去 GitHub 看看 <svg class="px-arrow" viewBox="0 0 12 12" width="12" height="12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 5h5v2H2zM7 3h2v6H7zM9 5h2v2H9z" /></svg></span>
+     </div>
+    </a>
+   </section>
+   )}
+
+   <section class={`heat-card ${ghCells.length > 0 ? 'back' : 'front'}`} data-key="douban" data-name="豆瓣">
+    <span class="card-pos" aria-hidden="true"></span>
+    <a class="heat-link" href="/about/douban">
+     <div class="card-head">
+      <div class="card-title">
+       <div class="eyebrow">Movies & Books{fromCache && <span class="hud-chip warn" title="数据来自本地缓存">CACHE</span>}</div>
+       <h3>豆瓣活动</h3>
+       <p class="card-desc">记录我看过的光影与生活注脚。点击活动图查看全部已看和想看。</p>
+      </div>
+      <div class="card-stats">
+       <div><b>{watched.length}</b><span>已看</span></div>
+       <div><b>{want.length}</b><span>想看</span></div>
+       <div><b>{doubanItems.length}</b><span>总标记</span></div>
+      </div>
+     </div>
+     <div class="heat-wrap">
+      <div class="heat db" role="img" aria-label="最近一年豆瓣标记热力图" style={`--cols:${Math.max(1,Math.ceil(((heatCells[0]?.dow ?? 0) + heatCells.length)/7))}`}>
+       {Array.from({length: heatCells[0]?.dow ?? 0}).map(()=>(<span class="cell pad"></span>))}
+       {heatCells.map(c=>(<span class={`cell${c.count?` l${Math.min(c.count,4)}`:''}`} title={`${c.date} · ${c.count} 条`}></span>))}
+      </div>
+     </div>
+     <div class="card-foot">
+      <div class="heat-legend">最近一年 · 少 <span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span> 多</div>
+      <span class="heat-enter">查看已看和想看 <svg class="px-arrow" viewBox="0 0 12 12" width="12" height="12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 5h5v2H2zM7 3h2v6H7zM9 5h2v2H9z" /></svg></span>
+     </div>
+    </a>
+   </section>
+  </div>
+
+  {ghCells.length > 0 && (
+  <div class="stack-bar" data-front="github">
+   <button type="button" class="stack-btn">
+    <svg viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 2h2v2H4zM2 4h6v2H2zM4 6h2v6H4zM10 8h2v6h-2zM8 12h6v2H8zM10 14h2v2h-2z" /></svg>
+    <span>交换活动图</span>
+   </button>
+   <div class="stack-pips" aria-hidden="true">
+    <span class="pip" data-key="github">GITHUB</span>
+    <span class="pip" data-key="douban">豆瓣</span>
+   </div>
+   <span class="stack-hint" aria-live="polite">当前：GitHub · 点击切换到豆瓣</span>
+  </div>
+  )}
+ </section>
 </main>
 <Footer />
+<script>
+(() => {
+  'use strict';
+
+  const STATE = (window.__pxHeatStack = window.__pxHeatStack || {
+    bound: false,
+    stacks: new Map()
+  });
+
+  const CARD_SEL = '.front, .back';
+  const BTN_SEL = 'button, a, [role="button"], input[type="button"], input[type="submit"]';
+  const HEAD_SEL = 'h1, h2, h3, h4, h5, h6, .heat-title, .card-title, .stack-title, .title';
+  const SKIP_SEL =
+    'script, style, textarea, input, select, option, svg, canvas, code, pre, kbd, samp, .px-font, .px-deco, .px-title-dots, [data-no-px]';
+
+  const HAS_ASCII = /[\x21-\x7E]/;
+  const RUN_SPLIT = /([\x21-\x7E](?:[\x20-\x7E]*[\x21-\x7E])?)/;
+
+  const ALIAS = {
+    github: ['github', 'git', 'contribution', '代码', '贡献', '提交', 'commit'],
+    douban: ['douban', '豆瓣', '读书', '观影', '电影', '书', 'movie', 'book', 'read', 'film']
+  };
+
+  const reduceMQ = window.matchMedia
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+  const reduced = () => !!(reduceMQ && reduceMQ.matches);
+
+  /* 把 ASCII 片段包成 .px-font，中文完全保留原字体 */
+  function pixelize(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const v = node.nodeValue;
+        if (!v || !HAS_ASCII.test(v)) return NodeFilter.FILTER_REJECT;
+        const p = node.parentNode;
+        if (!p || p.nodeType !== 1 || p.closest(SKIP_SEL)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) nodes.push(n);
+
+    for (const node of nodes) {
+      const parts = node.nodeValue.split(RUN_SPLIT);
+      if (parts.length < 2) continue;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i];
+        if (!part) continue;
+        if (i % 2 === 1) {
+          const s = document.createElement('span');
+          s.className = 'px-font';
+          s.textContent = part;
+          frag.appendChild(s);
+        } else {
+          frag.appendChild(document.createTextNode(part));
+        }
+      }
+      node.parentNode.replaceChild(frag, node);
+    }
+  }
+
+  /* 注入角落像素花 / 星 / 点阵 + 标题点阵 */
+  function decorate(card) {
+    if (card.querySelector('.px-deco')) return;
+
+    const add = (cls) => {
+      const s = document.createElement('span');
+      s.className = 'px-deco ' + cls;
+      s.setAttribute('aria-hidden', 'true');
+      card.appendChild(s);
+    };
+    add('px-deco--flower');
+    add('px-deco--star');
+    add('px-deco--dots');
+
+    const head = card.querySelector(HEAD_SEL);
+    if (head && !head.querySelector('.px-title-dots')) {
+      const s = document.createElement('span');
+      s.className = 'px-title-dots';
+      s.setAttribute('aria-hidden', 'true');
+      head.appendChild(s);
+    }
+  }
+
+  function findBar(stack) {
+    let p = stack.parentElement;
+    while (p) {
+      const b = p.querySelector('.stack-bar');
+      if (b) return b;
+      p = p.parentElement;
+    }
+    return null;
+  }
+
+  function resolve(btn, cards, index) {
+    const hay = [
+      'data-target', 'data-card', 'data-id', 'data-key', 'data-name', 'data-stack',
+      'data-for', 'data-panel', 'aria-controls', 'href', 'id', 'value', 'name', 'title'
+    ].map((a) => btn.getAttribute(a) || '').join(' ').toLowerCase();
+    const text = (btn.textContent || '').toLowerCase();
+
+    for (const c of cards) {
+      const id = (c.id || '').toLowerCase();
+      if (id && (hay.includes(id) || text.includes(id))) return c;
+    }
+    for (const c of cards) {
+      const list = ALIAS[(c.id || '').toLowerCase()];
+      if (list && list.some((k) => hay.includes(k) || text.includes(k))) return c;
+    }
+    return cards[index] || null;
+  }
+
+  function initStack(stack) {
+    if (STATE.stacks.has(stack)) return;
+
+    const cards = Array.from(stack.querySelectorAll(CARD_SEL));
+    if (cards.length < 2) return;
+
+    cards.forEach((card) => {
+      if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
+      decorate(card);
+    });
+
+    const bar = findBar(stack);
+    const buttons = bar ? Array.from(bar.querySelectorAll(BTN_SEL)) : [];
+    buttons.forEach((btn, i) => {
+      btn.__pxTarget = resolve(btn, cards, i);
+    });
+
+    pixelize(stack);
+    pixelize(bar);
+
+    const S = {
+      front: cards.find((c) => c.classList.contains('front')) || cards[0],
+      busy: false,
+      queued: null,
+      anims: [],
+      zCards: [],
+      cleanup: null,
+      raf: 0
+    };
+
+    const syncUI = () => {
+      cards.forEach((c) => {
+        const on = c === S.front;
+        c.setAttribute('aria-hidden', on ? 'false' : 'true');
+        if ('inert' in c) c.inert = !on;
+      });
+      buttons.forEach((b) => {
+        b.setAttribute('aria-pressed', b.__pxTarget === S.front ? 'true' : 'false');
+      });
+    };
+
+    const setFront = (card) => {
+      if (!card || card === S.front) return;
+      cards.forEach((c) => {
+        const on = c === card;
+        c.classList.toggle('front', on);
+        c.classList.toggle('back', !on);
+      });
+    };
+
+    const requestFront = (card) => {
+      if (!card || card === S.front) return;
+      if (S.busy) {
+        S.queued = card;
+        return;
+      }
+      setFront(card);
+    };
+
+    const stopAnim = () => {
+      if (S.raf) {
+        cancelAnimationFrame(S.raf);
+        S.raf = 0;
+      }
+      S.anims.forEach((a) => {
+        try { a.cancel(); } catch (e) {}
+      });
+      S.anims = [];
+      S.zCards.forEach((c) => { c.style.zIndex = ''; });
+      S.zCards = [];
+      S.cleanup = null;
+      S.busy = false;
+    };
+
+    /* 只用 transform / opacity，WAAPI 走合成线程，60fps */
+    const animate = (from, to) => {
+      stopAnim();
+      if (reduced() || !from || !to || from === to) return;
+
+      const cs = getComputedStyle(stack);
+      const frontT = (cs.getPropertyValue('--px-front-transform') || '').trim()
+        || 'translate3d(0,0,0) scale(1) rotate(0deg)';
+      const backT = (cs.getPropertyValue('--px-back-transform') || '').trim()
+        || 'translate3d(0,20px,0) scale(.92) rotate(-3deg)';
+      const backO = parseFloat(cs.getPropertyValue('--px-back-opacity')) || 0.6;
+      const liftT = 'translate3d(0,-18px,0) scale(1.02) rotate(2deg)';
+      const overT = 'translate3d(0,-6px,0) scale(1.03) rotate(.8deg)';
+      const D = 600;
+
+      S.busy = true;
+      S.zCards = [from, to];
+      from.style.zIndex = '3';
+      to.style.zIndex = '2';
+
+      const a = from.animate(
+        [
+          { transform: frontT, opacity: 1, easing: 'cubic-bezier(.45,0,.55,1)' },
+          { transform: liftT, opacity: 0, offset: 0.4, easing: 'cubic-bezier(.2,.8,.25,1)' },
+          { transform: backT, opacity: backO }
+        ],
+        { duration: D, fill: 'both', easing: 'linear' }
+      );
+
+      const b = to.animate(
+        [
+          { transform: backT, opacity: backO, offset: 0, easing: 'linear' },
+          { transform: backT, opacity: backO, offset: 0.2, easing: 'cubic-bezier(.2,.85,.25,1)' },
+          { transform: overT, opacity: 1, offset: 0.74, easing: 'cubic-bezier(.45,0,.35,1)' },
+          { transform: frontT, opacity: 1 }
+        ],
+        { duration: D, fill: 'both', easing: 'linear' }
+      );
+
+      S.anims = [a, b];
+
+      const done = () => {
+        if (S.cleanup !== done) return;
+        S.cleanup = null;
+        stopAnim();
+        const q = S.queued;
+        S.queued = null;
+        if (q && q !== S.front) setFront(q);
+      };
+      S.cleanup = done;
+      a.onfinish = done;
+
+      /* 出场卡完全透明后再切 z-index，避免层叠跳变 */
+      const t0 = performance.now();
+      const swapAt = D * 0.44;
+      let swapped = false;
+      const tick = (now) => {
+        if (swapped) return;
+        if (now - t0 >= swapAt) {
+          swapped = true;
+          S.raf = 0;
+          from.style.zIndex = '1';
+          to.style.zIndex = '3';
+          return;
+        }
+        S.raf = requestAnimationFrame(tick);
+      };
+      S.raf = requestAnimationFrame(tick);
+    };
+
+    const mo = new MutationObserver(() => {
+      const nf = cards.find((c) => c.classList.contains('front'));
+      if (!nf || nf === S.front) return;
+      const of = S.front;
+      S.front = nf;
+      syncUI();
+      animate(of, nf);
+    });
+    cards.forEach((c) => mo.observe(c, { attributes: true, attributeFilter: ['class'] }));
+
+    syncUI();
+
+    STATE.stacks.set(stack, {
+      buttons,
+      requestFront,
+      destroy() {
+        stopAnim();
+        mo.disconnect();
+        STATE.stacks.delete(stack);
+      }
+    });
+  }
+
+  function onClick(e) {
+    const t = e.target;
+    if (!t || typeof t.closest !== 'function') return;
+    const btn = t.closest(BTN_SEL);
+    if (!btn || !btn.closest('.stack-bar')) return;
+
+    let entry = null;
+    STATE.stacks.forEach((v) => {
+      if (v.buttons.indexOf(btn) !== -1) entry = v;
+    });
+    if (!entry) return;
+
+    const target = btn.__pxTarget;
+    if (!target) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    entry.requestFront(target);
+  }
+
+  function initAll() {
+    document.querySelectorAll('.heat-stack').forEach(initStack);
+  }
+
+  function teardown() {
+    Array.from(STATE.stacks.values()).forEach((v) => v.destroy());
+  }
+
+  if (!STATE.bound) {
+    STATE.bound = true;
+    document.addEventListener('click', onClick, true);
+    document.addEventListener('astro:page-load', initAll);
+    document.addEventListener('astro:before-swap', teardown);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAll, { once: true });
+  } else {
+    initAll();
+  }
+})();
+
+</script>
 </body>
 </html>
