@@ -80,6 +80,12 @@
 
   --accent-line: color-mix(in srgb, var(--accent) 38%, transparent);
   --accent-glow: color-mix(in srgb, var(--accent) 18%, transparent);
+
+  /* 兼容旧页面使用的语义别名。 */
+  --blue: var(--accent-fill);
+  --blue-text: var(--accent-text);
+  --ink: var(--pixel-ink);
+  --line: var(--card-border);
 }
 
 /* 仅在显式选择暗色主题时启用，不跟随系统偏好自动变暗。 */
@@ -142,6 +148,11 @@ html[data-theme="dark"] {
   --shadow-lg: 0 4px 10px rgba(0, 0, 0, 0.5),
     0 30px 60px -20px rgba(0, 0, 0, 0.75);
   --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  --blue: var(--accent-fill);
+  --blue-text: var(--accent-text);
+  --ink: var(--pixel-ink);
+  --line: var(--card-border);
 }
 
 *,
@@ -1102,12 +1113,41 @@ table:focus-visible {
   .btn:hover {
     transform: none;
   }
-}/* 悬停卡片文字对比度兜底 */
-a:hover,a:hover *{color:inherit}
-.explore-card:hover,.entry-card:hover,.quick-card:hover{background:#1479d6!important;color:#fff!important}
-.explore-card:hover *, .entry-card:hover *, .quick-card:hover *{color:#fff!important;border-color:rgba(255,255,255,.6)!important}
-:root{--on-accent:#fff;--blue:#1479d6;--blue-text:#0b63b5;--ink:#0b1f33;--line:#c9d9e8;--mono:ui-monospace,monospace}
-html.dark{--ink:#e8f2fb;--line:#27455f}
-.row:hover,.row:focus-visible{background:#1479d6!important;color:#fff!important}
-.row:hover *,.row:focus-visible *{color:#fff!important}
-.row:hover .arrow{color:#1479d6!important;background:#fff!important}
+}
+
+/* 旧页面悬停对比度兜底：全部使用主题变量，暗色模式不会写死白字。 */
+.explore-card:hover,
+.entry-card:hover,
+.quick-card:hover {
+  border-color: var(--accent-fill) !important;
+  background: var(--accent-fill) !important;
+  color: var(--on-accent) !important;
+}
+
+.explore-card:hover *,
+.entry-card:hover *,
+.quick-card:hover * {
+  border-color: color-mix(
+    in srgb,
+    var(--on-accent) 60%,
+    transparent
+  ) !important;
+  color: var(--on-accent) !important;
+}
+
+.row:hover,
+.row:focus-visible {
+  background: var(--accent-fill) !important;
+  color: var(--on-accent) !important;
+}
+
+.row:hover *,
+.row:focus-visible * {
+  color: var(--on-accent) !important;
+}
+
+.row:hover .arrow,
+.row:focus-visible .arrow {
+  background: var(--on-accent) !important;
+  color: var(--accent-fill) !important;
+}

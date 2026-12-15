@@ -1,0 +1,731 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_TITLE } from '../consts';
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+	? import.meta.env.BASE_URL
+	: `${import.meta.env.BASE_URL}/`;
+const searchIndexUrl = `${baseUrl}search-index.json`;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead
+			title={`搜索 - ${SITE_TITLE}`}
+			description="搜索站内技术文章、学习笔记与标签"
+		/>
+		<style>
+			.search-page {
+				padding-bottom: 4rem;
+			}
+
+			.search-panel {
+				min-width: 0;
+			}
+
+			.search-form {
+				margin: 0;
+			}
+
+			.search-field {
+				display: grid;
+				grid-template-columns: auto minmax(0, 1fr) auto auto;
+				align-items: center;
+				gap: 0.75rem;
+				min-height: 3.75rem;
+				padding: 0 0.75rem 0 1rem;
+				border: 2px solid var(--pixel-ink);
+				background: var(--input-bg);
+				box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
+				transition:
+					border-color var(--duration-fast) var(--ease-out),
+					box-shadow var(--duration-base) var(--ease-out);
+			}
+
+			.search-field:focus-within {
+				border-color: var(--accent);
+				box-shadow: 6px 6px 0 var(--pixel-shadow);
+			}
+
+			.search-icon {
+				color: var(--accent-text);
+				font-family: var(--mono);
+				font-size: 1.35rem;
+				font-weight: 700;
+				line-height: 1;
+			}
+
+			.search-input {
+				width: 100%;
+				min-width: 0;
+				height: 3.5rem;
+				padding: 0;
+				border: 0;
+				outline: 0;
+				background: transparent;
+				color: var(--heading-color);
+				font-size: 1rem;
+				font-weight: 600;
+			}
+
+			.search-input::placeholder {
+				color: var(--placeholder);
+				font-weight: 400;
+			}
+
+			.search-input::-webkit-search-cancel-button {
+				-webkit-appearance: none;
+				appearance: none;
+			}
+
+			.search-shortcut {
+				flex: none;
+			}
+
+			.search-clear {
+				min-height: 2rem;
+				padding: 0.25rem 0.6rem;
+				border: 1px solid var(--pixel-ink);
+				background: var(--surface-soft);
+				color: var(--heading-color);
+				font-family: var(--mono);
+				font-size: 0.75rem;
+				font-weight: 700;
+				transition:
+					background-color var(--duration-fast) var(--ease-out),
+					color var(--duration-fast) var(--ease-out),
+					border-color var(--duration-fast) var(--ease-out);
+			}
+
+			.search-clear:hover,
+			.search-clear:focus-visible {
+				border-color: var(--accent);
+				background: var(--accent-fill);
+				color: var(--on-accent);
+			}
+
+			.search-help {
+				margin: 1rem 0 0;
+				color: var(--muted);
+				font-size: 0.88rem;
+			}
+
+			.search-status {
+				min-height: 1.75rem;
+				margin: 2rem 0 1rem;
+				color: var(--muted);
+				font-family: var(--mono);
+				font-size: 0.82rem;
+				letter-spacing: 0.04em;
+			}
+
+			.search-status[data-state='error'] {
+				color: var(--danger);
+			}
+
+			.results-list {
+				display: grid;
+				gap: 1rem;
+			}
+
+			.results-list :global(.search-result) {
+				min-width: 0;
+				padding: 1.25rem;
+				border: 2px solid var(--pixel-ink);
+				background: var(--surface);
+				box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
+				transition:
+					transform var(--duration-base) var(--ease-out),
+					border-color var(--duration-base) var(--ease-out),
+					box-shadow var(--duration-base) var(--ease-out);
+			}
+
+			.results-list :global(.search-result:hover),
+			.results-list :global(.search-result:focus-within) {
+				transform: translate(-2px, -2px);
+				border-color: var(--accent);
+				box-shadow: 6px 6px 0 var(--pixel-shadow);
+			}
+
+			.results-list :global(.result-meta) {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 0.4rem 0.8rem;
+				margin-bottom: 0.65rem;
+				color: var(--muted);
+				font-family: var(--mono);
+				font-size: 0.76rem;
+				letter-spacing: 0.06em;
+			}
+
+			.results-list :global(.result-title) {
+				margin: 0;
+				font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+				line-height: 1.4;
+			}
+
+			.results-list :global(.result-title a) {
+				color: var(--heading-color);
+				text-decoration: none;
+			}
+
+			.results-list :global(.result-title a:hover),
+			.results-list :global(.result-title a:focus-visible) {
+				color: var(--accent-text);
+			}
+
+			.results-list :global(.result-excerpt) {
+				margin: 0.7rem 0 0;
+				color: var(--text-color);
+				font-size: 0.95rem;
+				line-height: 1.8;
+			}
+
+			.results-list :global(.result-tags) {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.45rem;
+				margin: 1rem 0 0;
+				padding: 0;
+				list-style: none;
+			}
+
+			.results-list :global(.result-tags li) {
+				margin: 0;
+			}
+
+			.results-list :global(.result-tags a) {
+				display: inline-flex;
+				padding: 0.22rem 0.5rem;
+				border: 1px solid var(--pixel-ink);
+				background: var(--surface-soft);
+				color: var(--heading-color);
+				font-family: var(--mono);
+				font-size: 0.72rem;
+				font-weight: 700;
+				letter-spacing: 0.05em;
+				text-decoration: none;
+				transition:
+					background-color var(--duration-fast) var(--ease-out),
+					color var(--duration-fast) var(--ease-out),
+					border-color var(--duration-fast) var(--ease-out);
+			}
+
+			.results-list :global(.result-tags a:hover),
+			.results-list :global(.result-tags a:focus-visible) {
+				border-color: var(--accent-fill);
+				background: var(--accent-fill);
+				color: var(--on-accent);
+			}
+
+			.results-list :global(mark) {
+				background: var(--accent-soft-2);
+				color: var(--heading-color);
+				font-weight: 700;
+			}
+
+			.no-script {
+				margin-top: 1.5rem;
+				padding: 1rem;
+				border: 2px dashed var(--card-border);
+				background: var(--surface);
+				color: var(--muted);
+			}
+
+			@media (max-width: 640px) {
+				.search-field {
+					grid-template-columns: auto minmax(0, 1fr) auto;
+					gap: 0.55rem;
+					padding-right: 0.55rem;
+				}
+
+				.search-shortcut {
+					display: none;
+				}
+
+				.search-input {
+					font-size: 16px;
+				}
+
+				.results-list :global(.search-result) {
+					padding: 1rem;
+					box-shadow: 3px 3px 0 var(--pixel-shadow-soft);
+				}
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				.search-field,
+				.search-clear,
+				.results-list :global(.search-result),
+				.results-list :global(.result-tags a) {
+					transition: none;
+				}
+
+				.results-list :global(.search-result:hover),
+				.results-list :global(.search-result:focus-within) {
+					transform: none;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+
+		<main class="page-shell search-page">
+			<section class="page-intro">
+				<div class="eyebrow">Search</div>
+				<h1>站内搜索</h1>
+				<p>按标题、摘要、正文或标签搜索站内文章。</p>
+			</section>
+
+			<section class="search-panel" aria-label="文章搜索">
+				<form
+					id="search-form"
+					class="search-form"
+					role="search"
+					data-index-url={searchIndexUrl}
+				>
+					<label class="sr-only" for="search-input">搜索文章</label>
+
+					<div class="search-field">
+						<span class="search-icon" aria-hidden="true">⌕</span>
+						<input
+							id="search-input"
+							class="search-input"
+							type="search"
+							name="q"
+							maxlength="120"
+							autocomplete="off"
+							autocapitalize="none"
+							spellcheck="false"
+							enterkeyhint="search"
+							placeholder="输入关键词，例如：Astro 搜索"
+							aria-describedby="search-help"
+						/>
+						<kbd class="search-shortcut" aria-hidden="true">/</kbd>
+						<button id="search-clear" class="search-clear" type="button" hidden>
+							清空
+						</button>
+					</div>
+				</form>
+
+				<p id="search-help" class="search-help">
+					多个关键词请用空格分隔，搜索结果需要同时包含全部关键词。
+				</p>
+
+				<div
+					id="search-status"
+					class="search-status"
+					role="status"
+					aria-live="polite"
+					data-state="idle"
+				>
+					输入关键词开始搜索。
+				</div>
+
+				<div id="search-results" class="results-list" aria-busy="false"></div>
+
+				<noscript>
+					<p class="no-script">站内搜索需要启用 JavaScript 才能使用。</p>
+				</noscript>
+			</section>
+		</main>
+
+		<Footer />
+
+		<script>
+			import { getTagUrl } from '../utils/posts';
+
+			interface SearchDocument {
+				title: string;
+				description: string;
+				url: string;
+				date: string;
+				updatedDate?: string;
+				tags: string[];
+				content: string;
+			}
+
+			interface PreparedDocument extends SearchDocument {
+				titleSearch: string;
+				descriptionSearch: string;
+				tagsSearch: string;
+				contentSearch: string;
+			}
+
+			interface SearchMatch {
+				item: PreparedDocument;
+				score: number;
+			}
+
+			const form = document.querySelector<HTMLFormElement>('#search-form');
+			const input = document.querySelector<HTMLInputElement>('#search-input');
+			const clearButton = document.querySelector<HTMLButtonElement>('#search-clear');
+			const status = document.querySelector<HTMLElement>('#search-status');
+			const results = document.querySelector<HTMLElement>('#search-results');
+			const endpoint = form?.dataset.indexUrl;
+
+			if (form && input && clearButton && status && results && endpoint) {
+				let documentsPromise: Promise<PreparedDocument[]> | null = null;
+				let debounceTimer: number | undefined;
+				let requestSequence = 0;
+
+				const normalize = (value: string): string =>
+					value.toLocaleLowerCase('zh-CN');
+
+				const getTerms = (query: string): string[] =>
+					[...new Set(query.trim().split(/\s+/).filter(Boolean))]
+						.map((term) => term.slice(0, 80))
+						.filter(Boolean)
+						.slice(0, 8);
+
+				const countOccurrences = (haystack: string, term: string): number => {
+					let count = 0;
+					let index = haystack.indexOf(term);
+
+					while (index !== -1) {
+						count += 1;
+						index = haystack.indexOf(term, index + term.length);
+					}
+
+					return count;
+				};
+
+				const prepareDocument = (item: SearchDocument): PreparedDocument => ({
+					...item,
+					titleSearch: normalize(item.title),
+					descriptionSearch: normalize(item.description),
+					tagsSearch: normalize(item.tags.join('\n')),
+					contentSearch: normalize(item.content),
+				});
+
+				const loadDocuments = async (): Promise<PreparedDocument[]> => {
+					if (!documentsPromise) {
+						documentsPromise = fetch(endpoint, {
+							headers: { Accept: 'application/json' },
+						})
+							.then(async (response) => {
+								if (!response.ok) {
+									throw new Error(`搜索索引加载失败：${response.status}`);
+								}
+
+								const payload: unknown = await response.json();
+
+								if (!Array.isArray(payload)) {
+									throw new Error('搜索索引格式不正确');
+								}
+
+								return payload.map((item) =>
+									prepareDocument(item as SearchDocument),
+								);
+							})
+							.catch((error) => {
+								documentsPromise = null;
+								throw error;
+							});
+					}
+
+					return documentsPromise;
+				};
+
+				const scoreDocument = (
+					item: PreparedDocument,
+					terms: string[],
+				): number => {
+					let score = 0;
+
+					for (const rawTerm of terms) {
+						const term = normalize(rawTerm);
+						const inTitle = item.titleSearch.includes(term);
+						const inDescription = item.descriptionSearch.includes(term);
+						const inTags = item.tagsSearch.includes(term);
+						const inContent = item.contentSearch.includes(term);
+
+						if (!inTitle && !inDescription && !inTags && !inContent) {
+							return 0;
+						}
+
+						if (inTitle) {
+							score += 24 * countOccurrences(item.titleSearch, term);
+
+							if (item.titleSearch.startsWith(term)) {
+								score += 12;
+							}
+						}
+
+						if (inTags) {
+							score += 14 * countOccurrences(item.tagsSearch, term);
+						}
+
+						if (inDescription) {
+							score += 8 * countOccurrences(item.descriptionSearch, term);
+						}
+
+						if (inContent) {
+							score += Math.min(countOccurrences(item.contentSearch, term), 20);
+						}
+					}
+
+					return score;
+				};
+
+				const escapeRegExp = (value: string): string =>
+					value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+				const appendHighlightedText = (
+					parent: HTMLElement,
+					text: string,
+					terms: string[],
+				): void => {
+					if (terms.length === 0) {
+						parent.append(document.createTextNode(text));
+						return;
+					}
+
+					const pattern = terms
+						.slice()
+						.sort((a, b) => b.length - a.length)
+						.map(escapeRegExp)
+						.join('|');
+					const expression = new RegExp(pattern, 'gi');
+					let cursor = 0;
+
+					for (const match of text.matchAll(expression)) {
+						const index = match.index ?? 0;
+
+						if (index > cursor) {
+							parent.append(document.createTextNode(text.slice(cursor, index)));
+						}
+
+						const mark = document.createElement('mark');
+						mark.textContent = match[0];
+						parent.append(mark);
+						cursor = index + match[0].length;
+					}
+
+					if (cursor < text.length) {
+						parent.append(document.createTextNode(text.slice(cursor)));
+					}
+				};
+
+				const createExcerpt = (
+					item: PreparedDocument,
+					terms: string[],
+				): string => {
+					const source = item.content || item.description;
+					const normalizedSource = normalize(source);
+					let matchIndex = -1;
+
+					for (const term of terms) {
+						const index = normalizedSource.indexOf(normalize(term));
+
+						if (index !== -1 && (matchIndex === -1 || index < matchIndex)) {
+							matchIndex = index;
+						}
+					}
+
+					if (matchIndex === -1) {
+						return item.description;
+					}
+
+					const start = Math.max(0, matchIndex - 48);
+					const end = Math.min(source.length, matchIndex + 120);
+					const prefix = start > 0 ? '…' : '';
+					const suffix = end < source.length ? '…' : '';
+
+					return `${prefix}${source.slice(start, end).trim()}${suffix}`;
+				};
+
+				const createResult = (
+					item: PreparedDocument,
+					terms: string[],
+				): HTMLElement => {
+					const article = document.createElement('article');
+					article.className = 'search-result';
+
+					const meta = document.createElement('div');
+					meta.className = 'result-meta';
+
+					const time = document.createElement('time');
+					time.dateTime = item.date;
+					time.textContent = item.date;
+					meta.append(time);
+
+					if (item.updatedDate) {
+						const updated = document.createElement('span');
+						updated.textContent = `更新于 ${item.updatedDate}`;
+						meta.append(updated);
+					}
+
+					const title = document.createElement('h2');
+					title.className = 'result-title';
+
+					const titleLink = document.createElement('a');
+					titleLink.href = item.url;
+					appendHighlightedText(titleLink, item.title, terms);
+					title.append(titleLink);
+
+					const excerpt = document.createElement('p');
+					excerpt.className = 'result-excerpt';
+					appendHighlightedText(excerpt, createExcerpt(item, terms), terms);
+
+					article.append(meta, title, excerpt);
+
+					if (item.tags.length > 0) {
+						const tagList = document.createElement('ul');
+						tagList.className = 'result-tags';
+						tagList.setAttribute('aria-label', '文章标签');
+
+						for (const tag of item.tags) {
+							const listItem = document.createElement('li');
+							const tagLink = document.createElement('a');
+							tagLink.href = getTagUrl(tag);
+							tagLink.textContent = `#${tag}`;
+							listItem.append(tagLink);
+							tagList.append(listItem);
+						}
+
+						article.append(tagList);
+					}
+
+					return article;
+				};
+
+				const updateUrl = (query: string): void => {
+					const url = new URL(window.location.href);
+
+					if (query) {
+						url.searchParams.set('q', query);
+					} else {
+						url.searchParams.delete('q');
+					}
+
+					window.history.replaceState(
+						{},
+						'',
+						`${url.pathname}${url.search}${url.hash}`,
+					);
+				};
+
+				const runSearch = async (): Promise<void> => {
+					const query = input.value.trim();
+					const currentRequest = ++requestSequence;
+
+					clearButton.hidden = query.length === 0;
+					updateUrl(query);
+
+					if (!query) {
+						results.replaceChildren();
+						results.setAttribute('aria-busy', 'false');
+						status.dataset.state = 'idle';
+						status.textContent = '输入关键词开始搜索。';
+						return;
+					}
+
+					const terms = getTerms(query);
+
+					results.replaceChildren();
+					results.setAttribute('aria-busy', 'true');
+					status.dataset.state = 'loading';
+					status.textContent = '正在搜索…';
+
+					try {
+						const documents = await loadDocuments();
+
+						if (currentRequest !== requestSequence) {
+							return;
+						}
+
+						const matches: SearchMatch[] = documents
+							.map((item) => ({
+								item,
+								score: scoreDocument(item, terms),
+							}))
+							.filter((match) => match.score > 0)
+							.sort(
+								(a, b) =>
+									b.score - a.score ||
+									b.item.date.localeCompare(a.item.date),
+							);
+
+						const fragment = document.createDocumentFragment();
+
+						for (const match of matches) {
+							fragment.append(createResult(match.item, terms));
+						}
+
+						results.replaceChildren(fragment);
+						results.setAttribute('aria-busy', 'false');
+
+						if (matches.length === 0) {
+							status.dataset.state = 'empty';
+							status.textContent = `没有找到与“${query}”相关的文章。`;
+							return;
+						}
+
+						status.dataset.state = 'success';
+						status.textContent = `找到 ${matches.length} 篇与“${query}”相关的文章。`;
+					} catch {
+						if (currentRequest !== requestSequence) {
+							return;
+						}
+
+						results.replaceChildren();
+						results.setAttribute('aria-busy', 'false');
+						status.dataset.state = 'error';
+						status.textContent = '搜索索引加载失败，请稍后重试。';
+					}
+				};
+
+				form.addEventListener('submit', (event) => {
+					event.preventDefault();
+					window.clearTimeout(debounceTimer);
+					void runSearch();
+				});
+
+				input.addEventListener('input', () => {
+					window.clearTimeout(debounceTimer);
+					debounceTimer = window.setTimeout(() => {
+						void runSearch();
+					}, 140);
+				});
+
+				clearButton.addEventListener('click', () => {
+					input.value = '';
+					input.focus();
+					void runSearch();
+				});
+
+				document.addEventListener('keydown', (event) => {
+					const target = event.target;
+					const isEditable =
+						target instanceof HTMLInputElement ||
+						target instanceof HTMLTextAreaElement ||
+						target instanceof HTMLSelectElement ||
+						(target instanceof HTMLElement && target.isContentEditable);
+
+					if (
+						event.key === '/' &&
+						!isEditable &&
+						!event.ctrlKey &&
+						!event.metaKey &&
+						!event.altKey
+					) {
+						event.preventDefault();
+						input.focus();
+					}
+				});
+
+				const initialQuery =
+					new URLSearchParams(window.location.search).get('q') ?? '';
+
+				input.value = initialQuery.slice(0, 120);
+				void runSearch();
+			}
+		</script>
+	</body>
+</html>

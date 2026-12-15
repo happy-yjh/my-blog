@@ -1,10 +1,46 @@
 ---
+import type { CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
+import {
+	formatDate,
+	getPostUrl,
+	getTagUrl,
+} from '../utils/posts';
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+type BlogEntry = CollectionEntry<'blog'>;
+
+type Heading = {
+	depth: number;
+	slug: string;
+	text: string;
+};
+
+type Props = BlogEntry['data'] & {
+	headings?: Heading[];
+	previousPost?: BlogEntry | null;
+	nextPost?: BlogEntry | null;
+};
+
+const {
+	title,
+	description,
+	pubDate,
+	updatedDate,
+	heroImage,
+	tags = [],
+	headings = [],
+	previousPost = null,
+	nextPost = null,
+} = Astro.props;
+
+const tocHeadings = headings.filter(
+	(heading) => heading.depth >= 2 && heading.depth <= 4,
+);
+const hasToc = tocHeadings.length > 0;
+const hasNavigation = Boolean(previousPost || nextPost);
 ---
 
 <!doctype html>
@@ -12,51 +48,771 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 	<head>
 		<BaseHead title={title} description={description} />
 		<style>
- main{width:min(760px,calc(100% - 3rem));margin:0 auto;padding:4.5rem 0 2rem}
- .article-header{padding-bottom:2.5rem;margin-bottom:2.5rem;border-bottom:2px solid var(--heading-color)}
- .article-header h1{font-size:clamp(2.4rem,6vw,4rem);line-height:1.2;margin:0 0 1.2rem}
- .article-meta{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;color:var(--muted);display:flex;gap:1rem;flex-wrap:wrap}
- .hero-image img{display:block;width:100%;height:auto;margin-bottom:2.5rem}
- .prose{font-size:1.06rem;line-height:1.95}
- .prose :global(h2){font-size:1.8rem;margin:3rem 0 1rem}
- .prose :global(h3){font-size:1.35rem;margin:2.2rem 0 .8rem}
- .prose :global(p){margin-bottom:1.5rem}
- .prose :global(a){color:var(--accent);text-underline-offset:4px}
- .prose :global(blockquote){margin:2rem 0;padding:.2rem 0 .2rem 1.4rem;border-left:2px solid var(--accent);color:var(--muted)}
- .prose :global(img){max-width:100%;height:auto;display:block;margin:2rem auto}
- .prose :global(pre){padding:1.25rem;overflow-x:auto;border:1px solid var(--card-border);background:var(--code-bg);font-size:.9rem;line-height:1.65}
- .prose :global(hr){border:0;border-top:1px solid var(--card-border);margin:3rem 0}
- @media(max-width:640px){main{width:calc(100% - 2rem);padding-top:3rem}}
-</style>
+			.post-page {
+				width: min(1120px, calc(100% - 3rem));
+				margin: 0 auto;
+				padding: 4.5rem 0 2rem;
+			}
+
+			.article-container {
+				min-width: 0;
+			}
+
+			.hero-image,
+			.article-header {
+				width: min(760px, 100%);
+			}
+
+			.article-header {
+				margin-bottom: 2.5rem;
+				padding-bottom: 2.5rem;
+				border-bottom: 2px solid var(--pixel-ink);
+			}
+
+			.article-header h1 {
+				margin: 0 0 1.2rem;
+				font-size: clamp(2.4rem, 6vw, 4rem);
+				line-height: 1.2;
+			}
+
+			.article-description {
+				margin: 0 0 1.4rem;
+				color: var(--muted);
+				font-size: 1.05rem;
+				line-height: 1.8;
+			}
+
+			.article-meta {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem 1rem;
+				color: var(--muted);
+				font-family: var(--mono);
+				font-size: 0.78rem;
+				letter-spacing: 0.08em;
+			}
+
+			.article-tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem;
+				margin: 1.25rem 0 0;
+				padding: 0;
+				list-style: none;
+			}
+
+			.article-tags li {
+				margin: 0;
+			}
+
+			.article-tags a {
+				display: inline-flex;
+				align-items: center;
+				padding: 0.25rem 0.55rem;
+				border: 1px solid var(--pixel-ink);
+				background: var(--surface-soft);
+				color: var(--heading-color);
+				font-family: var(--mono);
+				font-size: 0.75rem;
+				font-weight: 700;
+				letter-spacing: 0.06em;
+				text-decoration: none;
+				transition:
+					transform var(--duration-fast) var(--ease-out),
+					border-color var(--duration-fast) var(--ease-out),
+					background-color var(--duration-fast) var(--ease-out),
+					color var(--duration-fast) var(--ease-out);
+			}
+
+			.article-tags a:hover,
+			.article-tags a:focus-visible {
+				transform: translateY(-1px);
+				border-color: var(--accent-fill);
+				background: var(--accent-fill);
+				color: var(--on-accent);
+			}
+
+			.hero-image img {
+				display: block;
+				width: 100%;
+				height: auto;
+				margin-bottom: 2.5rem;
+				border: 2px solid var(--pixel-ink);
+				border-radius: 0;
+				box-shadow: 6px 6px 0 var(--pixel-shadow-soft);
+			}
+
+			.article-layout {
+				display: grid;
+				grid-template-columns: minmax(0, 760px);
+				gap: 3rem;
+				align-items: start;
+			}
+
+			.article-layout.has-toc {
+				grid-template-columns: minmax(0, 760px) minmax(200px, 260px);
+				justify-content: space-between;
+			}
+
+			.toc-panel {
+				position: sticky;
+				top: 6.5rem;
+				max-height: calc(100vh - 8rem);
+				padding: 1rem;
+				overflow-y: auto;
+				border: 2px solid var(--pixel-ink);
+				background: var(--surface);
+				box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
+				scrollbar-width: thin;
+				scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent)
+					transparent;
+			}
+
+			.toc-title {
+				display: flex;
+				align-items: center;
+				gap: 0.55rem;
+				margin: 0 0 0.8rem;
+				color: var(--heading-color);
+				font-family: var(--mono);
+				font-size: 0.82rem;
+				font-weight: 700;
+				letter-spacing: 0.12em;
+			}
+
+			.toc-title::before {
+				content: '';
+				flex: none;
+				width: 0.5rem;
+				height: 0.5rem;
+				background: var(--accent-fill);
+			}
+
+			.toc-list {
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+
+			.toc-list li {
+				margin: 0;
+			}
+
+			.toc-link {
+				display: block;
+				padding: 0.42rem 0.5rem 0.42rem 0.75rem;
+				border-left: 2px solid transparent;
+				color: var(--muted);
+				font-size: 0.86rem;
+				line-height: 1.5;
+				text-decoration: none;
+				transition:
+					border-color var(--duration-fast) var(--ease-out),
+					background-color var(--duration-fast) var(--ease-out),
+					color var(--duration-fast) var(--ease-out);
+			}
+
+			.toc-link[data-depth='3'] {
+				padding-left: 1.4rem;
+			}
+
+			.toc-link[data-depth='4'] {
+				padding-left: 2.05rem;
+				font-size: 0.8rem;
+			}
+
+			.toc-link:hover,
+			.toc-link:focus-visible,
+			.toc-link.is-active {
+				border-left-color: var(--accent);
+				background: var(--accent-soft);
+				color: var(--accent-text);
+			}
+
+			.prose {
+				min-width: 0;
+				font-size: 1.06rem;
+				line-height: 1.95;
+			}
+
+			.prose :global(h2),
+			.prose :global(h3),
+			.prose :global(h4) {
+				position: relative;
+			}
+
+			.prose :global(h2) {
+				margin: 3rem 0 1rem;
+				font-size: 1.8rem;
+			}
+
+			.prose :global(h3) {
+				margin: 2.2rem 0 0.8rem;
+				font-size: 1.35rem;
+			}
+
+			.prose :global(h4) {
+				margin: 1.8rem 0 0.7rem;
+				font-size: 1.12rem;
+			}
+
+			.prose :global(.heading-anchor) {
+				display: inline-block;
+				margin-inline-start: 0.45em;
+				background-image: none;
+				color: var(--muted);
+				font-family: var(--mono);
+				font-size: 0.75em;
+				font-weight: 700;
+				opacity: 0;
+				text-decoration: none;
+				transition:
+					color var(--duration-fast) var(--ease-out),
+					opacity var(--duration-fast) var(--ease-out);
+			}
+
+			.prose :global(h2:hover > .heading-anchor),
+			.prose :global(h3:hover > .heading-anchor),
+			.prose :global(h4:hover > .heading-anchor),
+			.prose :global(.heading-anchor:focus-visible) {
+				color: var(--accent-text);
+				opacity: 1;
+			}
+
+			.prose :global(p) {
+				margin-bottom: 1.5rem;
+			}
+
+			.prose :global(a) {
+				color: var(--accent-text);
+				text-underline-offset: 4px;
+			}
+
+			.prose :global(blockquote) {
+				margin: 2rem 0;
+				border-color: var(--card-border);
+				border-left: 2px solid var(--accent);
+				border-radius: 0;
+				background: var(--surface);
+				box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
+			}
+
+			.prose :global(img) {
+				display: block;
+				max-width: 100%;
+				height: auto;
+				margin: 2rem auto;
+			}
+
+			.prose :global(.code-block) {
+				position: relative;
+				margin: 1.75rem 0;
+			}
+
+			.prose :global(.code-block > pre) {
+				margin: 0;
+				padding: 3.1rem 1.25rem 1.25rem;
+				border: 2px solid var(--pixel-ink);
+				border-radius: 0;
+				background-color: var(--code-bg);
+				box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
+				font-size: 0.9rem;
+				line-height: 1.65;
+			}
+
+			.prose :global(.code-block > pre:hover) {
+				border-color: var(--accent);
+				box-shadow: 6px 6px 0 var(--pixel-shadow);
+			}
+
+			.prose :global(.copy-code-button) {
+				position: absolute;
+				top: 0.65rem;
+				right: 0.65rem;
+				z-index: 2;
+				min-width: 4.75rem;
+				min-height: 2rem;
+				padding: 0.3rem 0.65rem;
+				border: 1px solid var(--pixel-ink);
+				border-radius: 0;
+				background: var(--surface);
+				color: var(--heading-color);
+				font-family: var(--mono);
+				font-size: 0.72rem;
+				font-weight: 700;
+				letter-spacing: 0.08em;
+				box-shadow: 2px 2px 0 var(--pixel-shadow-soft);
+				transition:
+					transform var(--duration-fast) var(--ease-out),
+					border-color var(--duration-fast) var(--ease-out),
+					background-color var(--duration-fast) var(--ease-out),
+					color var(--duration-fast) var(--ease-out),
+					box-shadow var(--duration-fast) var(--ease-out);
+			}
+
+			.prose :global(.copy-code-button:hover),
+			.prose :global(.copy-code-button:focus-visible) {
+				transform: translate(-1px, -1px);
+				border-color: var(--accent-fill);
+				background: var(--accent-fill);
+				color: var(--on-accent);
+				box-shadow: 3px 3px 0 var(--pixel-shadow);
+			}
+
+			.prose :global(.copy-code-button[data-state='success']) {
+				border-color: var(--success);
+				background: var(--success-soft);
+				color: var(--success);
+			}
+
+			.prose :global(.copy-code-button[data-state='error']) {
+				border-color: var(--danger);
+				background: var(--danger-soft);
+				color: var(--danger);
+			}
+
+			.prose :global(hr) {
+				height: 0;
+				margin: 3rem 0;
+				border: 0;
+				border-top: 1px solid var(--card-border);
+				background: transparent;
+			}
+
+			.post-navigation {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 1rem;
+				width: min(760px, 100%);
+				margin-top: 4rem;
+			}
+
+			.post-navigation.is-single {
+				grid-template-columns: minmax(0, 1fr);
+			}
+
+			.post-nav-link {
+				display: grid;
+				gap: 0.45rem;
+				min-width: 0;
+				padding: 1rem;
+				border: 2px solid var(--pixel-ink);
+				background: var(--surface);
+				color: var(--heading-color);
+				box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
+				text-decoration: none;
+				transition:
+					transform var(--duration-base) var(--ease-out),
+					border-color var(--duration-base) var(--ease-out),
+					box-shadow var(--duration-base) var(--ease-out);
+			}
+
+			.post-nav-link:hover,
+			.post-nav-link:focus-visible {
+				transform: translate(-2px, -2px);
+				border-color: var(--accent);
+				box-shadow: 6px 6px 0 var(--pixel-shadow);
+			}
+
+			.post-nav-link.next {
+				text-align: right;
+			}
+
+			.post-nav-label {
+				color: var(--accent-text);
+				font-family: var(--mono);
+				font-size: 0.75rem;
+				font-weight: 700;
+				letter-spacing: 0.1em;
+			}
+
+			.post-nav-title {
+				color: var(--heading-color);
+				font-size: 1rem;
+				line-height: 1.5;
+			}
+
+			.post-nav-date {
+				color: var(--muted);
+				font-family: var(--mono);
+				font-size: 0.72rem;
+				letter-spacing: 0.06em;
+			}
+
+			@media (max-width: 1000px) {
+				.post-page {
+					width: min(760px, calc(100% - 3rem));
+				}
+
+				.article-layout.has-toc {
+					grid-template-columns: minmax(0, 1fr);
+					gap: 1.5rem;
+				}
+
+				.toc-panel {
+					position: static;
+					max-height: 18rem;
+				}
+			}
+
+			@media (max-width: 640px) {
+				.post-page {
+					width: calc(100% - 2rem);
+					padding-top: 3rem;
+				}
+
+				.article-header {
+					margin-bottom: 2rem;
+					padding-bottom: 2rem;
+				}
+
+				.post-navigation {
+					grid-template-columns: minmax(0, 1fr);
+				}
+
+				.post-nav-link.next {
+					text-align: left;
+				}
+
+				.prose :global(.code-block > pre) {
+					padding: 3rem 1rem 1rem;
+				}
+			}
+
+			@media (hover: none) {
+				.prose :global(.heading-anchor) {
+					opacity: 0.75;
+				}
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				.article-tags a,
+				.toc-link,
+				.prose :global(.heading-anchor),
+				.prose :global(.copy-code-button),
+				.post-nav-link {
+					transition: none;
+				}
+
+				.article-tags a:hover,
+				.article-tags a:focus-visible,
+				.prose :global(.copy-code-button:hover),
+				.prose :global(.copy-code-button:focus-visible),
+				.post-nav-link:hover,
+				.post-nav-link:focus-visible {
+					transform: none;
+				}
+			}
+		</style>
 	</head>
 
 	<body>
 		<Header />
-		<main>
+
+		<main class="post-page">
 			<article class="article-container">
-				{heroImage && (
-					<div class="hero-image">
-						<img src={heroImage} alt="" />
-					</div>
-				)}
-				<div class="article-header">
+				{
+					heroImage && (
+						<div class="hero-image">
+							<img src={heroImage} alt="" decoding="async" />
+						</div>
+					)
+				}
+
+				<header class="article-header">
 					<h1>{title}</h1>
+					<p class="article-description">{description}</p>
+
 					<div class="article-meta">
-						{pubDate && (
-							<span>发布于 <FormattedDate date={pubDate} /></span>
-						)}
-						{updatedDate && (
-							<span class="last-updated">
-								(更新于 <FormattedDate date={updatedDate} />)
-							</span>
-						)}
+						{
+							pubDate && (
+								<span>
+									发布于 <FormattedDate date={pubDate} />
+								</span>
+							)
+						}
+						{
+							updatedDate && (
+								<span class="last-updated">
+									更新于 <FormattedDate date={updatedDate} />
+								</span>
+							)
+						}
+					</div>
+
+					{
+						tags.length > 0 && (
+							<ul class="article-tags" aria-label="文章标签">
+								{tags.map((tag) => (
+									<li>
+										<a href={getTagUrl(tag)}>#{tag}</a>
+									</li>
+								))}
+							</ul>
+						)
+					}
+				</header>
+
+				<div class:list={['article-layout', { 'has-toc': hasToc }]}>
+					{
+						hasToc && (
+							<aside class="toc-panel">
+								<nav aria-label="文章目录">
+									<p class="toc-title">目录</p>
+									<ol class="toc-list">
+										{tocHeadings.map((heading) => (
+											<li>
+												<a
+													class="toc-link"
+													href={`#${heading.slug}`}
+													data-target={heading.slug}
+													data-depth={heading.depth}
+												>
+													{heading.text}
+												</a>
+											</li>
+										))}
+									</ol>
+								</nav>
+							</aside>
+						)
+					}
+
+					<div class="prose">
+						<slot />
 					</div>
 				</div>
-				<div class="prose">
-					<slot />
-				</div>
+
+				{
+					hasNavigation && (
+						<nav
+							class:list={[
+								'post-navigation',
+								{ 'is-single': !previousPost || !nextPost },
+							]}
+							aria-label="文章导航"
+						>
+							{previousPost && (
+								<a
+									class="post-nav-link previous"
+									href={getPostUrl(previousPost.id)}
+									rel="prev"
+								>
+									<span class="post-nav-label">← 上一篇</span>
+									<strong class="post-nav-title">{previousPost.data.title}</strong>
+									<time
+										class="post-nav-date"
+										datetime={previousPost.data.pubDate.toISOString()}
+									>
+										{formatDate(previousPost.data.pubDate)}
+									</time>
+								</a>
+							)}
+
+							{nextPost && (
+								<a
+									class="post-nav-link next"
+									href={getPostUrl(nextPost.id)}
+									rel="next"
+								>
+									<span class="post-nav-label">下一篇 →</span>
+									<strong class="post-nav-title">{nextPost.data.title}</strong>
+									<time
+										class="post-nav-date"
+										datetime={nextPost.data.pubDate.toISOString()}
+									>
+										{formatDate(nextPost.data.pubDate)}
+									</time>
+								</a>
+							)}
+						</nav>
+					)
+				}
 			</article>
 		</main>
+
 		<Footer />
+
+		<script>
+			const prose = document.querySelector<HTMLElement>('.prose');
+
+			if (prose) {
+				// 为正文标题补充可直接访问的锚点。
+				const headings = prose.querySelectorAll<HTMLHeadingElement>(
+					'h2[id], h3[id], h4[id]',
+				);
+
+				headings.forEach((heading) => {
+					if (heading.querySelector('.heading-anchor')) {
+						return;
+					}
+
+					const headingText = heading.textContent?.trim() ?? '';
+					const anchor = document.createElement('a');
+
+					anchor.className = 'heading-anchor';
+					anchor.href = `#${heading.id}`;
+					anchor.textContent = '#';
+					anchor.setAttribute('aria-label', `链接到标题：${headingText}`);
+					heading.append(anchor);
+				});
+
+				// 包裹代码块并添加复制按钮，避免按钮随代码横向滚动。
+				const codeBlocks = prose.querySelectorAll<HTMLPreElement>('pre');
+
+				codeBlocks.forEach((pre) => {
+					if (pre.parentElement?.classList.contains('code-block')) {
+						return;
+					}
+
+					const wrapper = document.createElement('div');
+					wrapper.className = 'code-block';
+
+					const button = document.createElement('button');
+					button.type = 'button';
+					button.className = 'copy-code-button';
+					button.textContent = '复制';
+					button.setAttribute('aria-label', '复制代码');
+
+					let resetTimer: number | undefined;
+
+					button.addEventListener('click', async () => {
+						const code = pre.querySelector('code');
+						const text = code?.textContent ?? pre.textContent ?? '';
+						let copied = false;
+
+						try {
+							if (navigator.clipboard?.writeText) {
+								await navigator.clipboard.writeText(text);
+								copied = true;
+							}
+						} catch {
+							copied = false;
+						}
+
+						if (!copied) {
+							const textArea = document.createElement('textarea');
+							textArea.value = text;
+							textArea.setAttribute('readonly', '');
+							textArea.style.position = 'fixed';
+							textArea.style.top = '0';
+							textArea.style.left = '0';
+							textArea.style.width = '1px';
+							textArea.style.height = '1px';
+							textArea.style.padding = '0';
+							textArea.style.border = '0';
+							textArea.style.opacity = '0';
+
+							document.body.append(textArea);
+							textArea.select();
+							textArea.setSelectionRange(0, text.length);
+
+							try {
+								copied = document.execCommand('copy');
+							} catch {
+								copied = false;
+							}
+
+							textArea.remove();
+						}
+
+						window.clearTimeout(resetTimer);
+						button.dataset.state = copied ? 'success' : 'error';
+						button.textContent = copied ? '已复制' : '复制失败';
+						button.setAttribute(
+							'aria-label',
+							copied ? '代码已复制' : '代码复制失败',
+						);
+
+						resetTimer = window.setTimeout(() => {
+							delete button.dataset.state;
+							button.textContent = '复制';
+							button.setAttribute('aria-label', '复制代码');
+						}, 1800);
+					});
+
+					pre.before(wrapper);
+					wrapper.append(pre, button);
+				});
+			}
+
+			// 根据滚动位置高亮当前目录项。
+			const tocLinks = Array.from(
+				document.querySelectorAll<HTMLAnchorElement>('.toc-link'),
+			);
+
+			const trackedHeadings = tocLinks
+				.map((link) => {
+					const target = link.dataset.target;
+					const heading = target ? document.getElementById(target) : null;
+
+					return heading ? { link, heading } : null;
+				})
+				.filter(
+					(
+						entry,
+					): entry is {
+						link: HTMLAnchorElement;
+						heading: HTMLElement;
+					} => entry !== null,
+				);
+
+			if (trackedHeadings.length > 0) {
+				const updateActiveHeading = (): void => {
+					const offset = 140;
+					let activeHeading = trackedHeadings[0].heading;
+
+					for (const { heading } of trackedHeadings) {
+						if (heading.getBoundingClientRect().top <= offset) {
+							activeHeading = heading;
+						} else {
+							break;
+						}
+					}
+
+					const nearPageBottom =
+						window.innerHeight + window.scrollY >=
+						document.documentElement.scrollHeight - 24;
+
+					if (nearPageBottom) {
+						activeHeading = trackedHeadings.at(-1)?.heading ?? activeHeading;
+					}
+
+					for (const { link, heading } of trackedHeadings) {
+						const isActive = heading === activeHeading;
+
+						link.classList.toggle('is-active', isActive);
+
+						if (isActive) {
+							link.setAttribute('aria-current', 'location');
+						} else {
+							link.removeAttribute('aria-current');
+						}
+					}
+				};
+
+				let ticking = false;
+
+				window.addEventListener(
+					'scroll',
+					() => {
+						if (ticking) {
+							return;
+						}
+
+						ticking = true;
+
+						window.requestAnimationFrame(() => {
+							ticking = false;
+							updateActiveHeading();
+						});
+					},
+					{ passive: true },
+				);
+
+				window.addEventListener('hashchange', updateActiveHeading);
+				updateActiveHeading();
+			}
+		</script>
 	</body>
 </html>
