@@ -4,11 +4,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
-import {
-	formatDate,
-	getPostUrl,
-	getTagUrl,
-} from '../utils/posts';
+import { formatDate, getPostUrl } from '../utils/posts';
 
 type BlogEntry = CollectionEntry<'blog'>;
 
@@ -41,6 +37,9 @@ const tocHeadings = headings.filter(
 );
 const hasToc = tocHeadings.length > 0;
 const hasNavigation = Boolean(previousPost || nextPost);
+
+const getBlogTagUrl = (tag: string) =>
+	`/blog?tag=${encodeURIComponent(tag)}`;
 ---
 
 <!doctype html>
@@ -545,7 +544,12 @@ const hasNavigation = Boolean(previousPost || nextPost);
 							<ul class="article-tags" aria-label="文章标签">
 								{tags.map((tag) => (
 									<li>
-										<a href={getTagUrl(tag)}>#{tag}</a>
+										<a
+											href={getBlogTagUrl(tag)}
+											aria-label={`在博客中筛选标签 ${tag}`}
+										>
+											#{tag}
+										</a>
 									</li>
 								))}
 							</ul>
