@@ -4,258 +4,688 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { SITE_TITLE } from '../../consts';
 import { getCollection } from 'astro:content';
+import { formatDate, getPostUrl, sortPosts } from '../../utils/posts';
 
-const posts = (await getCollection('blog')).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+const posts = sortPosts(await getCollection('blog'));
+
+const tagCounts = new Map<string, number>();
+
+for (const post of posts) {
+	for (const tag of new Set(post.data.tags)) {
+		tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+	}
+}
+
+const tags = Array.from(tagCounts.entries())
+	.sort(
+		([tagA, countA], [tagB, countB]) =>
+			countB - countA || tagA.localeCompare(tagB, 'zh-CN'),
+	)
+	.map(([tag, count]) => ({ tag, count }));
+
+const postsByYear = new Map<number, typeof posts>();
+
+for (const post of posts) {
+	const year = post.data.pubDate.getFullYear();
+	const yearPosts = postsByYear.get(year);
+
+	if (yearPosts) {
+		yearPosts.push(post);
+	} else {
+		postsByYear.set(year, [post]);
+	}
+}
+
+const postGroups = Array.from(postsByYear, ([year, yearPosts]) => ({
+	year,
+	posts: yearPosts,
+})).sort((groupA, groupB) => groupB.year - groupA.year);
+
+const postIndexes = new Map(
+	posts.map((post, index) => [post.id, index] as const),
 );
-
-const formatDate = (date: Date): string =>
-  date.toLocaleDateString('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
 ---
 
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <BaseHead title={`博客 - ${SITE_TITLE}`} description="技术博客、学习笔记、踩坑心得与技术总结" />
-    <style>
-      .blog-page {
-        width: min(1040px, calc(100% - 3rem));
-        margin: 0 auto;
-      }
+	<head>
+		<BaseHead
+			title={`博客 - ${SITE_TITLE}`}
+			description="技术博客、学习笔记、踩坑心得与技术总结"
+		/>
+		<style>
+			.blog-page {
+				width: min(1040px, calc(100% - 3rem));
+				margin: 0 auto;
+			}
 
-      .blog-page .page-intro {
-        border-bottom: 2px solid var(--pixel-ink);
-      }
+			.blog-page .page-intro {
+				border-bottom: 2px solid var(--pixel-ink);
+			}
 
-      .post-count {
-        margin: 0.75rem 0 0;
-        color: var(--muted);
-        font-family: var(--mono);
-        font-size: 0.8rem;
-        letter-spacing: 0.1em;
-      }
+			.post-count {
+				margin: 0.75rem 0 0;
+				color: var(--muted);
+				font-family: var(--mono);
+				font-size: 0.8rem;
+				letter-spacing: 0.1em;
+			}
 
-      .post-list {
-        display: grid;
-        gap: 1.15rem;
-        margin-bottom: 4rem;
-      }
+			.tag-filter {
+				margin: 2rem 0 2.75rem;
+				padding: 1.25rem;
+				border: 2px solid var(--pixel-ink);
+				background: var(--surface);
+				box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
+			}
 
-      .post-card {
-        position: relative;
-        min-width: 0;
-        border: 2px solid var(--pixel-ink);
-        border-radius: 0;
-        background: var(--surface);
-        box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
-        transition:
-          transform 0.25s,
-          border-color 0.25s,
-          box-shadow 0.25s,
-          background-color 0.25s;
-      }
+			.tag-filter-title {
+				margin: 0 0 0.9rem;
+				color: var(--heading-color);
+				font-family: var(--mono);
+				font-size: 0.82rem;
+				font-weight: 700;
+				letter-spacing: 0.12em;
+			}
 
-      .post-card:hover,
-      .post-card:focus-within {
-        transform: translate(-2px, -2px);
-        border-color: var(--accent);
-        background: var(--surface);
-        box-shadow: 6px 6px 0 var(--pixel-shadow);
-      }
+			.tag-chips {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.6rem;
+			}
 
-      .post-link {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 1rem 1.25rem;
-        min-width: 0;
-        padding: 1.4rem;
-        color: inherit;
-        text-decoration: none;
-      }
+			.tag-chip {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.4rem;
+				min-height: 2rem;
+				padding: 0.25rem 0.55rem;
+				border: 1px solid var(--pixel-ink);
+				border-radius: 0;
+				appearance: none;
+				background: var(--surface-soft);
+				box-shadow: 2px 2px 0 var(--pixel-shadow-soft);
+				color: var(--heading-color);
+				cursor: pointer;
+				font-family: var(--mono);
+				font-size: 0.72rem;
+				font-weight: 700;
+				line-height: 1.4;
+				letter-spacing: 0.05em;
+				text-decoration: none;
+				transition:
+					transform 0.2s,
+					border-color 0.2s,
+					background-color 0.2s,
+					color 0.2s,
+					box-shadow 0.2s;
+			}
 
-      .post-index {
-        display: grid;
-        place-items: center;
-        width: 3rem;
-        height: 3rem;
-        border: 2px solid var(--pixel-ink);
-        background: var(--surface-soft);
-        color: var(--accent-text);
-        font-family: var(--mono);
-        font-size: 0.85rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-      }
+			.tag-chip:hover {
+				transform: translate(-1px, -1px);
+				border-color: var(--accent);
+				background: var(--accent-soft);
+				color: var(--accent-text);
+				box-shadow: 3px 3px 0 var(--pixel-shadow);
+			}
 
-      .post-body {
-        min-width: 0;
-      }
+			.tag-chip[aria-pressed='true'] {
+				border-color: var(--accent-fill);
+				background: var(--accent-fill);
+				box-shadow: 3px 3px 0 var(--pixel-shadow);
+				color: var(--on-accent);
+			}
 
-      .post-title {
-        margin: 0;
-        color: var(--heading-color);
-        font-size: clamp(1.25rem, 2.4vw, 1.65rem);
-        line-height: 1.35;
-        transition: color 0.2s;
-      }
+			.tag-chip:focus-visible {
+				outline: 3px solid var(--focus-ring);
+				outline-offset: 3px;
+			}
 
-      .post-link:hover .post-title,
-      .post-link:focus-visible .post-title {
-        color: var(--accent-text);
-      }
+			.tag-chip-count {
+				color: inherit;
+				font-size: 0.66rem;
+				opacity: 0.75;
+			}
 
-      .post-description {
-        margin: 0.55rem 0 0;
-        color: var(--text-color);
-        font-size: 0.95rem;
-        line-height: 1.8;
-      }
+			.post-groups {
+				display: grid;
+				gap: 3rem;
+				margin-bottom: 4rem;
+			}
 
-      .post-meta {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.4rem 0.9rem;
-        margin-top: 0.8rem;
-        color: var(--muted);
-        font-family: var(--mono);
-        font-size: 0.78rem;
-        letter-spacing: 0.06em;
-      }
+			.post-year {
+				min-width: 0;
+			}
 
-      .post-arrow {
-        display: grid;
-        place-items: center;
-        width: 2.5rem;
-        height: 2.5rem;
-        border: 2px solid var(--pixel-ink);
-        color: var(--heading-color);
-        font-size: 1.1rem;
-        transition:
-          transform 0.25s,
-          background-color 0.25s,
-          color 0.25s,
-          border-color 0.25s;
-      }
+			.year-heading {
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 1rem;
+				margin-bottom: 1rem;
+				padding-bottom: 0.7rem;
+				border-bottom: 2px solid var(--pixel-ink);
+			}
 
-      .post-link:hover .post-arrow,
-      .post-link:focus-visible .post-arrow {
-        transform: translate(3px, -3px);
-        border-color: var(--accent-fill);
-        background: var(--accent-fill);
-        color: var(--on-accent);
-      }
+			.year-heading h2 {
+				margin: 0;
+				color: var(--heading-color);
+				font-family: var(--mono);
+				font-size: clamp(1.5rem, 3vw, 2rem);
+				line-height: 1;
+			}
 
-      .post-link:focus-visible {
-        outline: 3px solid var(--focus-ring);
-        outline-offset: 4px;
-      }
+			.year-count {
+				color: var(--muted);
+				font-family: var(--mono);
+				font-size: 0.75rem;
+				letter-spacing: 0.08em;
+				white-space: nowrap;
+			}
 
-      .empty-state {
-        margin-bottom: 4rem;
-        padding: 2rem;
-        border: 2px dashed var(--card-border);
-        background: var(--surface);
-        color: var(--muted);
-        text-align: center;
-      }
+			.post-list {
+				display: grid;
+				gap: 1.15rem;
+			}
 
-      .empty-state p {
-        margin: 0;
-      }
+			.post-card {
+				position: relative;
+				min-width: 0;
+				border: 2px solid var(--pixel-ink);
+				border-radius: 0;
+				background: var(--surface);
+				box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
+				transition:
+					transform 0.25s,
+					border-color 0.25s,
+					box-shadow 0.25s,
+					background-color 0.25s;
+			}
 
-      @media (max-width: 640px) {
-        .blog-page {
-          width: calc(100% - 2rem);
-        }
+			.post-card:hover,
+			.post-card:focus-within {
+				transform: translate(-2px, -2px);
+				border-color: var(--accent);
+				background: var(--surface);
+				box-shadow: 6px 6px 0 var(--pixel-shadow);
+			}
 
-        .post-link {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 0.85rem;
-          padding: 1.15rem;
-        }
+			.post-link {
+				display: grid;
+				grid-template-columns: auto minmax(0, 1fr) auto;
+				align-items: center;
+				gap: 1rem 1.25rem;
+				min-width: 0;
+				padding: 1.4rem;
+				color: inherit;
+				text-decoration: none;
+			}
 
-        .post-index {
-          width: auto;
-          height: auto;
-          justify-self: start;
-          padding: 0.25rem 0.55rem;
-        }
+			.post-index {
+				display: grid;
+				place-items: center;
+				width: 3rem;
+				height: 3rem;
+				border: 2px solid var(--pixel-ink);
+				background: var(--surface-soft);
+				color: var(--accent-text);
+				font-family: var(--mono);
+				font-size: 0.85rem;
+				font-weight: 700;
+				letter-spacing: 0.08em;
+			}
 
-        .post-arrow {
-          display: none;
-        }
+			.post-body {
+				min-width: 0;
+			}
 
-        .post-card {
-          box-shadow: 3px 3px 0 var(--pixel-shadow-soft);
-        }
+			.post-title {
+				margin: 0;
+				color: var(--heading-color);
+				font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+				line-height: 1.35;
+				transition: color 0.2s;
+			}
 
-        .post-card:hover,
-        .post-card:focus-within {
-          transform: translate(-1px, -1px);
-          box-shadow: 4px 4px 0 var(--pixel-shadow);
-        }
-      }
+			.post-link:hover .post-title,
+			.post-link:focus-visible .post-title {
+				color: var(--accent-text);
+			}
 
-      @media (prefers-reduced-motion: reduce) {
-        .post-card,
-        .post-title,
-        .post-arrow {
-          transition: none;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <Header />
+			.post-description {
+				margin: 0.55rem 0 0;
+				color: var(--text-color);
+				font-size: 0.95rem;
+				line-height: 1.8;
+			}
 
-    <main class="blog-page">
-      <section class="page-intro">
-        <div class="eyebrow">Blog</div>
-        <h1>技术博客</h1>
-        <p>阅读学习笔记、踩坑心得与技术总结。</p>
-        <p class="post-count">共 {posts.length} 篇文章</p>
-      </section>
+			.post-meta {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 0.4rem 0.9rem;
+				margin-top: 0.8rem;
+				color: var(--muted);
+				font-family: var(--mono);
+				font-size: 0.78rem;
+				letter-spacing: 0.06em;
+			}
 
-      {
-        posts.length > 0 ? (
-          <div class="post-list">
-            {posts.map((post, index) => (
-              <article class="post-card">
-                <a class="post-link" href={`/blog/${post.id}/`}>
-                  <span class="post-index" aria-hidden="true">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
+			.post-arrow {
+				display: grid;
+				place-items: center;
+				width: 2.5rem;
+				height: 2.5rem;
+				border: 2px solid var(--pixel-ink);
+				color: var(--heading-color);
+				font-size: 1.1rem;
+				transition:
+					transform 0.25s,
+					background-color 0.25s,
+					color 0.25s,
+					border-color 0.25s;
+			}
 
-                  <div class="post-body">
-                    <h2 class="post-title">{post.data.title}</h2>
-                    <p class="post-description">{post.data.description}</p>
-                    <div class="post-meta">
-                      <time datetime={post.data.pubDate.toISOString()}>
-                        {formatDate(post.data.pubDate)}
-                      </time>
-                      <span>阅读全文</span>
-                    </div>
-                  </div>
+			.post-link:hover .post-arrow,
+			.post-link:focus-visible .post-arrow {
+				transform: translate(3px, -3px);
+				border-color: var(--accent-fill);
+				background: var(--accent-fill);
+				color: var(--on-accent);
+			}
 
-                  <span class="post-arrow" aria-hidden="true">↗</span>
-                </a>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div class="empty-state">
-            <p>暂时还没有文章，稍后再来看看吧。</p>
-          </div>
-        )
-      }
-    </main>
+			.post-link:focus-visible {
+				outline: 3px solid var(--focus-ring);
+				outline-offset: 4px;
+			}
 
-    <Footer />
-  </body>
+			.post-tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem;
+				margin: 0;
+				padding: 0 1.4rem 1.25rem;
+				list-style: none;
+			}
+
+			.post-tags li {
+				margin: 0;
+			}
+
+			.empty-state {
+				margin: 2rem 0 4rem;
+				padding: 2rem;
+				border: 2px dashed var(--card-border);
+				background: var(--surface);
+				color: var(--muted);
+				text-align: center;
+			}
+
+			.empty-state p {
+				margin: 0;
+			}
+
+			.post-card[hidden],
+			.post-year[hidden],
+			.empty-state[hidden] {
+				display: none;
+			}
+
+			@media (max-width: 640px) {
+				.blog-page {
+					width: calc(100% - 2rem);
+				}
+
+				.tag-filter {
+					padding: 1rem;
+				}
+
+				.post-link {
+					grid-template-columns: minmax(0, 1fr);
+					gap: 0.85rem;
+					padding: 1.15rem;
+				}
+
+				.post-index {
+					width: auto;
+					height: auto;
+					justify-self: start;
+					padding: 0.25rem 0.55rem;
+				}
+
+				.post-arrow {
+					display: none;
+				}
+
+				.post-tags {
+					padding: 0 1.15rem 1.1rem;
+				}
+
+				.post-card {
+					box-shadow: 3px 3px 0 var(--pixel-shadow-soft);
+				}
+
+				.post-card:hover,
+				.post-card:focus-within {
+					transform: translate(-1px, -1px);
+					box-shadow: 4px 4px 0 var(--pixel-shadow);
+				}
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				.post-card,
+				.post-title,
+				.post-arrow,
+				.tag-chip {
+					transition: none;
+				}
+
+				.tag-chip:hover {
+					transform: none;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+
+		<main class="blog-page">
+			<section class="page-intro">
+				<div class="eyebrow">Blog</div>
+				<h1>技术博客</h1>
+				<p>阅读学习笔记、踩坑心得与技术总结。</p>
+				<p class="post-count" aria-live="polite" aria-atomic="true">
+					共 <span data-post-count>{posts.length}</span> 篇文章
+					<span data-active-tag hidden></span>
+				</p>
+			</section>
+
+			{
+				tags.length > 0 && (
+					<section
+						class="tag-filter"
+						data-tag-filter
+						aria-labelledby="tag-filter-title"
+					>
+						<h2 class="tag-filter-title" id="tag-filter-title">
+							标签筛选
+						</h2>
+
+						<div class="tag-chips" role="group" aria-label="按标签筛选文章">
+							<button
+								class="tag-chip"
+								type="button"
+								data-filter-option
+								data-filter-tag=""
+								aria-controls="post-groups"
+								aria-pressed="true"
+								aria-label={`全部文章，共 ${posts.length} 篇`}
+							>
+								<span>全部</span>
+								<span class="tag-chip-count">{posts.length}</span>
+							</button>
+
+							{tags.map(({ tag, count }) => (
+								<button
+									class="tag-chip"
+									type="button"
+									data-filter-option
+									data-filter-tag={tag}
+									aria-controls="post-groups"
+									aria-pressed="false"
+									aria-label={`标签 ${tag}，共 ${count} 篇文章`}
+								>
+									<span>#{tag}</span>
+									<span class="tag-chip-count">{count}</span>
+								</button>
+							))}
+						</div>
+					</section>
+				)
+			}
+
+			{
+				posts.length > 0 ? (
+					<>
+						<div class="post-groups" id="post-groups">
+							{postGroups.map((group) => (
+								<section
+									class="post-year"
+									data-post-group
+									data-year={group.year}
+									aria-labelledby={`year-${group.year}`}
+								>
+									<header class="year-heading">
+										<h2 id={`year-${group.year}`}>{group.year}</h2>
+										<span class="year-count" data-year-count>
+											{group.posts.length} 篇
+										</span>
+									</header>
+
+									<div class="post-list">
+										{group.posts.map((post) => (
+											<article
+												class="post-card"
+												data-post-card
+												data-tags={JSON.stringify(post.data.tags)}
+											>
+												<a class="post-link" href={getPostUrl(post.id)}>
+													<span class="post-index" aria-hidden="true">
+														{String(
+															(postIndexes.get(post.id) ?? 0) + 1,
+														).padStart(2, '0')}
+													</span>
+
+													<div class="post-body">
+														<h3 class="post-title">{post.data.title}</h3>
+														<p class="post-description">
+															{post.data.description}
+														</p>
+														<div class="post-meta">
+															<time datetime={post.data.pubDate.toISOString()}>
+																{formatDate(post.data.pubDate)}
+															</time>
+															<span>阅读全文</span>
+														</div>
+													</div>
+
+													<span class="post-arrow" aria-hidden="true">↗</span>
+												</a>
+
+												{post.data.tags.length > 0 && (
+													<ul
+														class="post-tags"
+														aria-label={`${post.data.title} 的标签`}
+													>
+														{post.data.tags.map((tag) => (
+															<li>
+																<button
+																	class="tag-chip"
+																	type="button"
+																	data-filter-tag={tag}
+																	aria-controls="post-groups"
+																	aria-pressed="false"
+																	aria-label={`筛选标签 ${tag}`}
+																>
+																	#{tag}
+																</button>
+															</li>
+														))}
+													</ul>
+												)}
+											</article>
+										))}
+									</div>
+								</section>
+							))}
+						</div>
+
+						<div class="empty-state" data-filter-empty hidden>
+							<p>当前标签下没有文章。</p>
+						</div>
+					</>
+				) : (
+					<div class="empty-state">
+						<p>暂时还没有文章，稍后再来看看吧。</p>
+					</div>
+				)
+			}
+		</main>
+
+		<Footer />
+
+		<script>
+			type HistoryMode = 'push' | 'replace' | null;
+
+			const filterButtons = Array.from(
+				document.querySelectorAll<HTMLButtonElement>('[data-filter-tag]'),
+			);
+
+			const availableTags = new Set(
+				Array.from(
+					document.querySelectorAll<HTMLButtonElement>('[data-filter-option]'),
+				)
+					.map((button) => button.dataset.filterTag)
+					.filter((tag): tag is string => Boolean(tag)),
+			);
+
+			const postCount = document.querySelector<HTMLElement>('[data-post-count]');
+			const activeTagLabel =
+				document.querySelector<HTMLElement>('[data-active-tag]');
+			const filterEmpty =
+				document.querySelector<HTMLElement>('[data-filter-empty]');
+
+			const parseTags = (card: HTMLElement): string[] => {
+				try {
+					const value: unknown = JSON.parse(card.dataset.tags ?? '[]');
+
+					if (!Array.isArray(value)) {
+						return [];
+					}
+
+					return value.filter(
+						(tag): tag is string => typeof tag === 'string',
+					);
+				} catch {
+					return [];
+				}
+			};
+
+			const yearGroups = Array.from(
+				document.querySelectorAll<HTMLElement>('[data-post-group]'),
+			).map((group) => ({
+				group,
+				count: group.querySelector<HTMLElement>('[data-year-count]'),
+				cards: Array.from(
+					group.querySelectorAll<HTMLElement>('[data-post-card]'),
+				).map((card) => ({
+					card,
+					tags: parseTags(card),
+				})),
+			}));
+
+			const syncUrl = (tag: string, mode: HistoryMode): void => {
+				if (!mode) {
+					return;
+				}
+
+				const url = new URL(window.location.href);
+
+				if (tag) {
+					url.searchParams.set('tag', tag);
+				} else {
+					url.searchParams.delete('tag');
+				}
+
+				const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+				const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
+				if (nextUrl === currentUrl) {
+					return;
+				}
+
+				if (mode === 'push') {
+					window.history.pushState({}, '', nextUrl);
+				} else {
+					window.history.replaceState({}, '', nextUrl);
+				}
+			};
+
+			const applyFilter = (
+				requestedTag: string | null,
+				historyMode: HistoryMode = null,
+			): void => {
+				const activeTag =
+					requestedTag !== null && availableTags.has(requestedTag)
+						? requestedTag
+						: '';
+
+				let visibleCount = 0;
+
+				for (const { group, count, cards } of yearGroups) {
+					let groupVisibleCount = 0;
+
+					for (const { card, tags } of cards) {
+						const isVisible = !activeTag || tags.includes(activeTag);
+
+						card.hidden = !isVisible;
+
+						if (isVisible) {
+							groupVisibleCount += 1;
+						}
+					}
+
+					group.hidden = groupVisibleCount === 0;
+					visibleCount += groupVisibleCount;
+
+					if (count) {
+						count.textContent = `${groupVisibleCount} 篇`;
+					}
+				}
+
+				for (const button of filterButtons) {
+					const isActive = (button.dataset.filterTag ?? '') === activeTag;
+
+					button.setAttribute('aria-pressed', String(isActive));
+				}
+
+				if (postCount) {
+					postCount.textContent = String(visibleCount);
+				}
+
+				if (activeTagLabel) {
+					activeTagLabel.hidden = !activeTag;
+					activeTagLabel.textContent = activeTag ? ` · #${activeTag}` : '';
+				}
+
+				if (filterEmpty) {
+					filterEmpty.hidden = visibleCount > 0;
+				}
+
+				syncUrl(activeTag, historyMode);
+			};
+
+			const applyLocation = (): void => {
+				const requestedTag = new URLSearchParams(window.location.search).get(
+					'tag',
+				);
+				const isKnownTag =
+					requestedTag !== null && availableTags.has(requestedTag);
+
+				applyFilter(
+					requestedTag,
+					requestedTag !== null && !isKnownTag ? 'replace' : null,
+				);
+			};
+
+			for (const button of filterButtons) {
+				button.addEventListener('click', () => {
+					applyFilter(button.dataset.filterTag ?? '', 'push');
+				});
+			}
+
+			window.addEventListener('popstate', applyLocation);
+			applyLocation();
+		</script>
+	</body>
 </html>

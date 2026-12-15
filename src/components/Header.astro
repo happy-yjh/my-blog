@@ -2,6 +2,8 @@
 import HeaderLink from './HeaderLink.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { SITE_TITLE } from '../consts';
+
+const isSearchPage = Astro.url.pathname.startsWith('/search');
 ---
 
 <header class="site-header">
@@ -27,7 +29,32 @@ import { SITE_TITLE } from '../consts';
     </div>
 
     <div class="nav-actions">
+      <a
+        href="/search"
+        class="search-link"
+        aria-label="站内搜索"
+        aria-current={isSearchPage ? 'page' : undefined}
+        title="站内搜索"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          width="20"
+          height="20"
+          fill="none"
+        >
+          <path
+            d="M4 4h10v10H4zM14 14l6 6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="square"
+            stroke-linejoin="miter"
+          ></path>
+        </svg>
+      </a>
+
       <ThemeToggle />
+
       <a
         href="https://github.com/happy-yjh"
         target="_blank"
@@ -140,6 +167,7 @@ import { SITE_TITLE } from '../consts';
     gap: 0.65rem;
   }
 
+  .search-link,
   .github-link {
     display: inline-grid;
     place-items: center;
@@ -156,6 +184,9 @@ import { SITE_TITLE } from '../consts';
       transform 0.2s;
   }
 
+  .search-link:hover,
+  .search-link:focus-visible,
+  .search-link[aria-current='page'],
   .github-link:hover,
   .github-link:focus-visible {
     transform: translateY(-1px);
@@ -186,7 +217,7 @@ import { SITE_TITLE } from '../consts';
     .internal-links {
       display: grid;
       grid-area: links;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 0.25rem 0.5rem;
     }
 
@@ -217,13 +248,30 @@ import { SITE_TITLE } from '../consts';
     .nav-actions {
       gap: 0.45rem;
     }
+
+    .internal-links {
+      gap: 0.25rem 0.3rem;
+    }
+
+    .internal-links :global(a) {
+      padding-inline: 0.1rem;
+      font-size: 0.82rem;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .brand,
     .internal-links :global(a),
+    .search-link,
     .github-link {
       transition: none;
+    }
+
+    .search-link:hover,
+    .search-link:focus-visible,
+    .github-link:hover,
+    .github-link:focus-visible {
+      transform: none;
     }
   }
 </style>

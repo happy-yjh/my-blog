@@ -1,20 +1,35 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
+import { sortPosts } from '../../utils/posts';
 
 export async function getStaticPaths() {
 	const posts = await getCollection('blog');
+
 	return posts.map((post) => ({
 		params: { slug: post.id },
 		props: post,
 	}));
 }
+
 type Props = CollectionEntry<'blog'>;
 
 const post = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+
+const posts = sortPosts(await getCollection('blog'));
+const currentIndex = posts.findIndex((entry) => entry.id === post.id);
+
+// 列表按时间倒序排列：上一篇是更早的文章，下一篇是更新的文章。
+const previousPost = posts[currentIndex + 1] ?? null;
+const nextPost = posts[currentIndex - 1] ?? null;
 ---
 
-<BlogPost {...post.data}>
+<BlogPost
+	{...post.data}
+	headings={headings}
+	previousPost={previousPost}
+	nextPost={nextPost}
+>
 	<Content />
 </BlogPost>

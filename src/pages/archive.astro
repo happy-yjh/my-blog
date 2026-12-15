@@ -1,0 +1,363 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_TITLE } from '../consts';
+import { getCollection } from 'astro:content';
+import {
+	type BlogPost,
+	formatDate,
+	formatMonthDay,
+	getPostUrl,
+	getTagUrl,
+	getYear,
+	sortPosts,
+} from '../utils/posts';
+
+const posts = sortPosts(await getCollection('blog'));
+
+const postsByYear = posts.reduce<Map<number, BlogPost[]>>((groups, post) => {
+	const year = getYear(post.data.pubDate);
+	const yearPosts = groups.get(year) ?? [];
+	yearPosts.push(post);
+	groups.set(year, yearPosts);
+	return groups;
+}, new Map());
+
+const years = [...postsByYear.entries()].sort(([yearA], [yearB]) => yearB - yearA);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead
+			title={`文章归档 - ${SITE_TITLE}`}
+			description="按年份浏览站内全部技术文章与学习笔记"
+		/>
+		<style>
+			.archive-page {
+				padding-bottom: 4rem;
+			}
+
+			.archive-summary {
+				margin: 0.75rem 0 0;
+				color: var(--muted);
+				font-family: var(--mono);
+				font-size: 0.8rem;
+				letter-spacing: 0.1em;
+			}
+
+			.year-nav {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.6rem;
+				margin-bottom: 3rem;
+			}
+
+			.year-nav a {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				min-width: 4.5rem;
+				padding: 0.45rem 0.75rem;
+				border: 2px solid var(--pixel-ink);
+				background: var(--surface);
+				color: var(--heading-color);
+				font-family: var(--mono);
+				font-size: 0.82rem;
+				font-weight: 700;
+				letter-spacing: 0.08em;
+				box-shadow: 3px 3px 0 var(--pixel-shadow-soft);
+				text-decoration: none;
+				transition:
+					transform var(--duration-fast) var(--ease-out),
+					border-color var(--duration-fast) var(--ease-out),
+					background-color var(--duration-fast) var(--ease-out),
+					color var(--duration-fast) var(--ease-out),
+					box-shadow var(--duration-fast) var(--ease-out);
+			}
+
+			.year-nav a:hover,
+			.year-nav a:focus-visible {
+				transform: translate(-1px, -1px);
+				border-color: var(--accent);
+				background: var(--accent-fill);
+				color: var(--on-accent);
+				box-shadow: 4px 4px 0 var(--pixel-shadow);
+			}
+
+			.archive-years {
+				display: grid;
+				gap: 3rem;
+			}
+
+			.archive-year {
+				min-width: 0;
+				scroll-margin-top: 7rem;
+			}
+
+			.year-heading {
+				display: flex;
+				align-items: center;
+				gap: 0.85rem;
+				margin-bottom: 1rem;
+				padding-bottom: 0.75rem;
+				border-bottom: 2px solid var(--pixel-ink);
+			}
+
+			.year-heading h2 {
+				margin: 0;
+				font-family: var(--mono);
+				font-size: clamp(1.7rem, 4vw, 2.4rem);
+				letter-spacing: 0.04em;
+			}
+
+			.year-count {
+				padding: 0.2rem 0.5rem;
+				border: 1px solid var(--pixel-ink);
+				background: var(--surface-soft);
+				color: var(--accent-text);
+				font-family: var(--mono);
+				font-size: 0.72rem;
+				font-weight: 700;
+				letter-spacing: 0.06em;
+			}
+
+			.archive-list {
+				display: grid;
+				gap: 0.75rem;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+
+			.archive-item {
+				position: relative;
+				display: grid;
+				grid-template-columns: 4.5rem minmax(0, 1fr);
+				gap: 1rem;
+				margin: 0;
+				padding: 1rem;
+				border: 2px solid var(--pixel-ink);
+				background: var(--surface);
+				box-shadow: 3px 3px 0 var(--pixel-shadow-soft);
+				transition:
+					transform var(--duration-base) var(--ease-out),
+					border-color var(--duration-base) var(--ease-out),
+					box-shadow var(--duration-base) var(--ease-out);
+			}
+
+			.archive-item::before {
+				content: '';
+				position: absolute;
+				left: -0.42rem;
+				top: 1.35rem;
+				width: 0.5rem;
+				height: 0.5rem;
+				background: var(--accent-fill);
+				box-shadow: 0 0 0 0.2rem var(--bg-color);
+			}
+
+			.archive-item:hover,
+			.archive-item:focus-within {
+				transform: translate(-2px, -2px);
+				border-color: var(--accent);
+				box-shadow: 5px 5px 0 var(--pixel-shadow);
+			}
+
+			.archive-date {
+				padding-top: 0.15rem;
+				color: var(--accent-text);
+				font-family: var(--mono);
+				font-size: 0.8rem;
+				font-weight: 700;
+				letter-spacing: 0.06em;
+			}
+
+			.archive-body {
+				min-width: 0;
+			}
+
+			.archive-link {
+				color: var(--heading-color);
+				font-size: 1.05rem;
+				font-weight: 800;
+				line-height: 1.5;
+			}
+
+			.archive-link:hover,
+			.archive-link:focus-visible {
+				color: var(--accent-text);
+			}
+
+			.archive-description {
+				margin: 0.4rem 0 0;
+				color: var(--text-color);
+				font-size: 0.9rem;
+				line-height: 1.75;
+			}
+
+			.archive-tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.4rem;
+				margin: 0.75rem 0 0;
+				padding: 0;
+				list-style: none;
+			}
+
+			.archive-tags li {
+				margin: 0;
+			}
+
+			.archive-tags a {
+				display: inline-flex;
+				padding: 0.18rem 0.45rem;
+				border: 1px solid var(--pixel-ink);
+				background: var(--surface-soft);
+				color: var(--heading-color);
+				font-family: var(--mono);
+				font-size: 0.7rem;
+				font-weight: 700;
+				letter-spacing: 0.05em;
+				text-decoration: none;
+				transition:
+					background-color var(--duration-fast) var(--ease-out),
+					color var(--duration-fast) var(--ease-out),
+					border-color var(--duration-fast) var(--ease-out);
+			}
+
+			.archive-tags a:hover,
+			.archive-tags a:focus-visible {
+				border-color: var(--accent-fill);
+				background: var(--accent-fill);
+				color: var(--on-accent);
+			}
+
+			.empty-state {
+				padding: 2rem;
+				border: 2px dashed var(--card-border);
+				background: var(--surface);
+				color: var(--muted);
+				text-align: center;
+			}
+
+			.empty-state p {
+				margin: 0;
+			}
+
+			@media (max-width: 640px) {
+				.archive-item {
+					grid-template-columns: minmax(0, 1fr);
+					gap: 0.45rem;
+					padding: 0.9rem;
+				}
+
+				.archive-date {
+					padding-top: 0;
+				}
+
+				.archive-item:hover,
+				.archive-item:focus-within {
+					transform: translate(-1px, -1px);
+					box-shadow: 4px 4px 0 var(--pixel-shadow);
+				}
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				.year-nav a,
+				.archive-item,
+				.archive-tags a {
+					transition: none;
+				}
+
+				.year-nav a:hover,
+				.year-nav a:focus-visible,
+				.archive-item:hover,
+				.archive-item:focus-within {
+					transform: none;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+
+		<main class="page-shell archive-page">
+			<section class="page-intro">
+				<div class="eyebrow">Archive</div>
+				<h1>文章归档</h1>
+				<p>按年份回顾站内全部技术文章与学习笔记。</p>
+				<p class="archive-summary">
+					共 {posts.length} 篇文章，跨越 {years.length} 年
+				</p>
+			</section>
+
+			{
+				years.length > 0 ? (
+					<>
+						<nav class="year-nav" aria-label="年份导航">
+							{years.map(([year]) => (
+								<a href={`#archive-${year}`}>{year}</a>
+							))}
+						</nav>
+
+						<div class="archive-years">
+							{years.map(([year, yearPosts]) => (
+								<section
+									class="archive-year"
+									id={`archive-${year}`}
+									aria-labelledby={`archive-heading-${year}`}
+								>
+									<header class="year-heading">
+										<h2 id={`archive-heading-${year}`}>{year}</h2>
+										<span class="year-count">{yearPosts.length} 篇</span>
+									</header>
+
+									<ol class="archive-list">
+										{yearPosts.map((post) => (
+											<li class="archive-item">
+												<time
+													class="archive-date"
+													datetime={post.data.pubDate.toISOString()}
+													title={formatDate(post.data.pubDate)}
+												>
+													{formatMonthDay(post.data.pubDate)}
+												</time>
+
+												<div class="archive-body">
+													<a class="archive-link" href={getPostUrl(post.id)}>
+														{post.data.title}
+													</a>
+													<p class="archive-description">
+														{post.data.description}
+													</p>
+
+													{post.data.tags.length > 0 && (
+														<ul class="archive-tags" aria-label="文章标签">
+															{post.data.tags.map((tag) => (
+																<li>
+																	<a href={getTagUrl(tag)}>#{tag}</a>
+																</li>
+															))}
+														</ul>
+													)}
+												</div>
+											</li>
+										))}
+									</ol>
+								</section>
+							))}
+						</div>
+					</>
+				) : (
+					<div class="empty-state">
+						<p>暂时还没有文章，稍后再来看看吧。</p>
+					</div>
+				)
+			}
+		</main>
+
+		<Footer />
+	</body>
+</html>

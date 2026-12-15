@@ -1,0 +1,186 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { SITE_TITLE } from '../../consts';
+import { getCollection } from 'astro:content';
+import { getTagGroups, getTagUrl, sortPosts } from '../../utils/posts';
+
+const posts = sortPosts(await getCollection('blog'));
+const tagGroups = getTagGroups(posts);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead
+			title={`标签 - ${SITE_TITLE}`}
+			description="按标签浏览站内技术文章与学习笔记"
+		/>
+		<style>
+			.tags-page {
+				padding-bottom: 4rem;
+			}
+
+			.tag-summary {
+				margin: 0.75rem 0 0;
+				color: var(--muted);
+				font-family: var(--mono);
+				font-size: 0.8rem;
+				letter-spacing: 0.1em;
+			}
+
+			.tag-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+				gap: 1rem;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+
+			.tag-grid li {
+				margin: 0;
+			}
+
+			.tag-card {
+				display: grid;
+				grid-template-columns: auto minmax(0, 1fr) auto;
+				align-items: center;
+				gap: 0.75rem;
+				min-height: 4.5rem;
+				padding: 1rem;
+				border: 2px solid var(--pixel-ink);
+				background: var(--surface);
+				color: var(--heading-color);
+				box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
+				text-decoration: none;
+				transition:
+					transform var(--duration-base) var(--ease-out),
+					border-color var(--duration-base) var(--ease-out),
+					background-color var(--duration-base) var(--ease-out),
+					box-shadow var(--duration-base) var(--ease-out),
+					color var(--duration-base) var(--ease-out);
+			}
+
+			.tag-card:hover,
+			.tag-card:focus-visible {
+				transform: translate(-2px, -2px);
+				border-color: var(--accent);
+				background: var(--accent-fill);
+				color: var(--on-accent);
+				box-shadow: 6px 6px 0 var(--pixel-shadow);
+			}
+
+			.tag-hash {
+				color: var(--accent-text);
+				font-family: var(--mono);
+				font-size: 1.2rem;
+				font-weight: 700;
+			}
+
+			.tag-card:hover .tag-hash,
+			.tag-card:focus-visible .tag-hash {
+				color: var(--on-accent);
+			}
+
+			.tag-name {
+				min-width: 0;
+				overflow: hidden;
+				font-size: 1.05rem;
+				font-weight: 800;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.tag-count {
+				padding: 0.2rem 0.5rem;
+				border: 1px solid currentColor;
+				font-family: var(--mono);
+				font-size: 0.72rem;
+				font-weight: 700;
+				letter-spacing: 0.06em;
+				white-space: nowrap;
+			}
+
+			.empty-state {
+				padding: 2rem;
+				border: 2px dashed var(--card-border);
+				background: var(--surface);
+				color: var(--muted);
+				text-align: center;
+			}
+
+			.empty-state p {
+				margin: 0;
+			}
+
+			@media (max-width: 640px) {
+				.tag-grid {
+					grid-template-columns: minmax(0, 1fr);
+				}
+
+				.tag-card {
+					box-shadow: 3px 3px 0 var(--pixel-shadow-soft);
+				}
+
+				.tag-card:hover,
+				.tag-card:focus-visible {
+					transform: translate(-1px, -1px);
+					box-shadow: 4px 4px 0 var(--pixel-shadow);
+				}
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				.tag-card {
+					transition: none;
+				}
+
+				.tag-card:hover,
+				.tag-card:focus-visible {
+					transform: none;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+
+		<main class="page-shell tags-page">
+			<section class="page-intro">
+				<div class="eyebrow">Tags</div>
+				<h1>文章标签</h1>
+				<p>通过标签快速找到同一主题下的技术文章与学习笔记。</p>
+				<p class="tag-summary">
+					共 {tagGroups.length} 个标签，{posts.length} 篇文章
+				</p>
+			</section>
+
+			{
+				tagGroups.length > 0 ? (
+					<ul class="tag-grid">
+						{tagGroups.map(({ tag, count }) => (
+							<li>
+								<a
+									class="tag-card"
+									href={getTagUrl(tag)}
+									aria-label={`查看标签 ${tag} 下的 ${count} 篇文章`}
+								>
+									<span class="tag-hash" aria-hidden="true">#</span>
+									<span class="tag-name">{tag}</span>
+									<span class="tag-count">{count} 篇</span>
+								</a>
+							</li>
+						))}
+					</ul>
+				) : (
+					<div class="empty-state">
+						<p>暂时还没有标签，给文章 frontmatter 添加 tags 后会显示在这里。</p>
+					</div>
+				)
+			}
+		</main>
+
+		<Footer />
+	</body>
+</html>
