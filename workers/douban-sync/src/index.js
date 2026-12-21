@@ -3,6 +3,7 @@
 // 抓取看过/想看 -> 下载新海报 -> 通过 GitHub API 提交到 my-blog 仓库 main 分支
 // -> Cloudflare Pages 自动重新部署。无变化时不提交。
 // 需要的 Secret: GITHUB_TOKEN（fine-grained PAT，仅 my-blog 仓库 Contents 读写）
+//             SYNC_KEY（手动触发访问密钥，任意长随机串；定时任务不受影响）
 
 const DOUBAN_ID = "204088971";
 const OWNER = "happy-yjh";
@@ -204,8 +205,12 @@ export default {
       )
     );
   },
-  // 手动触发：部署后访问 Worker 地址即可立即同步一次（方便验证）
+  // 手动触发：部署后访问 Worker 地址带 ?key=<SYNC_KEY> 立即同步一次（方便验证）
   async fetch(request, env) {
+    const key = new URL(request.url).searchParams.get("key");
+    if (!env.SYNC_KEY || key !== env.SYNC_KEY) {
+      return Response.json({ error: "unauthorized" }, { status: 401 });
+    }
     try {
       const r = await sync(env);
       return Response.json(r);
