@@ -1,50 +1,50 @@
 ---
-title: '让博客自己更新豆瓣数据：Cloudflare Worker 定时同步'
-description: '用 Cloudflare Worker 的 Cron 触发器，每周自动抓取豆瓣看过/想看，经 GitHub API 提交仓库，Pages 自动部署，全程不依赖任何人的电脑。'
+title: '基于 Cloudflare Worker 的豆瓣数据定时同步方案'
+description: '利用 Cloudflare Worker 的 Cron 触发器实现豆瓣标记数据的周期性抓取，经 GitHub API 写入仓库并触发 Pages 自动部署，构建无人工干预的数据同步链路。'
 pubDate: '2026-12-21'
 tags: ['Cloudflare', 'Worker', '自动化', '博客搭建']
 ---
 
 ## 背景
 
-博客的关于我页展示豆瓣「看过 / 想看」数据。之前的做法是本地跑一个 Python 脚本抓取、生成缓存 JSON 和海报文件，再提交到仓库。问题是：同步依赖有人记得跑脚本，电脑关机就停。
+本站「关于我」页面展示豆瓣「看过 / 想看」标记数据。原有方案依赖本地 Python 脚本手动执行：抓取列表页、生成缓存 JSON 与海报文件、提交至仓库。该方案的缺陷在于同步过程与人工操作强绑定，执行环境不可用时数据即停止更新。
 
-目标：网站自己定时获取，零人工。
+本文记录一套云端定时同步方案的完整实现，目标为零人工干预。
 
-## 方案
+## 方案概述
 
-博客部署在 Cloudflare Pages 上，就顺手用 **Cloudflare Worker + Cron 触发器**：加一个 Worker 定时运行，抓数据、提交仓库、Pages 自动重新部署，全程在云端，不依赖任何人的电脑。
+本站部署于 Cloudflare Pages，故采用同平台的 **Cloudflare Worker + Cron 触发器**：Worker 按计划周期运行，完成数据抓取、差异比对与仓库写入，Pages 监听仓库变更并自动重新部署。整条链路运行于云端，不依赖本地设备。
 
-## 实现
+## 实现细节
 
-Worker 代码放在仓库 `workers/douban-sync/src/index.js`，逻辑分四步：
+Worker 代码位于仓库 `workers/douban-sync/src/index.js`，执行流程分为四个阶段：
 
-1. **抓取**：分页请求豆瓣个人主页的 collect（看过）和 wish（想看）列表页，正则解析出标题、条目链接、标记日期、星级和海报地址。只抓看过/想看，不抓短评。
-2. **对比**：通过 GitHub API 读取仓库里现有的 `src/data/douban-cache.json`，和新抓的数据按「链接 + 状态」对比。无变化直接结束，不产生提交。
-3. **补海报**：新增条目的海报下载下来，base64 内嵌进 SVG 文件存到 `public/posters/`，和原有海报格式一致。
-4. **提交**：用 GitHub Contents API 把海报和缓存 JSON 提交到 `main` 分支，Cloudflare Pages 检测到提交后自动重新部署。
+1. **数据抓取**：分页请求豆瓣个人主页的 collect（看过）与 wish（想看）列表页，通过正则解析条目标题、链接、标记日期、星级及海报地址。抓取范围限定于标记状态，不包含短评内容。
+2. **差异比对**：经 GitHub API 读取仓库内现有缓存 `src/data/douban-cache.json`，以「条目链接 + 标记状态」为键与新数据比对。无差异时直接终止，不产生提交，避免无意义的部署。
+3. **海报补全**：新增条目的海报下载后以 base64 编码内嵌至 SVG 文件，存放于 `public/posters/`，与既有海报格式保持一致。
+4. **仓库写入**：通过 GitHub Contents API 将海报与缓存 JSON 提交至 `main` 分支，Cloudflare Pages 随即触发重新部署。
 
-几个保护措施：
+异常防护措施包括：
 
-- 抓取结果少于 50 条自动中止，防止豆瓣改版或被限流时把现有数据冲掉。
-- 手动触发地址带访问密钥校验（`?key=...`），没密钥返回 401，防止别人知道网址后反复触发。
-- GitHub 令牌用 fine-grained PAT，只给这一个仓库的 Contents 读写权限，泄露影响面最小。
+- 抓取结果低于 50 条时自动中止，防止目标站点改版或限流导致现有数据被异常结果覆盖。
+- 手动触发接口设置访问密钥校验，无密钥请求返回 401，避免接口地址泄露后被第三方反复调用。
+- GitHub 访问令牌采用 fine-grained PAT，权限限定为单一仓库的 Contents 读写，最小化泄露影响面。
 
-## 一次性配置
+## 配置步骤
 
-1. **GitHub 生成令牌**：Settings → Developer settings → Fine-grained tokens，只选博客仓库，Repository permissions 里 Contents 设为 Read and write。有效期选一年，到期 GitHub 会发邮件提醒续。
-2. **Cloudflare 创建 Worker**：Workers 和 Pages → 创建应用程序 → 从 Hello World 开始，名字填 `douban-sync`，部署后进「编辑代码」，把仓库里 `index.js` 的内容全量粘贴替换，再部署。
-3. **填密钥**：Worker 设置 → 运行时变量和密钥，添加两个 Secret：`GITHUB_TOKEN` 填上一步的令牌，`SYNC_KEY` 自己编一串长随机字符。
-4. **设定时**：设置 → 触发事件 → Cron 触发器，表达式 `52 2 * * 1`。注意 Cron 用 UTC 时间，这个表达式是 UTC 周日 02:52，即北京时间周一 10:52。
-5. **验证**：浏览器打开 Worker 网址带上 `?key=<SYNC_KEY>`，返回 `{"changed":false,"total":368}` 说明抓取和对比都通了（无变化所以不提交）。
+1. **生成 GitHub 令牌**：Settings → Developer settings → Fine-grained tokens，仓库范围限定为本站仓库，Repository permissions 中 Contents 设为 Read and write。有效期设置为一年，到期前 GitHub 将发送邮件提醒续期。
+2. **创建 Worker**：Cloudflare 控制台「Workers 和 Pages」→ 创建应用程序 → 从 Hello World 开始，命名为 `douban-sync`；部署后进入代码编辑器，以仓库中 `index.js` 的内容全量替换默认代码并重新部署。
+3. **配置密钥**：Worker 设置 → 运行时变量和密钥，添加两个 Secret：`GITHUB_TOKEN` 为上一步生成的令牌，`SYNC_KEY` 为自设的长随机字符串。
+4. **设置定时触发**：设置 → 触发事件 → Cron 触发器，表达式为 `52 2 * * 1`。Cron 表达式以 UTC 计时，该表达式对应 UTC 周日 02:52，即北京时间周一 10:52。
+5. **验证**：访问 Worker 地址并携带 `?key=<SYNC_KEY>` 参数，返回 `{"changed":false,"total":368}` 表明抓取与比对链路正常（数据无变化，故未产生提交）。
 
-## 踩过的坑
+## 注意事项
 
-- **令牌千万不要发到聊天里**。生成后只填进 Cloudflare 密钥，发出去等于公开，作废重生成。
-- **Cloudflare 登录方式**：当初用 GitHub 注册的账号，邮箱密码登不了，要点 GitHub 快捷登录。别新注册账号，新账号里没有博客。
-- **Cron 时区**：表达式按 UTC 算，北京时间要减 8 小时换算，星期也会差一天。
-- **令牌有效期**：默认 30 天太短，到期同步会悄悄停掉。选一年并留意续期邮件。
+- **令牌保密**：访问令牌生成后仅应填入 Cloudflare 密钥配置，不得经聊天工具等渠道传输；一旦泄露须立即作废并重新生成。
+- **账号登录方式**：Cloudflare 账号以 GitHub 第三方登录注册，邮箱密码方式无法登录，须使用 GitHub 快捷登录。切勿新建账号，新账号下不存在本站项目。
+- **Cron 时区换算**：表达式按 UTC 解析，换算北京时间需加 8 小时，星期亦相应偏移一日。
+- **令牌有效期**：默认值 30 天过短，到期后同步将静默停止。应设置较长有效期并关注续期提醒。
 
-## 效果
+## 运行效果
 
-每周一 10:52，Worker 自动抓豆瓣、有新标记就提交、Pages 自动部署。本地脚本和人工同步都退役了，博客数据自己会更新。
+每周一 10:52，Worker 自动执行抓取与比对，存在新增标记时写入仓库并触发部署。本地脚本与人工同步流程已退役，站点数据实现自主更新。
