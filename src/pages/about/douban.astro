@@ -20,13 +20,14 @@ const doubanGroups = groupOrder.map(status=>{
  main{width:min(1040px,calc(100% - 3rem));margin:0 auto;padding-bottom:3rem}
  .back{color:var(--accent);text-decoration:none;font-size:.92rem}
  .year-row{position:relative}
- .douban{display:flex;gap:1.1rem .9rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.4rem .2rem 1rem;scrollbar-width:none}
+ .douban{display:flex;gap:1.1rem .9rem;overflow-x:auto;scroll-behavior:smooth;padding:.4rem .2rem 1rem;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 2.5%,#000 97.5%,transparent);mask-image:linear-gradient(90deg,transparent,#000 2.5%,#000 97.5%,transparent)}
  .douban::-webkit-scrollbar{display:none}
- .dcard{flex:0 0 140px;scroll-snap-align:start}
- .row-arrow{position:absolute;top:38%;z-index:2;width:2.4rem;height:2.4rem;border-radius:999px;border:2px solid var(--pixel-ink);background:var(--surface);color:var(--heading-color);font-size:1.2rem;cursor:pointer;box-shadow:3px 3px 0 var(--pixel-shadow-soft);display:flex;align-items:center;justify-content:center}
- .row-arrow:hover{border-color:var(--accent);color:var(--accent-text)}
- .row-arrow.prev{left:-1.2rem}
- .row-arrow.next{right:-1.2rem}
+ .dcard{flex:0 0 140px}
+ .row-arrow{position:absolute;top:34%;z-index:2;width:2.2rem;height:2.2rem;border:2px solid var(--pixel-ink);background:var(--surface);color:var(--heading-color);font-family:var(--mono);font-size:1rem;font-weight:700;cursor:pointer;box-shadow:3px 3px 0 var(--pixel-shadow-soft);display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .25s,transform .15s,border-color .15s,color .15s}
+ .row-arrow:hover{border-color:var(--accent);color:var(--accent-text);transform:translateY(-2px)}
+ .row-arrow.is-hidden{opacity:0;pointer-events:none}
+ .row-arrow.prev{left:-1.1rem}
+ .row-arrow.next{right:-1.1rem}
  @media(max-width:700px){.row-arrow.prev{left:-.4rem}.row-arrow.next{right:-.4rem}.dcard{flex-basis:118px}}
  .dcard{display:block;text-decoration:none;transition:.2s}
  .dcard:hover{transform:translateY(-4px)}
@@ -99,7 +100,7 @@ const doubanGroups = groupOrder.map(status=>{
   )
  ))}
 </main>
-<script>document.querySelectorAll(".year-row").forEach(row=>{const sc=row.querySelector(".douban");row.querySelector(".prev").addEventListener("click",()=>sc.scrollBy({left:-sc.clientWidth*0.8,behavior:"smooth"}));row.querySelector(".next").addEventListener("click",()=>sc.scrollBy({left:sc.clientWidth*0.8,behavior:"smooth"}));});</script>
+<script>document.querySelectorAll(".year-row").forEach(row=>{const sc=row.querySelector(".douban"),prev=row.querySelector(".prev"),next=row.querySelector(".next");const update=()=>{prev.classList.toggle("is-hidden",sc.scrollLeft<=4);next.classList.toggle("is-hidden",sc.scrollLeft>=sc.scrollWidth-sc.clientWidth-4);};prev.addEventListener("click",()=>sc.scrollBy({left:-sc.clientWidth*0.8,behavior:"smooth"}));next.addEventListener("click",()=>sc.scrollBy({left:sc.clientWidth*0.8,behavior:"smooth"}));sc.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);update();});</script>
 <Footer />
 </body>
 </html>
