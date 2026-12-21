@@ -1113,6 +1113,10 @@ table:focus-visible {
     animation-iteration-count: infinite !important;
   }
 
+  .douban {
+    scroll-behavior: smooth !important;
+  }
+
   :where(.card, .post-card, .project-card, .card-surface):hover,
   figure:hover img,
   a:hover > img,
