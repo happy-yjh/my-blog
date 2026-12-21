@@ -26,6 +26,8 @@ const doubanGroups = groupOrder.map(status=>{
  .row-arrow{position:absolute;top:34%;z-index:2;width:2.2rem;height:2.2rem;border:2px solid var(--pixel-ink);background:var(--surface);color:var(--heading-color);font-family:var(--mono);font-size:1rem;font-weight:700;cursor:pointer;box-shadow:3px 3px 0 var(--pixel-shadow-soft);display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .25s,transform .15s,border-color .15s,color .15s}
  .row-arrow:hover{border-color:var(--accent);color:var(--accent-text);transform:translateY(-2px)}
  .row-arrow.is-hidden{opacity:0;pointer-events:none}
+ .row-arrow .fish{display:flex;line-height:0}
+ .row-arrow .fish.flip{transform:scaleX(-1)}
  .row-arrow.prev{left:-1.1rem}
  .row-arrow.next{right:-1.1rem}
  @media(max-width:700px){.row-arrow.prev{left:-.4rem}.row-arrow.next{right:-.4rem}.dcard{flex-basis:118px}}
@@ -65,7 +67,7 @@ const doubanGroups = groupOrder.map(status=>{
    {group.years.map(y=>(
     <>
      <h4 class="year-title">{y.year} 年<span class="group-count">{y.items.length} 条</span></h4>
-     <div class="year-row"><button class="row-arrow prev" type="button" aria-label="向左滚动">‹</button><div class="douban">
+     <div class="year-row"><button class="row-arrow prev" type="button" aria-label="向左滚动"><span class="fish flip"><svg viewBox="0 0 16 12" width="22" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1479d6" d="M6 1h4v1H6zM4 2h8v1H4zM2 3h3v1H2zM5 3h7v1H5zM0 4h2v4H0zM2 4h11v4H2zM13 5h2v2h-2zM2 8h11v1H2zM4 9h8v1H4zM6 10h4v1H6z"/><path fill="#fff" d="M10 4h2v2h-2z"/><path fill="#0b2a4a" d="M11 5h1v1h-1z"/><path fill="#7cc4f5" d="M5 6h4v1H5zM6 7h3v1H6z"/></svg></span></button><div class="douban">
       {y.items.map(item=>(
        <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
         {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
@@ -74,7 +76,7 @@ const doubanGroups = groupOrder.map(status=>{
         <p class="date">标记于 {item.date}</p></div>
        </a>
       ))}
-     </div><button class="row-arrow next" type="button" aria-label="向右滚动">›</button></div>
+     </div><button class="row-arrow next" type="button" aria-label="向右滚动"><span class="fish"><svg viewBox="0 0 16 12" width="22" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1479d6" d="M6 1h4v1H6zM4 2h8v1H4zM2 3h3v1H2zM5 3h7v1H5zM0 4h2v4H0zM2 4h11v4H2zM13 5h2v2h-2zM2 8h11v1H2zM4 9h8v1H4zM6 10h4v1H6z"/><path fill="#fff" d="M10 4h2v2h-2z"/><path fill="#0b2a4a" d="M11 5h1v1h-1z"/><path fill="#7cc4f5" d="M5 6h4v1H5zM6 7h3v1H6z"/></svg></span></button></div>
     </>
    ))}
   </details>
@@ -84,7 +86,7 @@ const doubanGroups = groupOrder.map(status=>{
    {group.years.map(y=>(
     <>
      <h4 class="year-title">{y.year} 年<span class="group-count">{y.items.length} 条</span></h4>
-     <div class="year-row"><button class="row-arrow prev" type="button" aria-label="向左滚动">‹</button><div class="douban">
+     <div class="year-row"><button class="row-arrow prev" type="button" aria-label="向左滚动"><span class="fish flip"><svg viewBox="0 0 16 12" width="22" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1479d6" d="M6 1h4v1H6zM4 2h8v1H4zM2 3h3v1H2zM5 3h7v1H5zM0 4h2v4H0zM2 4h11v4H2zM13 5h2v2h-2zM2 8h11v1H2zM4 9h8v1H4zM6 10h4v1H6z"/><path fill="#fff" d="M10 4h2v2h-2z"/><path fill="#0b2a4a" d="M11 5h1v1h-1z"/><path fill="#7cc4f5" d="M5 6h4v1H5zM6 7h3v1H6z"/></svg></span></button><div class="douban">
       {y.items.map(item=>(
        <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
         {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
@@ -93,7 +95,7 @@ const doubanGroups = groupOrder.map(status=>{
         <p class="date">标记于 {item.date}</p></div>
        </a>
       ))}
-     </div><button class="row-arrow next" type="button" aria-label="向右滚动">›</button></div>
+     </div><button class="row-arrow next" type="button" aria-label="向右滚动"><span class="fish"><svg viewBox="0 0 16 12" width="22" height="17" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1479d6" d="M6 1h4v1H6zM4 2h8v1H4zM2 3h3v1H2zM5 3h7v1H5zM0 4h2v4H0zM2 4h11v4H2zM13 5h2v2h-2zM2 8h11v1H2zM4 9h8v1H4zM6 10h4v1H6z"/><path fill="#fff" d="M10 4h2v2h-2z"/><path fill="#0b2a4a" d="M11 5h1v1h-1z"/><path fill="#7cc4f5" d="M5 6h4v1H5zM6 7h3v1H6z"/></svg></span></button></div>
     </>
    ))}
   </>
