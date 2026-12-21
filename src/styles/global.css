@@ -1117,6 +1117,10 @@ table:focus-visible {
     scroll-behavior: smooth !important;
   }
 
+  .douban .dcard {
+    transition-duration: 0.35s !important;
+  }
+
   :where(.card, .post-card, .project-card, .card-surface):hover,
   figure:hover img,
   a:hover > img,
