@@ -230,18 +230,8 @@ const categories = [
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .lane {
-          overflow-x: auto;
-          -webkit-mask-image: none;
-          mask-image: none;
-        }
-
         .lane-track {
-          animation: none;
-        }
-
-        .lane-group[aria-hidden='true'] {
-          display: none;
+          animation-duration: calc(var(--lane-duration, 30s) * 2);
         }
 
         .lane-card {

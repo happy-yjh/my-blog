@@ -1107,6 +1107,12 @@ table:focus-visible {
     animation: none;
   }
 
+  /* 网站推荐跑马灯是内容本身，减少动画偏好下保留慢速滚动 */
+  .lane-track {
+    animation-duration: calc(var(--lane-duration, 30s) * 2) !important;
+    animation-iteration-count: infinite !important;
+  }
+
   :where(.card, .post-card, .project-card, .card-surface):hover,
   figure:hover img,
   a:hover > img,

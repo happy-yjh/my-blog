@@ -19,7 +19,15 @@ const doubanGroups = groupOrder.map(status=>{
 <style>
  main{width:min(1040px,calc(100% - 3rem));margin:0 auto;padding-bottom:3rem}
  .back{color:var(--accent);text-decoration:none;font-size:.92rem}
- .douban{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:1.1rem .9rem}
+ .year-row{position:relative}
+ .douban{display:flex;gap:1.1rem .9rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.4rem .2rem 1rem;scrollbar-width:none}
+ .douban::-webkit-scrollbar{display:none}
+ .dcard{flex:0 0 140px;scroll-snap-align:start}
+ .row-arrow{position:absolute;top:38%;z-index:2;width:2.4rem;height:2.4rem;border-radius:999px;border:2px solid var(--pixel-ink);background:var(--surface);color:var(--heading-color);font-size:1.2rem;cursor:pointer;box-shadow:3px 3px 0 var(--pixel-shadow-soft);display:flex;align-items:center;justify-content:center}
+ .row-arrow:hover{border-color:var(--accent);color:var(--accent-text)}
+ .row-arrow.prev{left:-1.2rem}
+ .row-arrow.next{right:-1.2rem}
+ @media(max-width:700px){.row-arrow.prev{left:-.4rem}.row-arrow.next{right:-.4rem}.dcard{flex-basis:118px}}
  .dcard{display:block;text-decoration:none;transition:.2s}
  .dcard:hover{transform:translateY(-4px)}
  .dcard:hover .poster{border-color:var(--accent);box-shadow:0 14px 30px rgba(20,121,214,.2)}
@@ -56,7 +64,7 @@ const doubanGroups = groupOrder.map(status=>{
    {group.years.map(y=>(
     <>
      <h4 class="year-title">{y.year} 年<span class="group-count">{y.items.length} 条</span></h4>
-     <div class="douban">
+     <div class="year-row"><button class="row-arrow prev" type="button" aria-label="向左滚动">‹</button><div class="douban">
       {y.items.map(item=>(
        <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
         {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
@@ -65,7 +73,7 @@ const doubanGroups = groupOrder.map(status=>{
         <p class="date">标记于 {item.date}</p></div>
        </a>
       ))}
-     </div>
+     </div><button class="row-arrow next" type="button" aria-label="向右滚动">›</button></div>
     </>
    ))}
   </details>
@@ -75,7 +83,7 @@ const doubanGroups = groupOrder.map(status=>{
    {group.years.map(y=>(
     <>
      <h4 class="year-title">{y.year} 年<span class="group-count">{y.items.length} 条</span></h4>
-     <div class="douban">
+     <div class="year-row"><button class="row-arrow prev" type="button" aria-label="向左滚动">‹</button><div class="douban">
       {y.items.map(item=>(
        <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
         {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
@@ -84,13 +92,14 @@ const doubanGroups = groupOrder.map(status=>{
         <p class="date">标记于 {item.date}</p></div>
        </a>
       ))}
-     </div>
+     </div><button class="row-arrow next" type="button" aria-label="向右滚动">›</button></div>
     </>
    ))}
   </>
   )
  ))}
 </main>
+<script>document.querySelectorAll(".year-row").forEach(row=>{const sc=row.querySelector(".douban");row.querySelector(".prev").addEventListener("click",()=>sc.scrollBy({left:-sc.clientWidth*0.8,behavior:"smooth"}));row.querySelector(".next").addEventListener("click",()=>sc.scrollBy({left:sc.clientWidth*0.8,behavior:"smooth"}));});</script>
 <Footer />
 </body>
 </html>
