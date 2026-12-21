@@ -11,15 +11,9 @@ tags: ['Cloudflare', 'Worker', '自动化', '博客搭建']
 
 目标：网站自己定时获取，零人工。
 
-## 方案选型
+## 方案
 
-对比了三条路：
-
-1. **GitHub Actions**：仓库里放定时工作流跑同步脚本。标准做法，但我的 GitHub 集成没有 workflows 权限，文件推不上去，需要手动粘贴。
-2. **页面运行时抓取**：访客打开页面时实时请求豆瓣。豆瓣有反爬和跨域限制，不稳定，还会暴露账号信息，排除。
-3. **Cloudflare Worker + Cron 触发器**：博客本来就部署在 Cloudflare Pages 上，再加一个 Worker 定时运行，抓数据、提交仓库、Pages 自动重新部署，全程在云端。
-
-选了第 3 条。
+博客部署在 Cloudflare Pages 上，就顺手用 **Cloudflare Worker + Cron 触发器**：加一个 Worker 定时运行，抓数据、提交仓库、Pages 自动重新部署，全程在云端，不依赖任何人的电脑。
 
 ## 实现
 
