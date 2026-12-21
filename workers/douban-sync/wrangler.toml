@@ -1,0 +1,7 @@
+name = "douban-sync"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# 每周一 02:52 UTC = 10:52 Asia/Shanghai
+[triggers]
+crons = ["52 2 * * 1"]
