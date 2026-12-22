@@ -10,6 +10,8 @@ export default defineConfig({
 	redirects: {
 		'/steam': '/about',
 		'/douban': '/about#douban',
+		// 小工具页已下线（代码保留在 src/drafts/tools.astro），旧链接回首页。
+		'/tools': '/',
 	},
 	integrations: [mdx(), sitemap()],
 	fonts: [
