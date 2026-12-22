@@ -59,14 +59,15 @@ const getBlogTagUrl = (tag: string) =>
 			}
 
 			.article-header {
-				margin-bottom: 2.5rem;
+				margin-bottom: 2.75rem;
 				padding-bottom: 2.5rem;
-				border-bottom: 2px solid var(--pixel-ink);
+				border-bottom: 1px solid var(--card-border);
 			}
 
 			.article-header h1 {
 				margin: 0 0 1.2rem;
-				font-size: clamp(2.4rem, 6vw, 4rem);
+				font-family: var(--sans);
+				font-size: clamp(2.3rem, 5.4vw, 3.75rem);
 				line-height: 1.2;
 			}
 
@@ -104,7 +105,8 @@ const getBlogTagUrl = (tag: string) =>
 				display: inline-flex;
 				align-items: center;
 				padding: 0.25rem 0.55rem;
-				border: 1px solid var(--pixel-ink);
+				border: 1px solid var(--card-border);
+				border-radius: var(--radius-full);
 				background: var(--surface-soft);
 				color: var(--heading-color);
 				font-family: var(--mono);
@@ -132,9 +134,9 @@ const getBlogTagUrl = (tag: string) =>
 				width: 100%;
 				height: auto;
 				margin-bottom: 2.5rem;
-				border: 2px solid var(--pixel-ink);
-				border-radius: 0;
-				box-shadow: 6px 6px 0 var(--pixel-shadow-soft);
+				border: 1px solid var(--card-border);
+				border-radius: 14px;
+				box-shadow: var(--shadow-sm);
 			}
 
 			.article-layout {
@@ -156,9 +158,10 @@ const getBlogTagUrl = (tag: string) =>
 				max-height: calc(100vh - 8rem);
 				padding: 1rem;
 				overflow-y: auto;
-				border: 2px solid var(--pixel-ink);
+				border: 1px solid var(--card-border);
+				border-radius: 14px;
 				background: var(--surface);
-				box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
+				box-shadow: var(--shadow-xs);
 				scrollbar-width: thin;
 				scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent)
 					transparent;
@@ -181,6 +184,7 @@ const getBlogTagUrl = (tag: string) =>
 				flex: none;
 				width: 0.5rem;
 				height: 0.5rem;
+				border-radius: var(--radius-full);
 				background: var(--accent-fill);
 			}
 
@@ -197,7 +201,8 @@ const getBlogTagUrl = (tag: string) =>
 			.toc-link {
 				display: block;
 				padding: 0.42rem 0.5rem 0.42rem 0.75rem;
-				border-left: 2px solid transparent;
+				border-left: 1px solid transparent;
+				border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 				color: var(--muted);
 				font-size: 0.86rem;
 				line-height: 1.5;
@@ -236,6 +241,7 @@ const getBlogTagUrl = (tag: string) =>
 			.prose :global(h3),
 			.prose :global(h4) {
 				position: relative;
+				font-family: var(--sans);
 			}
 
 			.prose :global(h2) {
@@ -287,11 +293,11 @@ const getBlogTagUrl = (tag: string) =>
 
 			.prose :global(blockquote) {
 				margin: 2rem 0;
-				border-color: var(--card-border);
-				border-left: 2px solid var(--accent);
-				border-radius: 0;
+				border: 1px solid var(--card-border);
+				border-left: 3px solid var(--accent);
+				border-radius: 14px;
 				background: var(--surface);
-				box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
+				box-shadow: var(--shadow-xs);
 			}
 
 			.prose :global(img) {
@@ -309,17 +315,17 @@ const getBlogTagUrl = (tag: string) =>
 			.prose :global(.code-block > pre) {
 				margin: 0;
 				padding: 3.1rem 1.25rem 1.25rem;
-				border: 2px solid var(--pixel-ink);
-				border-radius: 0;
+				border: 1px solid var(--card-border);
+				border-radius: 14px;
 				background-color: var(--code-bg);
-				box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
+				box-shadow: var(--shadow-xs);
 				font-size: 0.9rem;
 				line-height: 1.65;
 			}
 
 			.prose :global(.code-block > pre:hover) {
 				border-color: var(--accent);
-				box-shadow: 6px 6px 0 var(--pixel-shadow);
+				box-shadow: var(--shadow-sm);
 			}
 
 			.prose :global(.copy-code-button) {
@@ -330,15 +336,15 @@ const getBlogTagUrl = (tag: string) =>
 				min-width: 4.75rem;
 				min-height: 2rem;
 				padding: 0.3rem 0.65rem;
-				border: 1px solid var(--pixel-ink);
-				border-radius: 0;
+				border: 1px solid var(--card-border);
+				border-radius: var(--radius-full);
 				background: var(--surface);
 				color: var(--heading-color);
 				font-family: var(--mono);
 				font-size: 0.72rem;
 				font-weight: 700;
 				letter-spacing: 0.08em;
-				box-shadow: 2px 2px 0 var(--pixel-shadow-soft);
+				box-shadow: var(--shadow-xs);
 				transition:
 					transform var(--duration-fast) var(--ease-out),
 					border-color var(--duration-fast) var(--ease-out),
@@ -349,11 +355,11 @@ const getBlogTagUrl = (tag: string) =>
 
 			.prose :global(.copy-code-button:hover),
 			.prose :global(.copy-code-button:focus-visible) {
-				transform: translate(-1px, -1px);
+				transform: translateY(-1px);
 				border-color: var(--accent-fill);
 				background: var(--accent-fill);
 				color: var(--on-accent);
-				box-shadow: 3px 3px 0 var(--pixel-shadow);
+				box-shadow: var(--shadow-sm);
 			}
 
 			.prose :global(.copy-code-button[data-state='success']) {
@@ -393,10 +399,11 @@ const getBlogTagUrl = (tag: string) =>
 				gap: 0.45rem;
 				min-width: 0;
 				padding: 1rem;
-				border: 2px solid var(--pixel-ink);
+				border: 1px solid var(--card-border);
+				border-radius: 14px;
 				background: var(--surface);
 				color: var(--heading-color);
-				box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
+				box-shadow: var(--shadow-xs);
 				text-decoration: none;
 				transition:
 					transform var(--duration-base) var(--ease-out),
@@ -406,9 +413,9 @@ const getBlogTagUrl = (tag: string) =>
 
 			.post-nav-link:hover,
 			.post-nav-link:focus-visible {
-				transform: translate(-2px, -2px);
+				transform: translateY(-2px);
 				border-color: var(--accent);
-				box-shadow: 6px 6px 0 var(--pixel-shadow);
+				box-shadow: var(--shadow-sm);
 			}
 
 			.post-nav-link.next {
@@ -425,6 +432,7 @@ const getBlogTagUrl = (tag: string) =>
 
 			.post-nav-title {
 				color: var(--heading-color);
+				font-family: var(--sans);
 				font-size: 1rem;
 				line-height: 1.5;
 			}
