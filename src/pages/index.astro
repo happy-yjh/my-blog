@@ -15,13 +15,12 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
       /* ======================================================================
          首页样式（head slot 内为全局样式）
          所有选择器以 .page.home-page 限定，避免污染其它页面。
-         结构共享；三种视觉变体只通过 [data-variant] 令牌与少量覆盖切换。
+         定稿为 C 极简留白：大留白、弱边框、圆角与轻阴影。
          ====================================================================== */
 
       .page.home-page {
         /* 语义色：全部映射 global.css 令牌，随主题切换 */
         --home-ink: var(--pixel-ink);
-        --home-on-ink: var(--hero-on-ink);
         --home-paper: var(--surface);
         --home-paper-soft: var(--surface-soft);
         --home-line: var(--card-border);
@@ -30,168 +29,6 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
         --home-blue-text: var(--accent-text);
         --home-on-blue: var(--on-accent);
 
-        min-width: 0;
-      }
-
-      /* ---------- v1 · A 编辑排版（默认） ---------- */
-      .page.home-page[data-variant="1"] {
-        --home-radius: 6px;
-        --home-radius-lg: 0;
-        --home-border-width: 1px;
-        --home-hero-border: var(--home-ink);
-        --home-hero-pad: clamp(1.75rem, 4.5vw, 3.25rem);
-        --home-hero-shadow: none;
-        --home-copy-bg: transparent;
-        --home-rule-width: 1px;
-        --home-rule: var(--home-ink);
-        --home-bar-bg: transparent;
-        --home-bar-text: var(--muted);
-        --home-bar-strong: var(--heading-color);
-        --home-bar-dot: var(--home-blue);
-        --home-title-font: var(--serif);
-        --home-title-size: clamp(2.5rem, 6.2vw, 4.8rem);
-        --home-title-weight: 900;
-        --home-hello-font: var(--mono);
-        --home-eyebrow-pad: 0;
-        --home-eyebrow-border: transparent;
-        --home-eyebrow-bg: transparent;
-        --home-eyebrow-radius: 0;
-        --home-eyebrow-shadow: none;
-        --home-btn-radius: 0;
-        --home-btn-border-width: 1px;
-        --home-btn-shadow: none;
-        --home-btn-shadow-hover: none;
-        --home-btn-lift-x: 0;
-        --home-btn-lift-y: 0;
-        --home-visual-bg: linear-gradient(
-          160deg,
-          var(--accent-soft),
-          var(--surface) 72%
-        );
-        --home-vh-pad: 0;
-        --home-vh-border: 1px solid transparent;
-        --home-vh-bg: transparent;
-        --home-vh-color: var(--text-color);
-        --home-stage-border-width: 1px;
-        --home-stage-shadow: none;
-        --home-stage-grid: 8%;
-        --home-hud-bar: 0%;
-        --home-hud-bar-hover: 0%;
-        --home-section-space: clamp(4rem, 8vw, 6.5rem);
-        --home-head-accent: 6rem;
-        --home-card-border: var(--home-ink);
-        --home-card-gap: 1.5rem;
-        --home-card-pad: 1.75rem;
-        --home-card-min: 15.5rem;
-        --home-card-shadow: none;
-        --home-card-shadow-hover: none;
-        --home-card-lift-x: 0;
-        --home-card-lift-y: 0;
-        --home-card-hover-bg: color-mix(
-          in srgb,
-          var(--home-blue) 5%,
-          var(--home-paper)
-        );
-        --home-watermark: 8%;
-        --home-no-pad: 0.3rem 0;
-        --home-no-border: transparent;
-        --home-no-radius: 0;
-        --home-latest-border-width: 1px;
-        --home-latest-border: var(--pixel-ink);
-        --home-latest-shadow: none;
-        --home-latest-grid: 0.7;
-        --home-latest-deco: 1;
-        --home-ticker-radius: 0;
-      }
-
-      /* ---------- v2 · B 像素网格 / HUD ---------- */
-      .page.home-page[data-variant="2"] {
-        --home-radius: 4px;
-        --home-radius-lg: 0;
-        --home-border-width: 2px;
-        --home-hero-border: var(--home-ink);
-        --home-hero-pad: clamp(1.75rem, 4.5vw, 3rem);
-        --home-hero-shadow: 10px 10px 0 var(--pixel-shadow);
-        --home-copy-bg:
-          linear-gradient(
-            to right,
-            color-mix(in srgb, var(--home-blue) 7%, transparent) 1px,
-            transparent 1px
-          )
-          0 0 / 24px 24px,
-          linear-gradient(
-            to bottom,
-            color-mix(in srgb, var(--home-blue) 7%, transparent) 1px,
-            transparent 1px
-          )
-          0 0 / 24px 24px;
-        --home-rule-width: 2px;
-        --home-rule: var(--home-ink);
-        --home-bar-bg: var(--home-blue-strong);
-        --home-bar-text: var(--home-on-blue);
-        --home-bar-strong: var(--home-on-blue);
-        --home-bar-dot: var(--home-on-blue);
-        --home-title-font: var(--sans);
-        --home-title-size: clamp(2.4rem, 5.8vw, 4.4rem);
-        --home-title-weight: 900;
-        --home-hello-font: var(--mono);
-        --home-eyebrow-pad: 0.4rem 0.7rem;
-        --home-eyebrow-border: var(--home-ink);
-        --home-eyebrow-bg: var(--home-paper-soft);
-        --home-eyebrow-radius: 0;
-        --home-eyebrow-shadow: 2px 2px 0 var(--pixel-shadow-soft);
-        --home-btn-radius: 0;
-        --home-btn-border-width: 2px;
-        --home-btn-shadow: 4px 4px 0 var(--home-ink);
-        --home-btn-shadow-hover: 6px 6px 0 var(--home-ink);
-        --home-btn-lift-x: -2px;
-        --home-btn-lift-y: -2px;
-        --home-visual-bg:
-          radial-gradient(
-            circle at 1px 1px,
-            color-mix(in srgb, var(--home-blue) 30%, transparent) 1px,
-            transparent 1.5px
-          )
-          0 0 / 16px 16px,
-          linear-gradient(160deg, var(--accent-soft), var(--surface) 72%);
-        --home-vh-pad: 0.45rem 0.7rem;
-        --home-vh-border: 1px solid var(--home-ink);
-        --home-vh-bg: var(--home-paper-soft);
-        --home-vh-color: var(--heading-color);
-        --home-stage-border-width: 2px;
-        --home-stage-shadow: 6px 6px 0 var(--pixel-shadow);
-        --home-stage-grid: 20%;
-        --home-hud-bar: 36%;
-        --home-hud-bar-hover: 100%;
-        --home-section-space: clamp(4rem, 8vw, 6.5rem);
-        --home-head-accent: 100%;
-        --home-card-border: var(--home-ink);
-        --home-card-gap: 1.5rem;
-        --home-card-pad: 1.6rem;
-        --home-card-min: 15.5rem;
-        --home-card-shadow: 4px 4px 0 var(--pixel-shadow-soft);
-        --home-card-shadow-hover: 6px 6px 0 var(--pixel-shadow);
-        --home-card-lift-x: -2px;
-        --home-card-lift-y: -2px;
-        --home-card-hover-bg: color-mix(
-          in srgb,
-          var(--home-blue) 5%,
-          var(--home-paper)
-        );
-        --home-watermark: 14%;
-        --home-no-pad: 0.3rem 0.55rem;
-        --home-no-border: currentColor;
-        --home-no-radius: 0;
-        --home-latest-border-width: 2px;
-        --home-latest-border: var(--pixel-ink);
-        --home-latest-shadow: 10px 10px 0 var(--pixel-shadow);
-        --home-latest-grid: 1;
-        --home-latest-deco: 1;
-        --home-ticker-radius: 0;
-      }
-
-      /* ---------- v3 · C 极简留白 ---------- */
-      .page.home-page[data-variant="3"] {
         --home-radius: 14px;
         --home-radius-lg: 18px;
         --home-border-width: 1px;
@@ -228,10 +65,7 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
         --home-stage-border-width: 1px;
         --home-stage-shadow: none;
         --home-stage-grid: 6%;
-        --home-hud-bar: 0%;
-        --home-hud-bar-hover: 0%;
         --home-section-space: clamp(5rem, 11vw, 8.5rem);
-        --home-head-accent: 0;
         --home-card-border: var(--home-line);
         --home-card-gap: 1.75rem;
         --home-card-pad: 2rem;
@@ -241,7 +75,6 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
         --home-card-lift-x: 0;
         --home-card-lift-y: -2px;
         --home-card-hover-bg: var(--home-paper);
-        --home-watermark: 0%;
         --home-no-pad: 0.3rem 0.6rem;
         --home-no-border: var(--home-line);
         --home-no-radius: var(--radius-full);
@@ -249,9 +82,13 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
         --home-latest-border: var(--on-deep-line);
         --home-latest-shadow: var(--shadow-md);
         --home-latest-grid: 0.45;
-        --home-latest-deco: 0;
         --home-ticker-radius: var(--radius-full);
+
+        min-width: 0;
       }
+
+
+
 
       /* ============================ 共享结构 ============================ */
 
@@ -547,90 +384,6 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
         image-rendering: pixelated;
       }
 
-      .page.home-page .hud-corner {
-        position: absolute;
-        z-index: 2;
-        width: 14px;
-        height: 14px;
-        border: 0 solid var(--home-blue-text);
-        opacity: 0;
-        pointer-events: none;
-      }
-
-      .page.home-page .hud-corner--tl {
-        top: 0.6rem;
-        left: 0.6rem;
-        border-top-width: 2px;
-        border-left-width: 2px;
-      }
-
-      .page.home-page .hud-corner--tr {
-        top: 0.6rem;
-        right: 0.6rem;
-        border-top-width: 2px;
-        border-right-width: 2px;
-      }
-
-      .page.home-page .hud-corner--bl {
-        bottom: 0.6rem;
-        left: 0.6rem;
-        border-bottom-width: 2px;
-        border-left-width: 2px;
-      }
-
-      .page.home-page .hud-corner--br {
-        right: 0.6rem;
-        bottom: 0.6rem;
-        border-right-width: 2px;
-        border-bottom-width: 2px;
-      }
-
-      .page.home-page[data-variant="2"] .hud-corner {
-        opacity: 1;
-      }
-
-      .page.home-page .visual-hud {
-        position: absolute;
-        right: 0.75rem;
-        bottom: 0.75rem;
-        left: 0.75rem;
-        z-index: 2;
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 0.6rem;
-        color: var(--home-blue-text);
-        font-family: var(--mono);
-        font-size: 0.625rem;
-        letter-spacing: 0.12em;
-        opacity: 0;
-        pointer-events: none;
-        text-transform: uppercase;
-      }
-
-      .page.home-page[data-variant="2"] .visual-hud {
-        opacity: 1;
-      }
-
-      .page.home-page .hud-track {
-        display: block;
-        height: 6px;
-        overflow: hidden;
-        border: 1px solid currentColor;
-        background: color-mix(in srgb, var(--home-paper) 80%, transparent);
-      }
-
-      .page.home-page .hud-track i {
-        display: block;
-        width: var(--home-hud-bar);
-        height: 100%;
-        background: currentColor;
-        transition: width 600ms steps(8);
-      }
-
-      .page.home-page .koi-stage:hover .hud-track i {
-        width: var(--home-hud-bar-hover);
-      }
 
       /* ---------- 标签条：低权重、慢速循环 ---------- */
       .page.home-page .tag-ticker {
@@ -696,15 +449,6 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
         border-bottom: var(--home-rule-width) solid var(--home-rule);
       }
 
-      .page.home-page .section-head::after {
-        position: absolute;
-        bottom: calc(var(--home-rule-width) * -1);
-        left: 0;
-        width: var(--home-head-accent);
-        height: 3px;
-        background: var(--home-blue);
-        content: "";
-      }
 
       .page.home-page .section-kicker {
         margin: 0 0 0.55rem;
@@ -720,17 +464,13 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
       .page.home-page .section-title {
         margin: 0;
         color: var(--heading-color);
-        font-family: var(--serif);
+        font-family: var(--sans);
         font-size: clamp(1.75rem, 3.4vw, 2.6rem);
         font-weight: 800;
         line-height: 1.15;
         letter-spacing: -0.01em;
       }
 
-      .page.home-page[data-variant="2"] .section-title,
-      .page.home-page[data-variant="3"] .section-title {
-        font-family: var(--sans);
-      }
 
       .page.home-page .section-note {
         max-width: 24rem;
@@ -796,22 +536,6 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
           box-shadow 180ms ease;
       }
 
-      .page.home-page .index-card::after {
-        position: absolute;
-        right: 0.35rem;
-        bottom: -1.4rem;
-        color: color-mix(
-          in srgb,
-          var(--home-blue) var(--home-watermark),
-          transparent
-        );
-        content: attr(data-no);
-        font-family: var(--mono);
-        font-size: clamp(5rem, 12vw, 8rem);
-        font-weight: 900;
-        line-height: 1;
-        pointer-events: none;
-      }
 
       .page.home-page .index-card > * {
         position: relative;
@@ -882,16 +606,12 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
 
       .page.home-page .index-card__title {
         color: var(--heading-color);
-        font-family: var(--serif);
+        font-family: var(--sans);
         font-size: clamp(1.35rem, 2.4vw, 1.8rem);
         font-weight: 800;
         line-height: 1.2;
       }
 
-      .page.home-page[data-variant="2"] .index-card__title,
-      .page.home-page[data-variant="3"] .index-card__title {
-        font-family: var(--sans);
-      }
 
       .page.home-page .index-card__description {
         max-width: 30rem;
@@ -939,18 +659,6 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
         pointer-events: none;
       }
 
-      .page.home-page .latest-panel::after {
-        position: absolute;
-        top: 0.75rem;
-        right: 0.75rem;
-        width: 1.5rem;
-        height: 1.5rem;
-        border-top: 2px solid currentColor;
-        border-right: 2px solid currentColor;
-        content: "";
-        opacity: var(--home-latest-deco);
-        pointer-events: none;
-      }
 
       .page.home-page .latest-list,
       .page.home-page .latest-empty {
@@ -1001,17 +709,13 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
       .page.home-page .latest-title {
         margin: 0;
         color: var(--latest-on);
-        font-family: var(--serif);
+        font-family: var(--sans);
         font-size: clamp(1.15rem, 2.1vw, 1.5rem);
         font-weight: 800;
         line-height: 1.35;
         overflow-wrap: anywhere;
       }
 
-      .page.home-page[data-variant="2"] .latest-title,
-      .page.home-page[data-variant="3"] .latest-title {
-        font-family: var(--sans);
-      }
 
       .page.home-page .latest-description {
         margin: 0.55rem 0 0;
@@ -1084,16 +788,12 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
 
       .page.home-page .about-copy p:first-child {
         color: var(--heading-color);
-        font-family: var(--serif);
+        font-family: var(--sans);
         font-size: clamp(1.25rem, 2.4vw, 1.65rem);
         font-weight: 700;
         line-height: 1.55;
       }
 
-      .page.home-page[data-variant="2"] .about-copy p:first-child,
-      .page.home-page[data-variant="3"] .about-copy p:first-child {
-        font-family: var(--sans);
-      }
 
       .page.home-page .about-copy strong {
         color: var(--home-blue-text);
@@ -1301,8 +1001,7 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
             .index-card,
             .index-card__arrow,
             .latest-link,
-            .latest-arrow,
-            .hud-track i
+            .latest-arrow
           ) {
           transition: none;
         }
@@ -1315,20 +1014,7 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
     </style>
   </Fragment>
 
-  <main class="page home-page" id="main-content" data-variant="1">
-    <script is:inline>
-      (() => {
-        // 方案选定后删除此脚本，并把 main 的 data-variant 固定为最终值。
-        const value = new URLSearchParams(window.location.search).get('v');
-        const variant =
-          value === '1' || value === '2' || value === '3' ? value : '1';
-        const page =
-          document.currentScript?.closest('.home-page') ??
-          document.querySelector('.home-page');
-
-        page?.setAttribute('data-variant', variant);
-      })();
-    </script>
+  <main class="page home-page" id="main-content">
 
     <div class="shell">
       <section class="hero" aria-labelledby="home-title">
@@ -1371,10 +1057,6 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
             </figcaption>
 
             <div class="koi-stage">
-              <span class="hud-corner hud-corner--tl" aria-hidden="true"></span>
-              <span class="hud-corner hud-corner--tr" aria-hidden="true"></span>
-              <span class="hud-corner hud-corner--bl" aria-hidden="true"></span>
-              <span class="hud-corner hud-corner--br" aria-hidden="true"></span>
 
               <img
                 src="/hero-koi.svg"
@@ -1385,11 +1067,6 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
                 decoding="async"
               />
 
-              <div class="visual-hud" aria-hidden="true">
-                <span>Koi.sys</span>
-                <span class="hud-track"><i></i></span>
-                <span>Ready</span>
-              </div>
             </div>
           </figure>
         </div>
