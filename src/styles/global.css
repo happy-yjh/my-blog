@@ -1195,19 +1195,19 @@ table:focus-visible {
   color: var(--on-accent) !important;
 }
 
-.row:hover,
-.row:focus-visible {
+.row:not(.tools-page .row):hover,
+.row:not(.tools-page .row):focus-visible {
   background: var(--accent-fill) !important;
   color: var(--on-accent) !important;
 }
 
-.row:hover *,
-.row:focus-visible * {
+.row:not(.tools-page .row):hover *,
+.row:not(.tools-page .row):focus-visible * {
   color: var(--on-accent) !important;
 }
 
-.row:hover .arrow,
-.row:focus-visible .arrow {
+.row:not(.tools-page .row):hover .arrow,
+.row:not(.tools-page .row):focus-visible .arrow {
   background: var(--on-accent) !important;
   color: var(--accent-fill) !important;
 }

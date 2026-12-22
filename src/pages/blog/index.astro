@@ -56,7 +56,7 @@ const postIndexes = new Map(
 			}
 
 			.blog-page .page-intro {
-				border-bottom: 2px solid var(--pixel-ink);
+				border-bottom: 1px solid var(--card-border);
 			}
 
 			.post-count {
@@ -68,11 +68,12 @@ const postIndexes = new Map(
 			}
 
 			.tag-filter {
-				margin: 2rem 0 2.75rem;
-				padding: 1.25rem;
-				border: 2px solid var(--pixel-ink);
+				margin: 2rem 0 3rem;
+				padding: 1.5rem;
+				border: 1px solid var(--card-border);
+				border-radius: 14px;
 				background: var(--surface);
-				box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
+				box-shadow: var(--shadow-xs);
 			}
 
 			.tag-filter-title {
@@ -96,11 +97,11 @@ const postIndexes = new Map(
 				gap: 0.4rem;
 				min-height: 2rem;
 				padding: 0.25rem 0.55rem;
-				border: 1px solid var(--pixel-ink);
-				border-radius: 0;
+				border: 1px solid var(--card-border);
+				border-radius: var(--radius-full);
 				appearance: none;
 				background: var(--surface-soft);
-				box-shadow: 2px 2px 0 var(--pixel-shadow-soft);
+				box-shadow: none;
 				color: var(--heading-color);
 				cursor: pointer;
 				font-family: var(--mono);
@@ -118,17 +119,23 @@ const postIndexes = new Map(
 			}
 
 			.tag-chip:hover {
-				transform: translate(-1px, -1px);
+				transform: translateY(-1px);
 				border-color: var(--accent);
 				background: var(--accent-soft);
 				color: var(--accent-text);
-				box-shadow: 3px 3px 0 var(--pixel-shadow);
+				box-shadow: var(--shadow-xs);
 			}
 
 			.tag-chip[aria-pressed='true'] {
 				border-color: var(--accent-fill);
 				background: var(--accent-fill);
-				box-shadow: 3px 3px 0 var(--pixel-shadow);
+				box-shadow: none;
+				color: var(--on-accent);
+			}
+
+			.tag-chip[aria-pressed='true']:hover {
+				border-color: var(--accent-fill-hover);
+				background: var(--accent-fill-hover);
 				color: var(--on-accent);
 			}
 
@@ -158,17 +165,17 @@ const postIndexes = new Map(
 				align-items: baseline;
 				justify-content: space-between;
 				gap: 1rem;
-				margin-bottom: 1rem;
-				padding-bottom: 0.7rem;
-				border-bottom: 2px solid var(--pixel-ink);
+				margin-bottom: 1.25rem;
+				padding-bottom: 0.85rem;
+				border-bottom: 1px solid var(--card-border);
 			}
 
 			.year-heading h2 {
 				margin: 0;
 				color: var(--heading-color);
-				font-family: var(--mono);
+				font-family: var(--sans);
 				font-size: clamp(1.5rem, 3vw, 2rem);
-				line-height: 1;
+				line-height: 1.1;
 			}
 
 			.year-count {
@@ -187,10 +194,10 @@ const postIndexes = new Map(
 			.post-card {
 				position: relative;
 				min-width: 0;
-				border: 2px solid var(--pixel-ink);
-				border-radius: 0;
+				border: 1px solid var(--card-border);
+				border-radius: 14px;
 				background: var(--surface);
-				box-shadow: 4px 4px 0 var(--pixel-shadow-soft);
+				box-shadow: var(--shadow-xs);
 				transition:
 					transform 0.25s,
 					border-color 0.25s,
@@ -200,10 +207,10 @@ const postIndexes = new Map(
 
 			.post-card:hover,
 			.post-card:focus-within {
-				transform: translate(-2px, -2px);
+				transform: translateY(-2px);
 				border-color: var(--accent);
 				background: var(--surface);
-				box-shadow: 6px 6px 0 var(--pixel-shadow);
+				box-shadow: var(--shadow-sm);
 			}
 
 			.post-link {
@@ -222,7 +229,8 @@ const postIndexes = new Map(
 				place-items: center;
 				width: 3rem;
 				height: 3rem;
-				border: 2px solid var(--pixel-ink);
+				border: 1px solid var(--card-border);
+				border-radius: var(--radius-full);
 				background: var(--surface-soft);
 				color: var(--accent-text);
 				font-family: var(--mono);
@@ -238,6 +246,7 @@ const postIndexes = new Map(
 			.post-title {
 				margin: 0;
 				color: var(--heading-color);
+				font-family: var(--sans);
 				font-size: clamp(1.25rem, 2.4vw, 1.65rem);
 				line-height: 1.35;
 				transition: color 0.2s;
@@ -272,7 +281,9 @@ const postIndexes = new Map(
 				place-items: center;
 				width: 2.5rem;
 				height: 2.5rem;
-				border: 2px solid var(--pixel-ink);
+				border: 1px solid var(--card-border);
+				border-radius: var(--radius-full);
+				background: var(--surface-soft);
 				color: var(--heading-color);
 				font-size: 1.1rem;
 				transition:
@@ -311,7 +322,8 @@ const postIndexes = new Map(
 			.empty-state {
 				margin: 2rem 0 4rem;
 				padding: 2rem;
-				border: 2px dashed var(--card-border);
+				border: 1px dashed var(--card-border);
+				border-radius: 14px;
 				background: var(--surface);
 				color: var(--muted);
 				text-align: center;
@@ -333,7 +345,7 @@ const postIndexes = new Map(
 				}
 
 				.tag-filter {
-					padding: 1rem;
+					padding: 1.25rem;
 				}
 
 				.post-link {
@@ -358,13 +370,13 @@ const postIndexes = new Map(
 				}
 
 				.post-card {
-					box-shadow: 3px 3px 0 var(--pixel-shadow-soft);
+					box-shadow: var(--shadow-xs);
 				}
 
 				.post-card:hover,
 				.post-card:focus-within {
-					transform: translate(-1px, -1px);
-					box-shadow: 4px 4px 0 var(--pixel-shadow);
+					transform: translateY(-1px);
+					box-shadow: var(--shadow-sm);
 				}
 			}
 
@@ -376,7 +388,12 @@ const postIndexes = new Map(
 					transition: none;
 				}
 
-				.tag-chip:hover {
+				.post-card:hover,
+				.post-card:focus-within,
+				.post-link:hover .post-arrow,
+				.post-link:focus-visible .post-arrow,
+				.tag-chip:hover,
+				.tag-chip[aria-pressed='true']:hover {
 					transform: none;
 				}
 			}
