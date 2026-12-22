@@ -506,7 +506,7 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
       /* ---------- Index 01–04 ---------- */
       .page.home-page .index-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: var(--home-card-gap);
         margin-top: 1.5rem;
       }
@@ -889,6 +889,14 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
         .page.home-page .section-note {
           text-align: left;
         }
+
+        .page.home-page .index-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .page.home-page .index-card {
+          min-height: 11rem;
+        }
       }
 
       @media (max-width: 640px) {
@@ -1100,10 +1108,10 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
       <section class="home-section index" aria-labelledby="index-title">
         <header class="section-head">
           <div>
-            <p class="section-kicker">Index / 01 — 04</p>
+            <p class="section-kicker">Index / 01 — 03</p>
             <h2 class="section-title" id="index-title">快速探索</h2>
           </div>
-          <p class="section-note">四个入口，四种内容：从笔记、导航、工具，到我自己。</p>
+          <p class="section-note">三个入口，三种内容：从笔记、导航，到我自己。</p>
         </header>
 
         <div class="index-grid">
@@ -1148,21 +1156,6 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
                   )}
 
                   {section.no === '03' && (
-                    <svg
-                      viewBox="0 0 32 32"
-                      fill="currentColor"
-                      shape-rendering="crispEdges"
-                      focusable="false"
-                    >
-                      <path
-                        fill-rule="evenodd"
-                        clip-rule="evenodd"
-                        d="M3 4h12v2h2v2h2v2h2v2h2v2h2v2h2v4h-4v-2h-2v-2h-2v-2h-2v-2h-2v-2h-2v-2H3V4Zm4 4v2h2V8H7Z"
-                      />
-                    </svg>
-                  )}
-
-                  {section.no === '04' && (
                     <svg
                       viewBox="0 0 32 32"
                       fill="currentColor"
