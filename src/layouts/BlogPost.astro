@@ -1,8 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import BaseLayout from './BaseLayout.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import { formatDate, getPostUrl } from '../utils/posts';
 
@@ -42,10 +40,8 @@ const getBlogTagUrl = (tag: string) =>
 	`/blog?tag=${encodeURIComponent(tag)}`;
 ---
 
-<!doctype html>
-<html lang="zh-CN">
-	<head>
-		<BaseHead title={title} description={description} />
+<BaseLayout title={title} description={description}>
+	<Fragment slot="head">
 		<style>
 			.post-page {
 				width: min(1120px, calc(100% - 3rem));
@@ -506,10 +502,7 @@ const getBlogTagUrl = (tag: string) =>
 				}
 			}
 		</style>
-	</head>
-
-	<body>
-		<Header />
+	</Fragment>
 
 		<main class="post-page">
 			<article class="article-container">
@@ -638,7 +631,7 @@ const getBlogTagUrl = (tag: string) =>
 			</article>
 		</main>
 
-		<Footer />
+		<Fragment slot="after-footer">
 
 		<script>
 			const prose = document.querySelector<HTMLElement>('.prose');
@@ -821,5 +814,5 @@ const getBlogTagUrl = (tag: string) =>
 				updateActiveHeading();
 			}
 		</script>
-	</body>
-</html>
+		</Fragment>
+</BaseLayout>

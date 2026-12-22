@@ -1,26 +1,10 @@
-<script is:inline>
-  (() => {
-    let theme = 'light';
-
-    try {
-      if (localStorage.getItem('theme') === 'dark') theme = 'dark';
-    } catch {
-      theme = 'light';
-    }
-
-    const root = document.documentElement;
-    root.classList.toggle('dark', theme === 'dark');
-    root.dataset.theme = theme;
-  })();
-</script>
-
 <button
   type="button"
   id="theme-toggle"
   class="theme-toggle"
   aria-label="切换到暗色模式"
   aria-pressed="false"
-  title="切换主题"
+  title="切换到暗色模式"
 >
   <svg
     class="icon moon"
@@ -49,21 +33,35 @@
   </svg>
 </button>
 
+<script is:inline>
+  (() => {
+    const button = document.getElementById('theme-toggle');
+    if (!button) return;
+
+    const isDark = document.documentElement.dataset.theme === 'dark';
+
+    button.setAttribute('aria-pressed', String(isDark));
+    button.setAttribute(
+      'aria-label',
+      isDark ? '切换到浅色模式' : '切换到暗色模式',
+    );
+    button.setAttribute(
+      'title',
+      isDark ? '切换到浅色模式' : '切换到暗色模式',
+    );
+  })();
+</script>
+
 <script>
   type Theme = 'light' | 'dark';
 
-  const storageKey = 'theme';
+  const storageKey = 'theme-preference';
   const root = document.documentElement;
 
-  const getTheme = (): Theme => {
-    try {
-      return localStorage.getItem(storageKey) === 'dark' ? 'dark' : 'light';
-    } catch {
-      return 'light';
-    }
-  };
+  const getRootTheme = (): Theme =>
+    root.dataset.theme === 'dark' ? 'dark' : 'light';
 
-  const applyTheme = (theme: Theme) => {
+  const applyTheme = (theme: Theme): void => {
     const isDark = theme === 'dark';
 
     root.classList.toggle('dark', isDark);
@@ -73,24 +71,35 @@
     if (!button) return;
 
     button.setAttribute('aria-pressed', String(isDark));
-    button.setAttribute('aria-label', isDark ? '切换到浅色模式' : '切换到暗色模式');
-    button.title = isDark ? '切换到浅色模式' : '切换到暗色模式';
+    button.setAttribute(
+      'aria-label',
+      isDark ? '切换到浅色模式' : '切换到暗色模式',
+    );
+    button.setAttribute(
+      'title',
+      isDark ? '切换到浅色模式' : '切换到暗色模式',
+    );
   };
 
-  const bindToggle = () => {
+  const bindToggle = (): void => {
     const button = document.querySelector<HTMLButtonElement>('#theme-toggle');
-    if (!button || button.dataset.bound === 'true') return;
+    if (!button) return;
 
+    // BaseHead 已在渲染前定好主题，这里只同步按钮状态。
+    applyTheme(getRootTheme());
+
+    if (button.dataset.bound === 'true') return;
     button.dataset.bound = 'true';
-    applyTheme(getTheme());
 
     button.addEventListener('click', () => {
-      const nextTheme: Theme = getTheme() === 'dark' ? 'light' : 'dark';
+      // 以当前 DOM 状态为准，存储不可写时也能连续来回切换。
+      const nextTheme: Theme =
+        getRootTheme() === 'dark' ? 'light' : 'dark';
 
       try {
-        localStorage.setItem(storageKey, nextTheme);
+        window.localStorage.setItem(storageKey, nextTheme);
       } catch {
-        /* 无存储权限时仍允许本次切换 */
+        /* 无存储权限或写入失败时，本次页面内仍然切换。 */
       }
 
       applyTheme(nextTheme);

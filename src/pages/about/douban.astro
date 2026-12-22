@@ -1,7 +1,5 @@
 ---
-import BaseHead from '../../components/BaseHead.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE_TITLE } from '../../consts';
 import { getDoubanItems } from '../../lib/douban';
 const { items: doubanItems } = await getDoubanItems();
@@ -12,10 +10,8 @@ const doubanGroups = groupOrder.map(status=>{
  return {status, items, years};
 }).filter(g=>g.items.length);
 ---
-<!doctype html>
-<html lang="zh-CN">
-<head>
-<BaseHead title={`豆瓣书影音 - ${SITE_TITLE}`} description="浪浪山小鱼的已看和想看" />
+<BaseLayout title={`豆瓣书影音 - ${SITE_TITLE}`} description="浪浪山小鱼的已看和想看">
+<Fragment slot="head">
 <style>
  main{width:min(1040px,calc(100% - 3rem));margin:0 auto;padding-bottom:3rem}
  .back{color:var(--accent);text-decoration:none;font-size:.92rem}
@@ -33,11 +29,11 @@ const doubanGroups = groupOrder.map(status=>{
  @media(max-width:700px){.row-arrow.prev{left:-.4rem}.row-arrow.next{right:-.4rem}.dcard{flex-basis:118px}}
  .dcard{display:block;text-decoration:none;transition:transform .35s cubic-bezier(.22,1,.36,1);will-change:transform}
  .dcard:hover{transform:translateY(-4px)}
- .dcard:hover .poster{border-color:var(--accent);box-shadow:0 14px 30px rgba(20,121,214,.2)}
- .poster{width:100%;aspect-ratio:2/3;border-radius:14px;object-fit:cover;border:1px solid var(--card-border);background:linear-gradient(150deg,#1479d6,#38bdf8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.4rem;font-weight:800;transition:.2s}
+ .dcard:hover .poster{border-color:var(--accent);box-shadow:0 14px 30px var(--poster-hover-shadow)}
+ .poster{width:100%;aspect-ratio:2/3;border-radius:14px;object-fit:cover;border:1px solid var(--card-border);background:var(--poster-fallback-bg);display:flex;align-items:center;justify-content:center;color:var(--on-deep);font-size:2.4rem;font-weight:800;transition:.2s}
  .dcard h3{margin:.55rem 0 .2rem;font-size:.94rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .tag{display:inline-block;font-size:.75rem;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:.12rem .6rem}
- .stars{color:#f59e0b;font-size:.85rem;letter-spacing:.15em}
+ .stars{color:var(--rating-star);font-size:.85rem;letter-spacing:.15em}
  .date{color:var(--muted);font-size:.84rem;margin:.2rem 0 0}
  .group-title{display:flex;align-items:center;gap:.8rem;margin:1.6rem 0 .8rem;font-size:1.25rem}
  .group-title::after{content:"";flex:1;border-top:1px solid var(--card-border)}
@@ -50,9 +46,7 @@ const doubanGroups = groupOrder.map(status=>{
  details[open] summary.group-title::before{content:"▾"}
  @media(max-width:700px){main{width:calc(100% - 2rem)}}
 </style>
-</head>
-<body>
-<Header />
+</Fragment>
 <main>
  <section class="page-intro">
   <a class="back" href="/about">← 返回关于我</a>
@@ -67,7 +61,7 @@ const doubanGroups = groupOrder.map(status=>{
    {group.years.map(y=>(
     <>
      <h4 class="year-title">{y.year} 年<span class="group-count">{y.items.length} 条</span></h4>
-     <div class="year-row"><button class="row-arrow prev" type="button" aria-label="向左滚动"><span class="fish flip"><svg viewBox="0 0 18 12" width="38" height="26" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="2" height="1" fill="#1479d6"/><rect x="1" y="2" width="4" height="1" fill="#1479d6"/><rect x="9" y="2" width="4" height="1" fill="#1479d6"/><rect x="1" y="3" width="5" height="1" fill="#1479d6"/><rect x="8" y="3" width="8" height="1" fill="#1479d6"/><rect x="2" y="4" width="16" height="1" fill="#1479d6"/><rect x="3" y="5" width="13" height="1" fill="#1479d6"/><rect x="16" y="5" width="1" height="1" fill="#ffffff"/><rect x="17" y="5" width="1" height="1" fill="#1479d6"/><rect x="3" y="6" width="13" height="1" fill="#1479d6"/><rect x="16" y="6" width="1" height="1" fill="#0b2a4a"/><rect x="17" y="6" width="1" height="1" fill="#1479d6"/><rect x="2" y="7" width="16" height="1" fill="#1479d6"/><rect x="1" y="8" width="5" height="1" fill="#1479d6"/><rect x="8" y="8" width="8" height="1" fill="#1479d6"/><rect x="1" y="9" width="4" height="1" fill="#1479d6"/><rect x="9" y="9" width="4" height="1" fill="#1479d6"/><rect x="2" y="10" width="2" height="1" fill="#1479d6"/><rect x="7" y="5" width="3" height="1" fill="#7cc4f5"/><rect x="8" y="6" width="2" height="1" fill="#7cc4f5"/></svg></span></button><div class="douban">
+     <div class="year-row"><button class="row-arrow prev" type="button" aria-label="向左滚动"><span class="fish flip"><svg viewBox="0 0 18 12" width="38" height="26" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="2" height="1" style="fill:var(--fish-body)"/><rect x="1" y="2" width="4" height="1" style="fill:var(--fish-body)"/><rect x="9" y="2" width="4" height="1" style="fill:var(--fish-body)"/><rect x="1" y="3" width="5" height="1" style="fill:var(--fish-body)"/><rect x="8" y="3" width="8" height="1" style="fill:var(--fish-body)"/><rect x="2" y="4" width="16" height="1" style="fill:var(--fish-body)"/><rect x="3" y="5" width="13" height="1" style="fill:var(--fish-body)"/><rect x="16" y="5" width="1" height="1" style="fill:var(--fish-eye)"/><rect x="17" y="5" width="1" height="1" style="fill:var(--fish-body)"/><rect x="3" y="6" width="13" height="1" style="fill:var(--fish-body)"/><rect x="16" y="6" width="1" height="1" style="fill:var(--fish-pupil)"/><rect x="17" y="6" width="1" height="1" style="fill:var(--fish-body)"/><rect x="2" y="7" width="16" height="1" style="fill:var(--fish-body)"/><rect x="1" y="8" width="5" height="1" style="fill:var(--fish-body)"/><rect x="8" y="8" width="8" height="1" style="fill:var(--fish-body)"/><rect x="1" y="9" width="4" height="1" style="fill:var(--fish-body)"/><rect x="9" y="9" width="4" height="1" style="fill:var(--fish-body)"/><rect x="2" y="10" width="2" height="1" style="fill:var(--fish-body)"/><rect x="7" y="5" width="3" height="1" style="fill:var(--fish-highlight)"/><rect x="8" y="6" width="2" height="1" style="fill:var(--fish-highlight)"/></svg></span></button><div class="douban">
       {y.items.map(item=>(
        <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
         {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
@@ -76,7 +70,7 @@ const doubanGroups = groupOrder.map(status=>{
         <p class="date">标记于 {item.date}</p></div>
        </a>
       ))}
-     </div><button class="row-arrow next" type="button" aria-label="向右滚动"><span class="fish"><svg viewBox="0 0 18 12" width="38" height="26" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="2" height="1" fill="#1479d6"/><rect x="1" y="2" width="4" height="1" fill="#1479d6"/><rect x="9" y="2" width="4" height="1" fill="#1479d6"/><rect x="1" y="3" width="5" height="1" fill="#1479d6"/><rect x="8" y="3" width="8" height="1" fill="#1479d6"/><rect x="2" y="4" width="16" height="1" fill="#1479d6"/><rect x="3" y="5" width="13" height="1" fill="#1479d6"/><rect x="16" y="5" width="1" height="1" fill="#ffffff"/><rect x="17" y="5" width="1" height="1" fill="#1479d6"/><rect x="3" y="6" width="13" height="1" fill="#1479d6"/><rect x="16" y="6" width="1" height="1" fill="#0b2a4a"/><rect x="17" y="6" width="1" height="1" fill="#1479d6"/><rect x="2" y="7" width="16" height="1" fill="#1479d6"/><rect x="1" y="8" width="5" height="1" fill="#1479d6"/><rect x="8" y="8" width="8" height="1" fill="#1479d6"/><rect x="1" y="9" width="4" height="1" fill="#1479d6"/><rect x="9" y="9" width="4" height="1" fill="#1479d6"/><rect x="2" y="10" width="2" height="1" fill="#1479d6"/><rect x="7" y="5" width="3" height="1" fill="#7cc4f5"/><rect x="8" y="6" width="2" height="1" fill="#7cc4f5"/></svg></span></button></div>
+     </div><button class="row-arrow next" type="button" aria-label="向右滚动"><span class="fish"><svg viewBox="0 0 18 12" width="38" height="26" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="2" height="1" style="fill:var(--fish-body)"/><rect x="1" y="2" width="4" height="1" style="fill:var(--fish-body)"/><rect x="9" y="2" width="4" height="1" style="fill:var(--fish-body)"/><rect x="1" y="3" width="5" height="1" style="fill:var(--fish-body)"/><rect x="8" y="3" width="8" height="1" style="fill:var(--fish-body)"/><rect x="2" y="4" width="16" height="1" style="fill:var(--fish-body)"/><rect x="3" y="5" width="13" height="1" style="fill:var(--fish-body)"/><rect x="16" y="5" width="1" height="1" style="fill:var(--fish-eye)"/><rect x="17" y="5" width="1" height="1" style="fill:var(--fish-body)"/><rect x="3" y="6" width="13" height="1" style="fill:var(--fish-body)"/><rect x="16" y="6" width="1" height="1" style="fill:var(--fish-pupil)"/><rect x="17" y="6" width="1" height="1" style="fill:var(--fish-body)"/><rect x="2" y="7" width="16" height="1" style="fill:var(--fish-body)"/><rect x="1" y="8" width="5" height="1" style="fill:var(--fish-body)"/><rect x="8" y="8" width="8" height="1" style="fill:var(--fish-body)"/><rect x="1" y="9" width="4" height="1" style="fill:var(--fish-body)"/><rect x="9" y="9" width="4" height="1" style="fill:var(--fish-body)"/><rect x="2" y="10" width="2" height="1" style="fill:var(--fish-body)"/><rect x="7" y="5" width="3" height="1" style="fill:var(--fish-highlight)"/><rect x="8" y="6" width="2" height="1" style="fill:var(--fish-highlight)"/></svg></span></button></div>
     </>
    ))}
   </details>
@@ -86,7 +80,7 @@ const doubanGroups = groupOrder.map(status=>{
    {group.years.map(y=>(
     <>
      <h4 class="year-title">{y.year} 年<span class="group-count">{y.items.length} 条</span></h4>
-     <div class="year-row"><button class="row-arrow prev" type="button" aria-label="向左滚动"><span class="fish flip"><svg viewBox="0 0 18 12" width="38" height="26" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="2" height="1" fill="#1479d6"/><rect x="1" y="2" width="4" height="1" fill="#1479d6"/><rect x="9" y="2" width="4" height="1" fill="#1479d6"/><rect x="1" y="3" width="5" height="1" fill="#1479d6"/><rect x="8" y="3" width="8" height="1" fill="#1479d6"/><rect x="2" y="4" width="16" height="1" fill="#1479d6"/><rect x="3" y="5" width="13" height="1" fill="#1479d6"/><rect x="16" y="5" width="1" height="1" fill="#ffffff"/><rect x="17" y="5" width="1" height="1" fill="#1479d6"/><rect x="3" y="6" width="13" height="1" fill="#1479d6"/><rect x="16" y="6" width="1" height="1" fill="#0b2a4a"/><rect x="17" y="6" width="1" height="1" fill="#1479d6"/><rect x="2" y="7" width="16" height="1" fill="#1479d6"/><rect x="1" y="8" width="5" height="1" fill="#1479d6"/><rect x="8" y="8" width="8" height="1" fill="#1479d6"/><rect x="1" y="9" width="4" height="1" fill="#1479d6"/><rect x="9" y="9" width="4" height="1" fill="#1479d6"/><rect x="2" y="10" width="2" height="1" fill="#1479d6"/><rect x="7" y="5" width="3" height="1" fill="#7cc4f5"/><rect x="8" y="6" width="2" height="1" fill="#7cc4f5"/></svg></span></button><div class="douban">
+     <div class="year-row"><button class="row-arrow prev" type="button" aria-label="向左滚动"><span class="fish flip"><svg viewBox="0 0 18 12" width="38" height="26" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="2" height="1" style="fill:var(--fish-body)"/><rect x="1" y="2" width="4" height="1" style="fill:var(--fish-body)"/><rect x="9" y="2" width="4" height="1" style="fill:var(--fish-body)"/><rect x="1" y="3" width="5" height="1" style="fill:var(--fish-body)"/><rect x="8" y="3" width="8" height="1" style="fill:var(--fish-body)"/><rect x="2" y="4" width="16" height="1" style="fill:var(--fish-body)"/><rect x="3" y="5" width="13" height="1" style="fill:var(--fish-body)"/><rect x="16" y="5" width="1" height="1" style="fill:var(--fish-eye)"/><rect x="17" y="5" width="1" height="1" style="fill:var(--fish-body)"/><rect x="3" y="6" width="13" height="1" style="fill:var(--fish-body)"/><rect x="16" y="6" width="1" height="1" style="fill:var(--fish-pupil)"/><rect x="17" y="6" width="1" height="1" style="fill:var(--fish-body)"/><rect x="2" y="7" width="16" height="1" style="fill:var(--fish-body)"/><rect x="1" y="8" width="5" height="1" style="fill:var(--fish-body)"/><rect x="8" y="8" width="8" height="1" style="fill:var(--fish-body)"/><rect x="1" y="9" width="4" height="1" style="fill:var(--fish-body)"/><rect x="9" y="9" width="4" height="1" style="fill:var(--fish-body)"/><rect x="2" y="10" width="2" height="1" style="fill:var(--fish-body)"/><rect x="7" y="5" width="3" height="1" style="fill:var(--fish-highlight)"/><rect x="8" y="6" width="2" height="1" style="fill:var(--fish-highlight)"/></svg></span></button><div class="douban">
       {y.items.map(item=>(
        <a class="dcard" href={item.link} target="_blank" rel="noopener noreferrer">
         {(item.poster || item.posterUrl) ? <img class="poster" src={item.poster || item.posterUrl} alt={item.title} loading="lazy" referrerpolicy="no-referrer" /> : <div class="poster">{item.title.slice(0,1)}</div>}
@@ -95,7 +89,7 @@ const doubanGroups = groupOrder.map(status=>{
         <p class="date">标记于 {item.date}</p></div>
        </a>
       ))}
-     </div><button class="row-arrow next" type="button" aria-label="向右滚动"><span class="fish"><svg viewBox="0 0 18 12" width="38" height="26" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="2" height="1" fill="#1479d6"/><rect x="1" y="2" width="4" height="1" fill="#1479d6"/><rect x="9" y="2" width="4" height="1" fill="#1479d6"/><rect x="1" y="3" width="5" height="1" fill="#1479d6"/><rect x="8" y="3" width="8" height="1" fill="#1479d6"/><rect x="2" y="4" width="16" height="1" fill="#1479d6"/><rect x="3" y="5" width="13" height="1" fill="#1479d6"/><rect x="16" y="5" width="1" height="1" fill="#ffffff"/><rect x="17" y="5" width="1" height="1" fill="#1479d6"/><rect x="3" y="6" width="13" height="1" fill="#1479d6"/><rect x="16" y="6" width="1" height="1" fill="#0b2a4a"/><rect x="17" y="6" width="1" height="1" fill="#1479d6"/><rect x="2" y="7" width="16" height="1" fill="#1479d6"/><rect x="1" y="8" width="5" height="1" fill="#1479d6"/><rect x="8" y="8" width="8" height="1" fill="#1479d6"/><rect x="1" y="9" width="4" height="1" fill="#1479d6"/><rect x="9" y="9" width="4" height="1" fill="#1479d6"/><rect x="2" y="10" width="2" height="1" fill="#1479d6"/><rect x="7" y="5" width="3" height="1" fill="#7cc4f5"/><rect x="8" y="6" width="2" height="1" fill="#7cc4f5"/></svg></span></button></div>
+     </div><button class="row-arrow next" type="button" aria-label="向右滚动"><span class="fish"><svg viewBox="0 0 18 12" width="38" height="26" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="2" height="1" style="fill:var(--fish-body)"/><rect x="1" y="2" width="4" height="1" style="fill:var(--fish-body)"/><rect x="9" y="2" width="4" height="1" style="fill:var(--fish-body)"/><rect x="1" y="3" width="5" height="1" style="fill:var(--fish-body)"/><rect x="8" y="3" width="8" height="1" style="fill:var(--fish-body)"/><rect x="2" y="4" width="16" height="1" style="fill:var(--fish-body)"/><rect x="3" y="5" width="13" height="1" style="fill:var(--fish-body)"/><rect x="16" y="5" width="1" height="1" style="fill:var(--fish-eye)"/><rect x="17" y="5" width="1" height="1" style="fill:var(--fish-body)"/><rect x="3" y="6" width="13" height="1" style="fill:var(--fish-body)"/><rect x="16" y="6" width="1" height="1" style="fill:var(--fish-pupil)"/><rect x="17" y="6" width="1" height="1" style="fill:var(--fish-body)"/><rect x="2" y="7" width="16" height="1" style="fill:var(--fish-body)"/><rect x="1" y="8" width="5" height="1" style="fill:var(--fish-body)"/><rect x="8" y="8" width="8" height="1" style="fill:var(--fish-body)"/><rect x="1" y="9" width="4" height="1" style="fill:var(--fish-body)"/><rect x="9" y="9" width="4" height="1" style="fill:var(--fish-body)"/><rect x="2" y="10" width="2" height="1" style="fill:var(--fish-body)"/><rect x="7" y="5" width="3" height="1" style="fill:var(--fish-highlight)"/><rect x="8" y="6" width="2" height="1" style="fill:var(--fish-highlight)"/></svg></span></button></div>
     </>
    ))}
   </>
@@ -103,6 +97,4 @@ const doubanGroups = groupOrder.map(status=>{
  ))}
 </main>
 <script>document.querySelectorAll(".year-row").forEach(row=>{const sc=row.querySelector(".douban"),prev=row.querySelector(".prev"),next=row.querySelector(".next"),cards=[...sc.querySelectorAll(".dcard")];let anim=null;const update=()=>{prev.classList.toggle("is-hidden",sc.scrollLeft<=4);next.classList.toggle("is-hidden",sc.scrollLeft>=sc.scrollWidth-sc.clientWidth-4);};const ease=t=>1-Math.pow(1-t,4);const slide=dir=>{const start=sc.scrollLeft,max=sc.scrollWidth-sc.clientWidth,target=Math.max(0,Math.min(max,start+dir*sc.clientWidth*0.8)),dist=target-start;if(!dist)return;if(anim)cancelAnimationFrame(anim);const t0=performance.now(),dur=720;cards.forEach((c,i)=>{c.style.transitionDelay=(Math.min(i,14)*18)+"ms";c.style.transform="translateY(6px) rotate("+(dir*-1.2)+"deg) scale(.985)";});const step=now=>{const t=Math.min(1,(now-t0)/dur);sc.scrollLeft=start+dist*ease(t);if(t<1){anim=requestAnimationFrame(step);}else{anim=null;cards.forEach(c=>{c.style.transform="";});setTimeout(()=>cards.forEach(c=>c.style.transitionDelay=""),500);update();}};anim=requestAnimationFrame(step);};prev.addEventListener("click",()=>slide(-1));next.addEventListener("click",()=>slide(1));sc.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);update();});</script>
-<Footer />
-</body>
-</html>
+</BaseLayout>

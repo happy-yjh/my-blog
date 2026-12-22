@@ -1,7 +1,5 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
 
 const icons = {
   text: `<path d="M5 6V4h14v2M12 4v16M9 20h6"/>`,
@@ -26,13 +24,11 @@ const tools = [
 ] as const;
 ---
 
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <BaseHead
-      title="在线小工具"
-      description="文本统计、JSON 格式化、时间戳转换、颜色转换等在线小工具集合"
-    />
+<BaseLayout
+    title="在线小工具"
+    description="文本统计、JSON 格式化、时间戳转换、颜色转换等在线小工具集合"
+  >
+  <Fragment slot="head">
     <style>
       .tools-page {
         width: min(1040px, calc(100% - 3rem));
@@ -437,9 +433,7 @@ const tools = [
         }
       }
     </style>
-  </head>
-  <body>
-    <Header />
+  </Fragment>
 
     <main class="tools-page">
       <section class="page-intro">
@@ -694,7 +688,7 @@ const tools = [
       </section>
     </main>
 
-    <Footer />
+    <Fragment slot="after-footer">
 
     <script>
       const getElement = <T extends HTMLElement>(id: string): T => {
@@ -1076,5 +1070,5 @@ const tools = [
           encodeURIComponent(value);
       });
     </script>
-  </body>
-</html>
+    </Fragment>
+</BaseLayout>

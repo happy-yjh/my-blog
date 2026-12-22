@@ -1,7 +1,5 @@
 ---
-import BaseHead from '../../components/BaseHead.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE_TITLE } from '../../consts';
 import { getCollection } from 'astro:content';
 import { formatDate, getPostUrl, sortPosts } from '../../utils/posts';
@@ -46,13 +44,11 @@ const postIndexes = new Map(
 );
 ---
 
-<!doctype html>
-<html lang="zh-CN">
-	<head>
-		<BaseHead
-			title={`博客 - ${SITE_TITLE}`}
-			description="技术博客、学习笔记、踩坑心得与技术总结"
-		/>
+<BaseLayout
+		title={`博客 - ${SITE_TITLE}`}
+		description="技术博客、学习笔记、踩坑心得与技术总结"
+	>
+	<Fragment slot="head">
 		<style>
 			.blog-page {
 				width: min(1040px, calc(100% - 3rem));
@@ -385,9 +381,7 @@ const postIndexes = new Map(
 				}
 			}
 		</style>
-	</head>
-	<body>
-		<Header />
+	</Fragment>
 
 		<main class="blog-page">
 			<section class="page-intro">
@@ -532,7 +526,7 @@ const postIndexes = new Map(
 			}
 		</main>
 
-		<Footer />
+		<Fragment slot="after-footer">
 
 		<script>
 			type HistoryMode = 'push' | 'replace' | null;
@@ -687,5 +681,5 @@ const postIndexes = new Map(
 			window.addEventListener('popstate', applyLocation);
 			applyLocation();
 		</script>
-	</body>
-</html>
+		</Fragment>
+</BaseLayout>

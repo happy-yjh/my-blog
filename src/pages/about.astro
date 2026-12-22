@@ -1,7 +1,5 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_TITLE } from '../consts';
 import { getDoubanItems } from '../lib/douban';
 
@@ -61,10 +59,8 @@ try {
 }
 ---
 
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <BaseHead title={`关于我 - ${SITE_TITLE}`} description="浪浪山小鱼的个人介绍与书影音动态" />
+<BaseLayout title={`关于我 - ${SITE_TITLE}`} description="浪浪山小鱼的个人介绍与书影音动态">
+  <Fragment slot="head">
     <style>
       .about-page {
         --px-ink: var(--pixel-ink);
@@ -883,9 +879,7 @@ try {
         }
       }
     </style>
-  </head>
-  <body>
-    <Header />
+  </Fragment>
 
     <main class="about-page">
       <section class="intro px-panel">
@@ -1162,7 +1156,7 @@ try {
       </section>
     </main>
 
-    <Footer />
+    <Fragment slot="after-footer">
 
     <script>
       const stack = document.querySelector<HTMLElement>('.heat-stack');
@@ -1258,5 +1252,5 @@ try {
         });
       }
     </script>
-  </body>
-</html>
+    </Fragment>
+</BaseLayout>

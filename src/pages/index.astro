@@ -1,7 +1,5 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 import { getCollection } from 'astro:content';
 
@@ -18,10 +16,8 @@ const sections = [
 ];
 ---
 
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+  <Fragment slot="head">
     <style>
       .page {
         min-width: 0;
@@ -35,7 +31,7 @@ const sections = [
       /* Hero */
       .hero {
         --ink: var(--pixel-ink);
-        --on-ink: #eaf4fd;
+        --on-ink: var(--hero-on-ink);
         --blue: var(--accent-fill);
         --blue-hover: var(--accent-fill-hover);
         --blue-text: var(--accent-text);
@@ -597,14 +593,14 @@ const sections = [
 
       /* Latest */
       .latest {
-        --latest-ink: #ffffff;
-        --latest-muted: rgba(255, 255, 255, 0.82);
-        --latest-line: rgba(255, 255, 255, 0.58);
-        --latest-chip: rgba(255, 255, 255, 0.1);
-        --latest-hover: rgba(255, 255, 255, 0.14);
-        --latest-grid: rgba(255, 255, 255, 0.08);
-        --latest-highlight: #7dd3fc;
-        --latest-bg: linear-gradient(135deg, #06284d 0%, #0b3b66 45%, #1479d6 100%);
+        --latest-ink: var(--on-deep);
+        --latest-muted: var(--on-deep-muted);
+        --latest-line: var(--on-deep-line);
+        --latest-chip: var(--on-deep-chip);
+        --latest-hover: var(--on-deep-hover);
+        --latest-grid: var(--on-deep-grid);
+        --latest-highlight: var(--deep-highlight);
+        --latest-bg: var(--deep-panel-bg);
 
         position: relative;
         isolation: isolate;
@@ -1023,9 +1019,7 @@ const sections = [
         }
       }
     </style>
-  </head>
-  <body>
-    <Header />
+  </Fragment>
     <main class="page">
       <div class="shell">
         <section class="hero">
@@ -1230,6 +1224,4 @@ const sections = [
         </section>
       </div>
     </main>
-    <Footer />
-  </body>
-</html>
+</BaseLayout>
