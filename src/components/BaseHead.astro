@@ -50,19 +50,62 @@ const { title, description, image = FallbackImage } = Astro.props;
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
-<!-- 🌙 主题防闪烁初始化脚本 (页面渲染前立即生效) -->
+<!-- 主题初始化必须在 body 解析前同步完成；不读取系统偏好。 -->
 <script is:inline>
-	const theme = (() => {
-		if (typeof localStorage !== 'undefined' && localStorage.getItem('theme-v2')) {
-			return localStorage.getItem('theme-v2');
-		}
-		// 默认跟随系统，极简编辑风以浅色纸面为第一印象
-		return 'light';
-	})();
+  (() => {
+    const storageKey = 'theme-preference';
+    const legacyKeys = ['theme', 'theme-v2'];
+    const root = document.documentElement;
+    let storage = null;
 
-	if (theme === 'dark') {
-		document.documentElement.classList.add('dark');
-	} else {
-		document.documentElement.classList.remove('dark');
-	}
+    try {
+      storage = window.localStorage;
+    } catch {
+      storage = null;
+    }
+
+    const read = (key) => {
+      if (storage === null) return null;
+
+      try {
+        return storage.getItem(key);
+      } catch {
+        return null;
+      }
+    };
+
+    const normalize = (value) =>
+      value === 'dark' || value === 'light' ? value : null;
+
+    const currentTheme = normalize(read(storageKey));
+    const legacyValues = legacyKeys.map(read);
+    const hasLegacy = legacyValues.some((value) => value !== null);
+    const legacyTheme =
+      normalize(legacyValues[0]) ?? normalize(legacyValues[1]);
+    const theme = currentTheme ?? legacyTheme ?? 'light';
+
+    if (storage && hasLegacy) {
+      let migrated = false;
+
+      try {
+        storage.setItem(storageKey, theme);
+        migrated = true;
+      } catch {
+        /* 写入失败时保留旧键，避免丢失已有选择。 */
+      }
+
+      if (migrated) {
+        for (const key of legacyKeys) {
+          try {
+            storage.removeItem(key);
+          } catch {
+            /* 下次加载会继续尝试清理。 */
+          }
+        }
+      }
+    }
+
+    root.classList.toggle('dark', theme === 'dark');
+    root.dataset.theme = theme;
+  })();
 </script>

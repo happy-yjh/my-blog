@@ -43,6 +43,29 @@
   --focus-ring: #1479d6;
   --qr-bg: #ffffff;
 
+  /* 固定深色面板与像素素材色：现有页面不随主题变化。 */
+  --hero-on-ink: #eaf4fd;
+  --on-deep: #ffffff;
+  --on-deep-muted: rgba(255, 255, 255, 0.82);
+  --on-deep-line: rgba(255, 255, 255, 0.58);
+  --on-deep-chip: rgba(255, 255, 255, 0.1);
+  --on-deep-hover: rgba(255, 255, 255, 0.14);
+  --on-deep-grid: rgba(255, 255, 255, 0.08);
+  --deep-highlight: #7dd3fc;
+  --deep-panel-bg: linear-gradient(
+    135deg,
+    #06284d 0%,
+    #0b3b66 45%,
+    var(--brand) 100%
+  );
+  --poster-fallback-bg: linear-gradient(150deg, var(--brand), #38bdf8);
+  --poster-hover-shadow: rgba(20, 121, 214, 0.2);
+  --rating-star: #f59e0b;
+  --fish-body: var(--brand);
+  --fish-eye: #ffffff;
+  --fish-pupil: #0b2a4a;
+  --fish-highlight: #7cc4f5;
+
   --heat-0: #e9f1fa;
   --heat-1: #bcd9fa;
   --heat-2: #6fb0f3;
@@ -133,6 +156,29 @@ html[data-theme="dark"] {
   --grid-line: rgba(107, 184, 255, 0.12);
   --focus-ring: #8ccbff;
   --qr-bg: #ffffff;
+
+  /* 固定深色面板与像素素材色：现有页面不随主题变化。 */
+  --hero-on-ink: #eaf4fd;
+  --on-deep: #ffffff;
+  --on-deep-muted: rgba(255, 255, 255, 0.82);
+  --on-deep-line: rgba(255, 255, 255, 0.58);
+  --on-deep-chip: rgba(255, 255, 255, 0.1);
+  --on-deep-hover: rgba(255, 255, 255, 0.14);
+  --on-deep-grid: rgba(255, 255, 255, 0.08);
+  --deep-highlight: #7dd3fc;
+  --deep-panel-bg: linear-gradient(
+    135deg,
+    #06284d 0%,
+    #0b3b66 45%,
+    var(--brand) 100%
+  );
+  --poster-fallback-bg: linear-gradient(150deg, var(--brand), #38bdf8);
+  --poster-hover-shadow: rgba(20, 121, 214, 0.2);
+  --rating-star: #f59e0b;
+  --fish-body: var(--brand);
+  --fish-eye: #ffffff;
+  --fish-pupil: #0b2a4a;
+  --fish-highlight: #7cc4f5;
 
   --heat-0: #1a3147;
   --heat-1: #1d4f7c;

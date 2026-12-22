@@ -1,7 +1,5 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_TITLE } from '../consts';
 
 const categories = [
@@ -38,13 +36,11 @@ const categories = [
 ];
 ---
 
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <BaseHead
-      title={`网站推荐 - ${SITE_TITLE}`}
-      description="按兴趣整理的游戏、影视、工具与开发站点推荐"
-    />
+<BaseLayout
+    title={`网站推荐 - ${SITE_TITLE}`}
+    description="按兴趣整理的游戏、影视、工具与开发站点推荐"
+  >
+  <Fragment slot="head">
     <style>
       .links-page {
         width: min(1040px, calc(100% - 3rem));
@@ -239,9 +235,7 @@ const categories = [
         }
       }
     </style>
-  </head>
-  <body>
-    <Header />
+  </Fragment>
 
     <main class="links-page">
       <section class="page-intro">
@@ -307,6 +301,4 @@ const categories = [
       </div>
     </main>
 
-    <Footer />
-  </body>
-</html>
+</BaseLayout>
