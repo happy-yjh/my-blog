@@ -27,6 +27,7 @@ const nextPost = posts[currentIndex - 1] ?? null;
 
 <BlogPost
 	{...post.data}
+	slug={post.id}
 	headings={headings}
 	previousPost={previousPost}
 	nextPost={nextPost}
