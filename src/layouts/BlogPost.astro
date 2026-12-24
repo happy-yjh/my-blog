@@ -13,12 +13,14 @@ type Heading = {
 };
 
 type Props = BlogEntry['data'] & {
+	slug: string;
 	headings?: Heading[];
 	previousPost?: BlogEntry | null;
 	nextPost?: BlogEntry | null;
 };
 
 const {
+	slug,
 	title,
 	description,
 	pubDate,
@@ -42,7 +44,7 @@ const getBlogTagUrl = (tag: string) =>
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} image={heroImage ?? `/og/${slug}.png`}>
 	<Fragment slot="head">
 		<style>
 			.post-page {
