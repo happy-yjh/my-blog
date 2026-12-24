@@ -38,6 +38,8 @@ const hasNavigation = Boolean(previousPost || nextPost);
 
 const getBlogTagUrl = (tag: string) =>
 	`/blog?tag=${encodeURIComponent(tag)}`;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <BaseLayout title={title} description={description}>
@@ -382,12 +384,95 @@ const getBlogTagUrl = (tag: string) =>
 				background: transparent;
 			}
 
+			.post-share {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 0.75rem 1rem;
+				width: min(760px, 100%);
+				margin-top: 3.5rem;
+				padding: 1rem 1.25rem;
+				border: 1px solid var(--card-border);
+				border-radius: 14px;
+				background: var(--surface);
+				box-shadow: var(--shadow-xs);
+			}
+
+			.post-share-label {
+				margin: 0;
+				margin-right: auto;
+				color: var(--muted);
+				font-family: var(--mono);
+				font-size: 0.78rem;
+				font-weight: 700;
+				letter-spacing: 0.1em;
+			}
+
+			.share-button {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.45rem;
+				min-height: 2.5rem;
+				padding: 0.5rem 1.1rem;
+				border: 1px solid var(--card-border);
+				border-radius: var(--radius-full);
+				background: var(--surface-soft);
+				color: var(--heading-color);
+				font-family: var(--sans);
+				font-size: 0.9rem;
+				font-weight: 600;
+				cursor: pointer;
+				transition:
+					transform var(--duration-fast) var(--ease-out),
+					border-color var(--duration-fast) var(--ease-out),
+					background-color var(--duration-fast) var(--ease-out),
+					color var(--duration-fast) var(--ease-out),
+					box-shadow var(--duration-fast) var(--ease-out);
+			}
+
+			.share-button svg {
+				flex: none;
+			}
+
+			.share-button.is-primary {
+				border-color: var(--accent-fill-hover);
+				background: var(--accent-fill-hover);
+				color: var(--on-accent);
+			}
+
+			.share-button:hover,
+			.share-button:focus-visible {
+				transform: translateY(-1px);
+				border-color: var(--accent-fill-hover);
+				background: var(--accent-fill-hover);
+				color: var(--on-accent);
+				box-shadow: var(--shadow-sm);
+			}
+
+			.share-button.is-primary:hover,
+			.share-button.is-primary:focus-visible {
+				border-color: var(--accent-strong);
+				background: var(--accent-strong);
+			}
+
+			.share-button[data-state='success'] {
+				border-color: var(--success);
+				background: var(--success-soft);
+				color: var(--success);
+			}
+
+			.share-button[data-state='error'] {
+				border-color: var(--danger);
+				background: var(--danger-soft);
+				color: var(--danger);
+			}
+
 			.post-navigation {
 				display: grid;
 				grid-template-columns: repeat(2, minmax(0, 1fr));
 				gap: 1rem;
 				width: min(760px, 100%);
-				margin-top: 4rem;
+				margin-top: 1.25rem;
 			}
 
 			.post-navigation.is-single {
@@ -496,6 +581,7 @@ const getBlogTagUrl = (tag: string) =>
 				.toc-link,
 				.prose :global(.heading-anchor),
 				.prose :global(.copy-code-button),
+				.share-button,
 				.post-nav-link {
 					transition: none;
 				}
@@ -504,6 +590,8 @@ const getBlogTagUrl = (tag: string) =>
 				.article-tags a:focus-visible,
 				.prose :global(.copy-code-button:hover),
 				.prose :global(.copy-code-button:focus-visible),
+				.share-button:hover,
+				.share-button:focus-visible,
 				.post-nav-link:hover,
 				.post-nav-link:focus-visible {
 					transform: none;
@@ -590,6 +678,65 @@ const getBlogTagUrl = (tag: string) =>
 						<slot />
 					</div>
 				</div>
+
+				<section
+					class="post-share"
+					aria-label="分享这篇文章"
+					data-share-title={title}
+					data-share-text={description}
+					data-share-url={canonicalUrl}
+				>
+					<p class="post-share-label">SHARE / 分享</p>
+					<button
+						type="button"
+						class="share-button is-primary"
+						data-share-button
+						aria-label={`分享《${title}》`}
+						hidden
+					>
+						<svg
+							width="16"
+							height="16"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<circle cx="18" cy="5" r="3"></circle>
+							<circle cx="6" cy="12" r="3"></circle>
+							<circle cx="18" cy="19" r="3"></circle>
+							<line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+							<line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+						</svg>
+						<span>分享</span>
+					</button>
+					<button
+						type="button"
+						class="share-button"
+						data-copy-link-button
+						aria-label="复制这篇文章的链接"
+					>
+						<svg
+							width="16"
+							height="16"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+							<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+						</svg>
+						<span data-copy-link-label>复制链接</span>
+					</button>
+					<span class="sr-only" role="status" aria-live="polite" data-share-status></span>
+				</section>
 
 				{
 					hasNavigation && (
@@ -820,6 +967,109 @@ const getBlogTagUrl = (tag: string) =>
 
 				window.addEventListener('hashchange', updateActiveHeading);
 				updateActiveHeading();
+			}
+
+			// 文章分享：支持系统分享时才显示「分享」按钮，复制链接始终可用。
+			const shareSection = document.querySelector<HTMLElement>('.post-share');
+
+			if (shareSection) {
+				const shareData = {
+					title: shareSection.dataset.shareTitle ?? document.title,
+					text: shareSection.dataset.shareText ?? '',
+					url: shareSection.dataset.shareUrl ?? window.location.href,
+				};
+				const status = shareSection.querySelector<HTMLElement>(
+					'[data-share-status]',
+				);
+				const shareButton = shareSection.querySelector<HTMLButtonElement>(
+					'[data-share-button]',
+				);
+				const copyButton = shareSection.querySelector<HTMLButtonElement>(
+					'[data-copy-link-button]',
+				);
+				const copyLabel = shareSection.querySelector<HTMLElement>(
+					'[data-copy-link-label]',
+				);
+
+				if (shareButton && typeof navigator.share === 'function') {
+					shareButton.hidden = false;
+					shareButton.addEventListener('click', async () => {
+						try {
+							await navigator.share(shareData);
+						} catch (error) {
+							// 用户主动取消不算错误，也不打扰。
+							if (
+								error instanceof DOMException &&
+								error.name === 'AbortError'
+							) {
+								return;
+							}
+							if (status) {
+								status.textContent = '分享失败，可以改用复制链接';
+							}
+						}
+					});
+				}
+
+				if (copyButton && copyLabel) {
+					let resetTimer: number | undefined;
+
+					copyButton.addEventListener('click', async () => {
+						let copied = false;
+
+						try {
+							if (navigator.clipboard?.writeText) {
+								await navigator.clipboard.writeText(shareData.url);
+								copied = true;
+							}
+						} catch {
+							copied = false;
+						}
+
+						if (!copied) {
+							const textArea = document.createElement('textarea');
+							textArea.value = shareData.url;
+							textArea.setAttribute('readonly', '');
+							textArea.style.position = 'fixed';
+							textArea.style.top = '0';
+							textArea.style.left = '0';
+							textArea.style.width = '1px';
+							textArea.style.height = '1px';
+							textArea.style.padding = '0';
+							textArea.style.border = '0';
+							textArea.style.opacity = '0';
+
+							document.body.append(textArea);
+							textArea.select();
+							textArea.setSelectionRange(0, shareData.url.length);
+
+							try {
+								copied = document.execCommand('copy');
+							} catch {
+								copied = false;
+							}
+
+							textArea.remove();
+						}
+
+						window.clearTimeout(resetTimer);
+						copyButton.dataset.state = copied ? 'success' : 'error';
+						copyLabel.textContent = copied ? '已复制' : '复制失败';
+						if (status) {
+							status.textContent = copied
+								? '文章链接已复制'
+								: '复制失败，请手动复制地址栏链接';
+						}
+
+						resetTimer = window.setTimeout(() => {
+							delete copyButton.dataset.state;
+							copyLabel.textContent = '复制链接';
+							if (status) {
+								status.textContent = '';
+							}
+						}, 2000);
+					});
+				}
 			}
 		</script>
 		</Fragment>
