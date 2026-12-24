@@ -1,7 +1,7 @@
 // 构建时为每篇文章生成 1200×630 分享图（OG image）。
 // 路线：satori（布局+文字转 SVG 路径）→ @resvg/resvg-js（栅格化 PNG）。
 // 中文字体：@fontsource/noto-sans-sc 的 unicode-range 切片（WOFF），
-// 只加载标题/站名实际用到的切片，字体随 package-lock 在构建机安装，
+// 只加载标题/元信息实际用到的切片，字体随 package-lock 在构建机安装，
 // 不依赖本地字体，Cloudflare Pages 可复现。Noto Sans SC 为 SIL OFL 1.1。
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -9,7 +9,6 @@ import path from 'node:path';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
-import { SITE_TITLE } from '../consts';
 
 const require = createRequire(import.meta.url);
 const fontPkgDir = path.dirname(
@@ -150,7 +149,7 @@ export interface OgOptions {
 
 export async function renderOgImage({ title, eyebrow }: OgOptions): Promise<Buffer> {
 	const badge = await loadBadge();
-	const metaText = `${SITE_TITLE} yandl.space System online Koi.sys ${eyebrow ?? ''}`;
+	const metaText = `yandl.space System online Koi.sys ${eyebrow ?? ''}`;
 	const titleFont = await loadFonts(title, 700);
 	const metaFont = await loadFonts(metaText, 400);
 	const metaBoldFont = await loadFonts(metaText, 700);
@@ -201,7 +200,7 @@ export async function renderOgImage({ title, eyebrow }: OgOptions): Promise<Buff
 				display: 'flex',
 			},
 		}),
-		// 顶部：徽章 + 站名 / System online
+		// 顶部：徽章 + 域名 / System online
 		h(
 			'div',
 			{
@@ -215,20 +214,19 @@ export async function renderOgImage({ title, eyebrow }: OgOptions): Promise<Buff
 			h(
 				'div',
 				{ style: { display: 'flex', alignItems: 'center', gap: 20 } },
-				h('img', { src: badge, width: 76, height: 76, style: { borderRadius: 38 } }),
+				h('img', { src: badge, width: 64, height: 64, style: { borderRadius: 32 } }),
 				h(
 					'div',
-					{ style: { display: 'flex', flexDirection: 'column', gap: 4 } },
-					h(
-						'div',
-						{ style: { fontSize: 27, fontWeight: 700, color: '#0b1f33', fontFamily: metaBoldFont.families } },
-						SITE_TITLE,
-					),
-					h(
-						'div',
-						{ style: { fontSize: 21, color: '#5f7488', letterSpacing: 1 } },
-						'yandl.space',
-					),
+					{
+						style: {
+							fontSize: 28,
+							fontWeight: 700,
+							color: '#0b1f33',
+							letterSpacing: 1,
+							fontFamily: metaBoldFont.families,
+						},
+					},
+					'yandl.space',
 				),
 			),
 			h(

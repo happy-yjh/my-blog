@@ -1,12 +1,13 @@
 import type { APIRoute } from 'astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { SITE_DESCRIPTION } from '../../consts';
 import { loadFallbackOg, renderOgImage } from '../../lib/og';
 
 // 首页与无图页面的品牌分享图，替代 Astro 模板默认图。
+// 按用户要求不出现站名文字，主标题用站点描述。
 export const GET: APIRoute = async () => {
 	let body: Buffer;
 	try {
-		body = await renderOgImage({ title: SITE_TITLE, eyebrow: SITE_DESCRIPTION });
+		body = await renderOgImage({ title: SITE_DESCRIPTION });
 	} catch (error) {
 		console.warn('Default OG image generation failed:', error);
 		body = await loadFallbackOg();
