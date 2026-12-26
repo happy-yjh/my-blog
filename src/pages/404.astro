@@ -1,0 +1,201 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 · 页面不存在"
+  description="这条鱼游丢了，你访问的页面不存在。回首页或去博客逛逛。"
+>
+  <meta slot="head" name="robots" content="noindex" />
+  <main class="page-shell not-found" id="main-content">
+    <section class="not-found-card" aria-labelledby="not-found-title">
+      <p class="eyebrow">Error 404 · Koi.sys</p>
+      <img
+        class="not-found-koi"
+        src="/hero-koi.svg"
+        alt="像素锦鲤跃浪"
+        width="640"
+        height="480"
+        loading="eager"
+        decoding="async"
+      />
+      <p class="not-found-code" aria-hidden="true">404</p>
+      <h1 id="not-found-title">这条鱼游丢了</h1>
+      <p class="not-found-text">
+        你找的页面不在这片水域，可能是链接过期，或者地址打错了一格。
+      </p>
+      <div class="pixel-dots" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="not-found-actions">
+        <a class="action action--primary" href="/">回首页</a>
+        <a class="action action--secondary" href="/blog">看博客</a>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .not-found {
+    max-width: 680px;
+    padding: clamp(2.5rem, 7vw, 4.5rem) 0 1rem;
+  }
+
+  .not-found-card {
+    padding: clamp(2rem, 6vw, 3.5rem) clamp(1.5rem, 6vw, 3rem);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    background: var(--card-bg);
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+  }
+
+  .not-found-koi {
+    display: block;
+    width: min(300px, 78%);
+    margin: 1.75rem auto 0.5rem;
+    border-radius: 14px;
+    image-rendering: pixelated;
+    animation: koi-float 5s var(--ease-in-out) infinite alternate;
+  }
+
+  @keyframes koi-float {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-6px);
+    }
+  }
+
+  .not-found-code {
+    margin: 1rem 0 0;
+    color: var(--accent-text);
+    font-family: var(--mono);
+    font-size: clamp(3.5rem, 12vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.04em;
+  }
+
+  .not-found-card h1 {
+    margin: 0.75rem 0 0;
+    font-size: clamp(1.6rem, 5vw, 2.1rem);
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+
+  .not-found-text {
+    max-width: 26rem;
+    margin: 0.9rem auto 0;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .pixel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.45rem;
+    margin: 1.6rem 0 0;
+  }
+
+  .pixel-dots span {
+    width: 0.55rem;
+    height: 0.55rem;
+  }
+
+  .pixel-dots span:nth-child(1) {
+    background: var(--heat-1);
+  }
+
+  .pixel-dots span:nth-child(2) {
+    background: var(--heat-2);
+  }
+
+  .pixel-dots span:nth-child(3) {
+    background: var(--heat-3);
+  }
+
+  .pixel-dots span:nth-child(4) {
+    background: var(--heat-2);
+  }
+
+  .pixel-dots span:nth-child(5) {
+    background: var(--heat-1);
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+    margin-top: 1.8rem;
+  }
+
+  .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 8.5rem;
+    padding: 0.7rem 1.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-full);
+    font-weight: 700;
+    line-height: 1.4;
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .action--primary {
+    background: var(--accent-strong);
+    color: var(--on-accent);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .action--primary:hover {
+    background: color-mix(
+      in srgb,
+      var(--accent-strong) 86%,
+      var(--heading-color)
+    );
+    color: var(--on-accent);
+    transform: translateY(-1px);
+  }
+
+  .action--secondary {
+    border-color: var(--card-border);
+    background: var(--surface);
+    color: var(--heading-color);
+  }
+
+  .action--secondary:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--card-border));
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 640px) {
+    .not-found-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .action {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .not-found-koi {
+      animation: none;
+    }
+
+    .action:hover {
+      transform: none;
+    }
+  }
+</style>
