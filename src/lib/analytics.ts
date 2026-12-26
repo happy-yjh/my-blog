@@ -15,20 +15,20 @@ export interface SiteAnalytics {
 const HOST = 'yandl.space';
 const STATS_START = '2026-12-26';
 
-const QUERY = `
-query ($account: String!, $recentStart: Date!, $today: Date!, $statsStart: Date!) {
+const buildQuery = (recentStart: string, today: string): string => `
+{
   viewer {
     accounts(filter: { accountTag: $account }) {
       recent: rumPageloadEventsAdaptiveGroups(
         limit: 1
-        filter: { requestHost: "${HOST}", date_geq: $recentStart, date_leq: $today, bot: 0 }
+        filter: { requestHost: "${HOST}", date_geq: "${recentStart}", date_leq: "${today}", bot: 0 }
       ) {
         count
         sum { visits }
       }
       total: rumPageloadEventsAdaptiveGroups(
         limit: 1
-        filter: { requestHost: "${HOST}", date_geq: $statsStart, date_leq: $today, bot: 0 }
+        filter: { requestHost: "${HOST}", date_geq: "${STATS_START}", date_leq: "${today}", bot: 0 }
       ) {
         count
       }
@@ -54,7 +54,10 @@ const toCount = (value: unknown): number | null =>
 export async function getSiteAnalytics(): Promise<SiteAnalytics | null> {
   const accountId = process.env.CF_ACCOUNT_ID;
   const token = process.env.CF_ANALYTICS_TOKEN;
-  if (!accountId || !token) return null;
+  if (!accountId || !token) {
+    console.warn('[analytics] CF_ACCOUNT_ID / CF_ANALYTICS_TOKEN 未设置，统计块隐藏');
+    return null;
+  }
 
   try {
     const today = shanghaiToday();
@@ -65,18 +68,16 @@ export async function getSiteAnalytics(): Promise<SiteAnalytics | null> {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        query: QUERY,
-        variables: {
-          account: accountId,
-          recentStart: shiftDate(today, -29),
-          today,
-          statsStart: STATS_START,
-        },
+        query: `query ($account: String!) ${buildQuery(shiftDate(today, -29), today)}`,
+        variables: { account: accountId },
       }),
       signal: AbortSignal.timeout(8000),
     });
 
-    if (!response.ok) return null;
+    if (!response.ok) {
+      console.warn(`[analytics] GraphQL 请求失败 HTTP ${response.status}，统计块隐藏`);
+      return null;
+    }
 
     const payload = (await response.json()) as {
       data?: {
@@ -90,7 +91,10 @@ export async function getSiteAnalytics(): Promise<SiteAnalytics | null> {
       errors?: unknown;
     };
 
-    if (payload.errors) return null;
+    if (payload.errors) {
+      console.warn('[analytics] GraphQL 返回错误，统计块隐藏:', JSON.stringify(payload.errors).slice(0, 300));
+      return null;
+    }
 
     const account = payload.data?.viewer?.accounts?.[0];
     const recent = account?.recent?.[0];
