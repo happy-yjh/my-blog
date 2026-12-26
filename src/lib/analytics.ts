@@ -51,6 +51,29 @@ const toCount = (value: unknown): number | null =>
     ? Math.round(value)
     : null;
 
+/**
+ * 近 30 天窗口起点：统计启用前没有数据，窗口不往启用日之前伸。
+ * Cloudflare 自适应采样按查询范围选采样率并放大计数，窗口越长
+ * 放大越明显；启用初期若按完整 30 天查，会查出远超真实的整十数
+ * （2026-12-26 实测：近 30 天浏览 220、累计仅 11，自相矛盾）。
+ * 把起点钳到启用日，启用未满 30 天时近 30 天与累计同窗口、同口径。
+ */
+export const recentWindowStart = (today: string): string => {
+  const thirtyDaysAgo = shiftDate(today, -29);
+  return thirtyDaysAgo > STATS_START ? thirtyDaysAgo : STATS_START;
+};
+
+/**
+ * 口径兜底：不同窗口采样率不同，放大后的估计值可能互相矛盾。
+ * 累计不小于近 30 天浏览、访问不大于浏览，矛盾时取保守一侧，
+ * 保证公开数字不夸大、不自相矛盾。
+ */
+export const reconcileCounts = (counts: SiteAnalytics): SiteAnalytics => {
+  const pageviewsTotal = Math.max(counts.pageviewsTotal, counts.pageviews30d);
+  const visits30d = Math.min(counts.visits30d, counts.pageviews30d);
+  return { visits30d, pageviews30d: counts.pageviews30d, pageviewsTotal };
+};
+
 export async function getSiteAnalytics(): Promise<SiteAnalytics | null> {
   const accountId = process.env.CF_ACCOUNT_ID;
   const token = process.env.CF_ANALYTICS_TOKEN;
@@ -68,7 +91,7 @@ export async function getSiteAnalytics(): Promise<SiteAnalytics | null> {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        query: `query ($account: String!) ${buildQuery(shiftDate(today, -29), today)}`,
+        query: `query ($account: String!) ${buildQuery(recentWindowStart(today), today)}`,
         variables: { account: accountId },
       }),
       signal: AbortSignal.timeout(8000),
@@ -109,7 +132,7 @@ export async function getSiteAnalytics(): Promise<SiteAnalytics | null> {
       return null;
     }
 
-    return { visits30d, pageviews30d, pageviewsTotal };
+    return reconcileCounts({ visits30d, pageviews30d, pageviewsTotal });
   } catch {
     return null;
   }
