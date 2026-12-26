@@ -48,7 +48,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 	<Fragment slot="head">
 		<style>
 			.post-page {
-				width: min(1120px, calc(100% - 3rem));
+				width: min(1040px, calc(100% - 3rem));
 				margin: 0 auto;
 				padding: 4.5rem 0 2rem;
 			}
@@ -59,7 +59,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 
 			.hero-image,
 			.article-header {
-				width: min(760px, 100%);
+				width: min(680px, 100%);
 			}
 
 			.article-header {
@@ -145,13 +145,13 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 
 			.article-layout {
 				display: grid;
-				grid-template-columns: minmax(0, 760px);
+				grid-template-columns: minmax(0, 680px);
 				gap: 3rem;
 				align-items: start;
 			}
 
 			.article-layout.has-toc {
-				grid-template-columns: minmax(0, 760px) minmax(200px, 260px);
+				grid-template-columns: minmax(0, 680px) minmax(200px, 260px);
 				justify-content: space-between;
 			}
 
@@ -238,7 +238,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 				order: 1;
 				min-width: 0;
 				font-size: 1.06rem;
-				line-height: 1.95;
+				line-height: 1.8;
 			}
 
 			.prose :global(h2),
@@ -391,7 +391,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 				flex-wrap: wrap;
 				align-items: center;
 				gap: 0.75rem 1rem;
-				width: min(760px, 100%);
+				width: min(680px, 100%);
 				margin-top: 3.5rem;
 				padding: 1rem 1.25rem;
 				border: 1px solid var(--card-border);
@@ -473,7 +473,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 				display: grid;
 				grid-template-columns: repeat(2, minmax(0, 1fr));
 				gap: 1rem;
-				width: min(760px, 100%);
+				width: min(680px, 100%);
 				margin-top: 1.25rem;
 			}
 
@@ -533,7 +533,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 
 			@media (max-width: 1000px) {
 				.post-page {
-					width: min(760px, calc(100% - 3rem));
+					width: min(680px, calc(100% - 3rem));
 				}
 
 				.article-layout.has-toc {

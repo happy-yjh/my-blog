@@ -257,6 +257,8 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  /* 中英混排自动间距（Cuvii《字体排版》）：汉字与英文/数字间留小空隙，不支持的浏览器自动忽略 */
+  text-autospace: normal;
   transition:
     background-color var(--duration-base) var(--ease-out),
     color var(--duration-base) var(--ease-out);
@@ -326,7 +328,8 @@ h6 {
 
 h1 {
   font-size: clamp(2rem, 4.4vw, 2.75rem);
-  letter-spacing: -0.02em;
+  /* 汉字是全角方块字，负字距会挤压笔画；拉丁大标题的收紧不适用于中文标题 */
+  letter-spacing: 0;
 }
 
 h2 {
@@ -513,6 +516,14 @@ a {
   box-decoration-break: clone;
 }
 
+/* 代码保持原样，不加混排间距 */
+code,
+pre,
+kbd,
+samp {
+  text-autospace: no-autospace;
+}
+
 pre {
   position: relative;
   max-width: 100%;
@@ -641,6 +652,7 @@ table {
   border-radius: var(--radius-md);
   border-collapse: separate;
   border-spacing: 0;
+  font-variant-numeric: tabular-nums;
   background: var(--surface);
   box-shadow: var(--shadow-xs);
   font-size: 0.95rem;
@@ -768,6 +780,8 @@ figcaption {
   color: var(--muted);
   font-size: 0.875rem;
   text-align: center;
+  /* 全角标点自带空白会让居中视觉偏位，裁掉两端多余空隙 */
+  text-spacing-trim: trim-both;
 }
 
 video,
@@ -959,7 +973,7 @@ textarea::placeholder {
   color: var(--heading-color);
   font-size: clamp(2.4rem, 6vw, 4.2rem);
   line-height: 1.15;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
