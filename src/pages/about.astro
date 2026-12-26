@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_TITLE } from '../consts';
 import { getDoubanItems } from '../lib/douban';
+import { getSiteAnalytics } from '../lib/analytics';
 
 const { items: doubanItems, fromCache } = await getDoubanItems();
 const watched = doubanItems.filter((item) => item.status === '看过');
@@ -57,6 +58,9 @@ try {
   ghCells = [];
   ghTotal = '';
 }
+
+const analytics = await getSiteAnalytics();
+const formatCount = (value: number): string => value.toLocaleString('zh-CN');
 ---
 
 <BaseLayout title={`关于我 - ${SITE_TITLE}`} description="浪浪山小鱼的个人介绍与书影音动态">
@@ -922,6 +926,74 @@ try {
         }
       }
 
+      /* 访问统计 */
+      .analytics {
+        margin: 0;
+        padding: clamp(3rem, 6vw, 4.5rem) 0 0;
+        border: 0;
+      }
+
+      .analytics-card {
+        padding: clamp(1.25rem, 3vw, 2rem);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
+      .analytics-item {
+        min-width: 0;
+        padding: 1rem 0.75rem;
+        border: 1px solid var(--card-border);
+        border-radius: 14px;
+        background: var(--surface-soft);
+        text-align: center;
+      }
+
+      .analytics-item b {
+        display: block;
+        color: var(--accent-text);
+        font-family: var(--px-mono);
+        font-size: clamp(1.6rem, 4vw, 2.2rem);
+        font-variant-numeric: tabular-nums;
+        line-height: 1.15;
+      }
+
+      .analytics-item span {
+        color: color-mix(in srgb, var(--px-muted) 78%, var(--heading-color));
+        font-size: 0.85rem;
+        line-height: 1.5;
+      }
+
+      .analytics-note {
+        margin: 1rem 0 0;
+        color: var(--px-muted);
+        font-family: var(--px-mono);
+        font-size: 0.75rem;
+        line-height: 1.6;
+        text-align: right;
+      }
+
+      @media (max-width: 520px) {
+        .analytics-grid {
+          gap: 0.6rem;
+        }
+
+        .analytics-item {
+          padding: 0.8rem 0.35rem;
+        }
+
+        .analytics-item span {
+          font-size: 0.78rem;
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .heat-card,
         .stack-btn,
@@ -1210,6 +1282,39 @@ try {
           )
         }
       </section>
+
+      {
+        analytics && (
+          <section class="analytics" aria-label="访问统计">
+            <div class="section-head">
+              <span class="eyebrow">Visitors</span>
+              <h2>访问统计</h2>
+              <span class="px-line" aria-hidden="true" />
+              <span class="hint">有人路过这片水域的记录</span>
+            </div>
+
+            <div class="analytics-card">
+              <div class="analytics-grid">
+                <div class="analytics-item">
+                  <b>{formatCount(analytics.visits30d)}</b>
+                  <span>近 30 天访问</span>
+                </div>
+                <div class="analytics-item">
+                  <b>{formatCount(analytics.pageviews30d)}</b>
+                  <span>近 30 天浏览</span>
+                </div>
+                <div class="analytics-item">
+                  <b>{formatCount(analytics.pageviewsTotal)}</b>
+                  <span>累计浏览</span>
+                </div>
+              </div>
+              <p class="analytics-note">
+                数据来源 Cloudflare Web Analytics · 部署时更新
+              </p>
+            </div>
+          </section>
+        )
+      }
     </main>
 
     <Fragment slot="after-footer">
