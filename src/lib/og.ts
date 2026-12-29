@@ -116,12 +116,257 @@ export async function loadFallbackOg(): Promise<Buffer> {
 			width: 1200,
 			height: 630,
 			channels: 3,
-			background: '#eef5fc',
+			background: '#f5f8fc',
 		},
 	})
 		.composite([{ input: badge, gravity: 'centre' }])
 		.png()
 		.toBuffer();
+}
+
+// 像素贴纸：字符串位图 → SVG rect 拼图 → sharp 最近邻放大成 PNG data URI，
+// 以 1:1 尺寸嵌入 satori，像素边缘保持锐利不糊。
+// 配色只用站点色系：深灰描边、站点蓝、浅蓝、白。
+const CAT_COLORS: Record<string, string> = {
+	K: '#1a2b3c', // 描边
+	W: '#ffffff', // 白
+	N: '#1479d6', // 站点蓝（鼻头、项圈）
+	L: '#cfe1f5', // 浅蓝（耳内）
+	B: '#8ea6c0', // 悠悠球：蓝灰毛
+	b: '#7890ab', // 悠悠球：暗部
+	S: '#b7c3d0', // 汤圆：银灰底毛
+	s: '#7c8b9c', // 汤圆：虎斑条纹
+};
+
+// 悠悠球：蓝灰英短，圆脸胖身，尾巴在左侧。
+const YOUYOU_ROWS = [
+	'.......KK..............KK...',
+	'......KLLK............KLLK..',
+	'.....KLLLKKKKKKKKKKKKKKLLLK.',
+	'.....KLLBBBBBBBBBBBBBBBBLLK.',
+	'.....KBBBBBBBBBBBBBBBBBBK.',
+	'....KBBBBBBBBBBBBBBBBBBBBK',
+	'....KBBBBBBBBBBBBBBBBBBBBK',
+	'....KBBBBBWKKBBBBBBWKKBBBBBK',
+	'....KBBBBBKKKBBBBBBKKKBBBBBK',
+	'....KBBBBBKKKBBBBBBKKKBBBBBK',
+	'....KBKKKBBBBBBNNBBBBBBKKKBK',
+	'....KBBBBBBBBBKBBKBBBBBBBBBK',
+	'....KBKKKBBBBBBKKBBBBBBKKKBK',
+	'.....KKKKBBBBBBBBBBBBBBKKKK.',
+	'.....KBBBNNNNNNNNNNNNNNBBBK.',
+	'.KK.KBBBBBBBBBBWWBBBBBBBBBBK',
+	'KLLKKBBBBBBBBBBBBBBBBBBBBbK',
+	'KBBKKBBBBBBBBBBBBBBBBBBBBbK',
+	'KBBKKBBBBBBBBBBBBBBBBBBBBbK',
+	'KBBKKBBBBBBBBBBBBBBBBBBBBbK',
+	'KBBKKBBBBBBBBBBBBBBBBBBBBbK',
+	'KBBKKBBBBBKBBBBKKBBBBKBBBbK',
+	'KBBKKBBBBBKBBBBKKBBBBKBBBbK',
+	'KBBKKBBBBBKBBBBKKBBBBKBBBbK',
+	'.KBBKbbbbbbbbbbbbbbbbbbbbK',
+	'..KKKKKKKKKKKKKKKKKKKKKKKK',
+	'..........KBBBBKKBBBBK......',
+	'...........KKKK..KKKK.......',
+];
+
+// 汤圆：银虎斑白美短，白色脸胸 + 灰条纹，尾巴在右侧。
+const TANGYUAN_ROWS = [
+	'....KK..............KK.......',
+	'..KLLK............KLLK......',
+	'.KLLLKKKKKKKKKKKKKKKKLLLK.....',
+	'.KLLSSSssSSssSSssSSSLLK.....',
+	'.KSSSSSssSSssSSssSSSSSK.....',
+	'KSSSSSSssSSWWSSssSSSSSSK....',
+	'KSSSSSSSSSWWWWSSSSSSSSSK....',
+	'KSssSSWKKWWWWWWWWKKSSssSK....',
+	'KSSSSSKKKWWWWWWKKKSSSSSK....',
+	'KSssSSKKKWWWWWWKKKssSSSK....',
+	'KSKKKSSWWWWNNWWWWSSKKKSK....',
+	'KSKKKSWWWWKWWKWWWWSKKKSK....',
+	'KSKKKSSWWWWKKWWWWSSKKKSK....',
+	'.KKKKWWWWWWWWWWWWWWKKKK.....',
+	'.KSSSNNNNNNNNNNNNNNSSSK.....',
+	'KSSSSSSSWWWWNNWWWWSSSSK.KK.',
+	'KSsssSSWWWWWWWWWWSSsssSKKssK',
+	'KSSSSSSWWWWWWWWWWSSSSSSKKssK',
+	'KsssSSWWWWWWWWWWSSsssSKKSSK',
+	'KSSSSSSWWWWWWWWWWSSSSSSKKssK',
+	'KsssSSWWWWWWWWWWSSsssSKKSSK',
+	'KSSSSSKWWWWKKWWWWKSSSSSKKssK',
+	'KSsssSKWWWWKKWWWWKSsssSKKSSK',
+	'KSSSSSKWWWWKKWWWWKSSSSSKKssK',
+	'KSSSSSSWWWWWWWWWWWWSSSSSSKSSK.',
+	'KKKKKKKKKKKKKKKKKKKKKKKK..',
+	'......KWWWWKKWWWWK..........',
+	'.......KKKK..KKKK...........',
+];
+
+function pixelStickerPng(
+	rows: string[],
+	colors: Record<string, string>,
+	scale: number,
+) {
+	const width = Math.max(...rows.map((row) => row.length));
+	const height = rows.length;
+	const cell = (x: number, y: number) => rows[y]?.[x] ?? '.';
+	const cells: string[][] = [];
+	for (let y = -1; y <= height; y++) {
+		const line: string[] = [];
+		for (let x = -1; x <= width; x++) {
+			const char = cell(x, y);
+			if (char !== '.') {
+				line.push(colors[char]);
+				continue;
+			}
+			// 贴纸白边：紧邻图形的透明格补一圈白。
+			let near = false;
+			for (let dy = -1; dy <= 1 && !near; dy++) {
+				for (let dx = -1; dx <= 1; dx++) {
+					if (cell(x + dx, y + dy) !== '.') {
+						near = true;
+						break;
+					}
+				}
+			}
+			line.push(near ? '#ffffff' : '.');
+		}
+		cells.push(line);
+	}
+	const rects: string[] = [];
+	cells.forEach((line, y) => {
+		let x = 0;
+		while (x < line.length) {
+			let end = x + 1;
+			while (end < line.length && line[end] === line[x]) end++;
+			if (line[x] !== '.') {
+				rects.push(
+					`<rect x="${x}" y="${y}" width="${end - x}" height="1" fill="${line[x]}"/>`,
+				);
+			}
+			x = end;
+		}
+	});
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width + 2}" height="${height + 2}" shape-rendering="crispEdges">${rects.join('')}</svg>`;
+	return sharp(Buffer.from(svg))
+		.resize((width + 2) * scale, (height + 2) * scale, { kernel: 'nearest' })
+		.png()
+		.toBuffer();
+}
+
+let catsPromise: Promise<{ youyou: string; tangyuan: string }> | null = null;
+function loadCats() {
+	catsPromise ??= Promise.all([
+		pixelStickerPng(YOUYOU_ROWS, CAT_COLORS, 5),
+		pixelStickerPng(TANGYUAN_ROWS, CAT_COLORS, 5),
+	]).then(([youyou, tangyuan]) => ({
+		youyou: `data:image/png;base64,${youyou.toString('base64')}`,
+		tangyuan: `data:image/png;base64,${tangyuan.toString('base64')}`,
+	}));
+	return catsPromise;
+}
+
+// 小像素图标：位图每个字符一个 div 方块，透明格留空。
+const STAR_ROWS = [
+	'....K....',
+	'....K....',
+	'...KWK...',
+	'..KWWWK..',
+	'KKKWWWKKK',
+	'..KWWWK..',
+	'...KWK...',
+	'....K....',
+	'....K....',
+];
+
+const HEART_ROWS = [
+	'.KK...KK.',
+	'KNNK.KNNK',
+	'KNNNKNNNK',
+	'KNNNNNNNK',
+	'.KNNNNNK.',
+	'..KNNNK..',
+	'...KNK...',
+	'....K....',
+];
+
+function pixelDivs(
+	rows: string[],
+	colors: Record<string, string>,
+	size: number,
+) {
+	return h(
+		'div',
+		{ style: { display: 'flex', flexDirection: 'column' } },
+		...rows.map((row) =>
+			h(
+				'div',
+				{ style: { display: 'flex', flexDirection: 'row' } },
+				...[...row].map((char) =>
+					h('div', {
+						style: {
+							width: size,
+							height: size,
+							backgroundColor: char === '.' ? 'transparent' : colors[char],
+						},
+					}),
+				),
+			),
+		),
+	);
+}
+
+// 底部像素水面：白底上三档蓝色阶梯方块按列高起伏，横贯全宽压住画面底边。
+function pixelWave() {
+	const unit = 12;
+	const heights = [1, 2, 3, 3, 2, 1, 1, 2, 3, 2];
+	const colors = ['#1479d6', '#4f9ae2', '#9cc8f1'];
+	const columns = 1200 / unit;
+	return h(
+		'div',
+		{
+			style: {
+				position: 'absolute',
+				left: 0,
+				top: 594,
+				width: 1200,
+				height: unit * 3,
+				display: 'flex',
+				flexDirection: 'column',
+				justifyContent: 'flex-end',
+				backgroundColor: '#ffffff',
+			},
+		},
+		...[3, 2, 1].map((level) => {
+			const runs: Array<{ width: number; filled: boolean }> = [];
+			for (let i = 0; i < columns; i++) {
+				const filled = heights[i % heights.length] >= level;
+				const last = runs[runs.length - 1];
+				if (last && last.filled === filled) last.width += unit;
+				else runs.push({ width: unit, filled });
+			}
+			return h(
+				'div',
+				{
+					style: {
+						display: 'flex',
+						flexDirection: 'row',
+						width: 1200,
+						height: unit,
+					},
+				},
+				...runs.map((run) =>
+					h('div', {
+						style: {
+							width: run.width,
+							height: unit,
+							backgroundColor: run.filled ? colors[level - 1] : 'transparent',
+						},
+					}),
+				),
+			);
+		}),
+	);
 }
 
 const h = (type: string, props: Record<string, unknown>, ...children: unknown[]) => ({
@@ -131,46 +376,37 @@ const h = (type: string, props: Record<string, unknown>, ...children: unknown[])
 
 function titleFontSize(title: string) {
 	// 按等效全角字数估算：中文记 1，拉丁/数字记 0.55。
+	// 分档按 570px 安全栏宽校准：每档上限都能排成末行不孤字的行数
+	// （1 行 / 7+7 / 8+8 / 10+10 / 11+11+8），短标题放大一档，长标题收小防溢出。
 	const width = [...title].reduce(
 		(sum, char) => sum + (char.codePointAt(0)! > 0x2e7f ? 1 : 0.55),
 		0,
 	);
-	if (width <= 11) return 76;
-	if (width <= 16) return 68;
-	if (width <= 24) return 60;
-	return 52;
+	if (width <= 8) return 70;
+	if (width <= 14) return 72;
+	if (width <= 16) return 64;
+	if (width <= 30) return 48;
+	return 40;
 }
 
 export interface OgOptions {
 	title: string;
-	/** 标题上方的小标签，如日期或分类。 */
+	/** 标题下方的小字，如日期或分类。 */
 	eyebrow?: string;
 }
 
 export async function renderOgImage({ title, eyebrow }: OgOptions): Promise<Buffer> {
-	const badge = await loadBadge();
-	const metaText = `yandl.space System online Koi.sys ${eyebrow ?? ''}`;
+	const [badge, cats] = await Promise.all([loadBadge(), loadCats()]);
+	const metaText = `yandl.space ${eyebrow ?? ''}`;
 	const titleFont = await loadFonts(title, 700);
 	const metaFont = await loadFonts(metaText, 400);
 	const metaBoldFont = await loadFonts(metaText, 700);
 	const fonts = [...titleFont.fonts, ...metaFont.fonts, ...metaBoldFont.fonts];
 
-	// 微信卡片按中心方图裁切（约 x 285–915）：标题主体收在居中 680px 安全区内，
-	// 大字号、左对齐；边框与角落装饰被裁掉也不影响信息。
-	const pixelRow = h(
-		'div',
-		{ style: { display: 'flex', gap: 8 } },
-		...[0, 1, 2, 3, 4].map((i) =>
-			h('div', {
-				style: {
-					width: 14,
-					height: 14,
-					backgroundColor: i % 2 ? '#7cc4f5' : '#1479d6',
-				},
-			}),
-		),
-	);
+	const squares = ['#1479d6', '#2f86db', '#4a94e0', '#65a2e5', '#80b1ea', '#9bc0ef'];
 
+	// 微信卡片按中心方图裁切（约 x 285–915）：标题、域名、日期收在 x=315 起、宽 570 的
+	// 安全栏内并左对齐；像素猫、星星、爱心只是装饰，可落在安全栏外，被裁不丢信息。
 	const tree = h(
 		'div',
 		{
@@ -178,139 +414,156 @@ export async function renderOgImage({ title, eyebrow }: OgOptions): Promise<Buff
 				width: 1200,
 				height: 630,
 				display: 'flex',
-				flexDirection: 'column',
-				backgroundColor: '#f5f8fc',
-				backgroundImage:
-					'linear-gradient(135deg, #ffffff 0%, #eef5fc 55%, #e1f0fd 100%)',
-				fontFamily: metaFont.families,
-				color: '#0b1f33',
 				position: 'relative',
+				backgroundColor: '#f5f8fc',
+				fontFamily: metaFont.families,
 			},
 		},
-		// 弱边框内框
-		h('div', {
-			style: {
-				position: 'absolute',
-				top: 34,
-				left: 34,
-				right: 34,
-				bottom: 34,
-				border: '2px solid #cfddec',
-				borderRadius: 24,
-				display: 'flex',
-			},
-		}),
-		// 顶部：徽章 + 域名 / System online
-		h(
-			'div',
-			{
-				style: {
-					display: 'flex',
-					alignItems: 'center',
-					justifyContent: 'space-between',
-					padding: '64px 84px 0 315px',
-				},
-			},
-			h(
-				'div',
-				{ style: { display: 'flex', alignItems: 'center', gap: 20 } },
-				h('img', { src: badge, width: 64, height: 64, style: { borderRadius: 32 } }),
-				h(
-					'div',
-					{
-						style: {
-							fontSize: 28,
-							fontWeight: 700,
-							color: '#0b1f33',
-							letterSpacing: 1,
-							fontFamily: metaBoldFont.families,
-						},
-					},
-					'yandl.space',
-				),
-			),
-			h(
-				'div',
-				{
-					style: {
-						display: 'flex',
-						alignItems: 'center',
-						gap: 10,
-						border: '2px solid #cfddec',
-						borderRadius: 999,
-						padding: '8px 18px',
-						fontSize: 19,
-						color: '#0d68c4',
-						backgroundColor: '#ffffff',
-					},
-				},
-				h('div', {
-					style: { width: 11, height: 11, borderRadius: 6, backgroundColor: '#1479d6' },
-				}),
-				'System online',
-			),
-		),
-		// 中部：像素点 + 标题（居中安全区）
+		// 信息组：品牌行 → 像素方块行 → 标题 → 日期，同一左轴线，组内距小于上下留白，
+		// 整体在像素水面之上居中略偏上。
 		h(
 			'div',
 			{
 				style: {
 					display: 'flex',
 					flexDirection: 'column',
-					alignItems: 'center',
 					justifyContent: 'center',
-					flexGrow: 1,
-					padding: '0 315px',
+					width: 1200,
+					height: 594,
+					padding: '0 315px 24px',
 				},
 			},
+			// 品牌行：放大的像素锦鲤徽章 + 域名，全图只出现这一次。
 			h(
 				'div',
-				{
-					style: {
-						display: 'flex',
-						flexDirection: 'column',
-						gap: 26,
-						width: 570,
-					},
-				},
-				pixelRow,
+				{ style: { display: 'flex', alignItems: 'center', gap: 18 } },
+				h('img', {
+					src: badge,
+					width: 88,
+					height: 88,
+					style: { width: 88, height: 88, borderRadius: 44 },
+				}),
 				h(
 					'div',
 					{
 						style: {
-							fontSize: titleFontSize(title),
+							fontSize: 28,
 							fontWeight: 700,
-							fontFamily: titleFont.families,
-							lineHeight: 1.28,
-							color: '#0b1f33',
+							fontFamily: metaBoldFont.families,
+							lineHeight: 1.3,
+							color: '#1a2b3c',
 						},
 					},
-					title,
+					'yandl.space',
 				),
-				eyebrow
-					? h(
-							'div',
-							{ style: { fontSize: 24, color: '#5f7488', letterSpacing: 1 } },
-							eyebrow,
-						)
-					: h('div', { style: { display: 'flex' } }),
 			),
+			// 像素方块行：站点蓝由深到浅的一排方块，与标题左对齐成组。
+			h(
+				'div',
+				{ style: { display: 'flex', gap: 6, marginTop: 26 } },
+				...squares.map((color) =>
+					h('div', {
+						style: { width: 12, height: 12, backgroundColor: color },
+					}),
+				),
+			),
+			// 标题：唯一主角。
+			h(
+				'div',
+				{
+					style: {
+						width: 570,
+						marginTop: 18,
+						fontSize: titleFontSize(title),
+						fontWeight: 700,
+						fontFamily: titleFont.families,
+						lineHeight: 1.3,
+						color: '#1a2b3c',
+					},
+				},
+				title,
+			),
+			...(eyebrow
+				? [
+						h(
+							'div',
+							{
+								style: {
+									display: 'flex',
+									alignItems: 'center',
+									gap: 10,
+									marginTop: 18,
+								},
+							},
+							h('div', {
+								style: { width: 8, height: 8, backgroundColor: '#1479d6' },
+							}),
+							h(
+								'div',
+								{
+									style: {
+										fontSize: 22,
+										lineHeight: 1.4,
+										color: '#5f7488',
+									},
+								},
+								eyebrow,
+							),
+						),
+					]
+				: []),
 		),
-		// 底部：域名 + Koi.sys
+		// 底部像素水面压底，平衡重心。
+		pixelWave(),
+		// 两只像素猫贴纸：坐在水面上，并排，不与标题争视线。
+		h('img', {
+			src: cats.youyou,
+			width: 150,
+			height: 150,
+			style: {
+				position: 'absolute',
+				left: 888,
+				top: 444,
+				width: 150,
+				height: 150,
+			},
+		}),
+		h('img', {
+			src: cats.tangyuan,
+			width: 150,
+			height: 150,
+			style: {
+				position: 'absolute',
+				left: 1038,
+				top: 444,
+				width: 150,
+				height: 150,
+			},
+		}),
+		// 猫头顶的一颗像素星、一颗像素爱心。
 		h(
 			'div',
 			{
 				style: {
+					position: 'absolute',
+					left: 930,
+					top: 398,
 					display: 'flex',
-					alignItems: 'center',
-					justifyContent: 'space-between',
-					padding: '0 84px 60px 315px',
-					fontSize: 21,
-					color: '#5f7488',
 				},
 			},
-			h('div', { style: { display: 'flex', letterSpacing: 1 } }, 'yandl.space'),
-			h('div', { style: { display: 'flex', letterSpacing: 1 } }, 'Koi.sys'),
+			pixelDivs(STAR_ROWS, CAT_COLORS, 4),
+		),
+		h(
+			'div',
+			{
+				style: {
+					position: 'absolute',
+					left: 1020,
+					top: 402,
+					display: 'flex',
+				},
+			},
+			pixelDivs(HEART_ROWS, CAT_COLORS, 4),
 		),
 	);
 
