@@ -369,39 +369,6 @@ function pixelWave() {
 	);
 }
 
-// 右上角像素阶梯点阵：四行递减的 8px 方块，深浅渐次。
-function pixelCluster() {
-	const colors = ['#1479d6', '#3f91e1', '#69a8e7', '#93c1ee', '#b9d7f4', '#d6e7f8'];
-	return h(
-		'div',
-		{
-			style: {
-				position: 'absolute',
-				left: 1080,
-				top: 72,
-				display: 'flex',
-				flexDirection: 'column',
-				gap: 8,
-			},
-		},
-		...[4, 3, 2, 1].map((count, row) =>
-			h(
-				'div',
-				{ style: { display: 'flex', flexDirection: 'row', gap: 8 } },
-				...Array.from({ length: count }, (_, col) =>
-					h('div', {
-						style: {
-							width: 8,
-							height: 8,
-							backgroundColor: colors[row + col],
-						},
-					}),
-				),
-			),
-		),
-	);
-}
-
 const h = (type: string, props: Record<string, unknown>, ...children: unknown[]) => ({
 	type,
 	props: { ...props, children: children.length <= 1 ? children[0] : children },
@@ -439,7 +406,7 @@ export async function renderOgImage({ title, eyebrow }: OgOptions): Promise<Buff
 	const squares = ['#1479d6', '#2f86db', '#4a94e0', '#65a2e5', '#80b1ea', '#9bc0ef'];
 
 	// 微信卡片按中心方图裁切（约 x 285–915）：标题、域名、日期收在 x=315 起、宽 570 的
-	// 安全栏内并左对齐；像素猫、星星、爱心、点阵只是装饰，可落在安全栏外，被裁不丢信息。
+	// 安全栏内并左对齐；像素猫、星星、爱心只是装饰，可落在安全栏外，被裁不丢信息。
 	const tree = h(
 		'div',
 		{
@@ -598,7 +565,6 @@ export async function renderOgImage({ title, eyebrow }: OgOptions): Promise<Buff
 			},
 			pixelDivs(HEART_ROWS, CAT_COLORS, 4),
 		),
-		pixelCluster(),
 	);
 
 	const svg = await satori(tree as never, { width: 1200, height: 630, fonts });
