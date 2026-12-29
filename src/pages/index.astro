@@ -250,10 +250,10 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
         letter-spacing: 0.06em;
         text-decoration: none;
         transition:
-          transform 160ms ease,
-          box-shadow 160ms ease,
-          background-color 160ms ease,
-          color 160ms ease;
+          transform var(--duration-fast) var(--ease-out),
+          box-shadow var(--duration-fast) var(--ease-out),
+          background-color var(--duration-fast) var(--ease-out),
+          color var(--duration-fast) var(--ease-out);
       }
 
       .page.home-page .button--primary {
@@ -275,7 +275,7 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
 
       .page.home-page .button__arrow {
         display: inline-block;
-        transition: transform 160ms ease;
+        transition: transform var(--duration-fast) var(--ease-out);
       }
 
       .page.home-page .button:hover .button__arrow {
@@ -496,7 +496,7 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
 
       .page.home-page .section-link span {
         display: inline-block;
-        transition: transform 160ms ease;
+        transition: transform var(--duration-fast) var(--ease-out);
       }
 
       .page.home-page .section-link:hover span {
@@ -530,10 +530,10 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
         color: var(--text-color);
         text-decoration: none;
         transition:
-          transform 180ms ease,
-          border-color 180ms ease,
-          background-color 180ms ease,
-          box-shadow 180ms ease;
+          transform var(--duration-fast) var(--ease-out),
+          border-color var(--duration-fast) var(--ease-out),
+          background-color var(--duration-fast) var(--ease-out),
+          box-shadow var(--duration-fast) var(--ease-out);
       }
 
 
@@ -587,7 +587,7 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
         font-family: var(--mono);
         font-size: 1.1rem;
         line-height: 1;
-        transition: transform 180ms ease;
+        transition: transform var(--duration-fast) var(--ease-out);
       }
 
       .page.home-page .index-card:hover .index-card__arrow {
@@ -687,7 +687,7 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
         padding: clamp(1.15rem, 2.6vw, 1.75rem);
         color: inherit;
         text-decoration: none;
-        transition: background-color 180ms ease;
+        transition: background-color var(--duration-fast) var(--ease-out);
       }
 
       .page.home-page .latest-link:hover {
@@ -753,7 +753,7 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
         font-family: var(--mono);
         font-size: 1.1rem;
         line-height: 1;
-        transition: transform 180ms ease;
+        transition: transform var(--duration-fast) var(--ease-out);
       }
 
       .page.home-page .latest-link:hover .latest-arrow {
@@ -1021,9 +1021,9 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
           transition: none;
         }
 
-        /* 标签条属于低权重环境动效，豁免全局 reduced-motion 停止规则。 */
         .page.home-page .tag-ticker__track {
-          animation: home-ticker 120s linear infinite !important;
+          animation: none !important;
+          transform: none !important;
         }
       }
     </style>
