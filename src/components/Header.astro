@@ -148,8 +148,8 @@ const isSearchPage = Astro.url.pathname.startsWith('/search');
     text-decoration: none;
     white-space: nowrap;
     transition:
-      color 0.2s,
-      border-color 0.2s;
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
   }
 
   .internal-links :global(a:hover),
@@ -177,10 +177,10 @@ const isSearchPage = Astro.url.pathname.startsWith('/search');
     background: var(--surface);
     color: var(--muted);
     transition:
-      border-color 0.2s,
-      background-color 0.2s,
-      color 0.2s,
-      transform 0.2s;
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
   }
 
   .search-link:hover,

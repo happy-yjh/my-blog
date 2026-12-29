@@ -458,11 +458,11 @@ const formatCount = (value: number): string => value.toLocaleString('zh-CN');
         backface-visibility: hidden;
         -webkit-backface-visibility: hidden;
         transition:
-          transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
-          opacity 320ms ease,
-          box-shadow 400ms ease,
-          background-color 300ms ease,
-          border-color 300ms ease;
+          transform 520ms var(--ease-out),
+          opacity var(--duration-base) var(--ease-out),
+          box-shadow var(--duration-base) var(--ease-out),
+          background-color var(--duration-base) var(--ease-out),
+          border-color var(--duration-base) var(--ease-out);
       }
 
       .heat-card.front {
@@ -737,11 +737,11 @@ const formatCount = (value: number): string => value.toLocaleString('zh-CN');
         letter-spacing: 0.04em;
         cursor: pointer;
         transition:
-          transform 0.15s,
-          box-shadow 0.15s,
-          background-color 0.15s,
-          border-color 0.15s,
-          color 0.15s;
+          transform var(--duration-fast) var(--ease-out),
+          box-shadow var(--duration-fast) var(--ease-out),
+          background-color var(--duration-fast) var(--ease-out),
+          border-color var(--duration-fast) var(--ease-out),
+          color var(--duration-fast) var(--ease-out);
       }
 
       .stack-btn:hover {
@@ -784,11 +784,11 @@ const formatCount = (value: number): string => value.toLocaleString('zh-CN');
         font-weight: 700;
         cursor: pointer;
         transition:
-          transform 0.15s,
-          box-shadow 0.15s,
-          background-color 0.15s,
-          border-color 0.15s,
-          color 0.15s;
+          transform var(--duration-fast) var(--ease-out),
+          box-shadow var(--duration-fast) var(--ease-out),
+          background-color var(--duration-fast) var(--ease-out),
+          border-color var(--duration-fast) var(--ease-out),
+          color var(--duration-fast) var(--ease-out);
       }
 
       .pip::before {
@@ -1296,15 +1296,15 @@ const formatCount = (value: number): string => value.toLocaleString('zh-CN');
             <div class="analytics-card">
               <div class="analytics-grid">
                 <div class="analytics-item">
-                  <b>{formatCount(analytics.visits30d)}</b>
+                  <b data-count={analytics.visits30d}>{formatCount(analytics.visits30d)}</b>
                   <span>近 30 天访问</span>
                 </div>
                 <div class="analytics-item">
-                  <b>{formatCount(analytics.pageviews30d)}</b>
+                  <b data-count={analytics.pageviews30d}>{formatCount(analytics.pageviews30d)}</b>
                   <span>近 30 天浏览</span>
                 </div>
                 <div class="analytics-item">
-                  <b>{formatCount(analytics.pageviewsTotal)}</b>
+                  <b data-count={analytics.pageviewsTotal}>{formatCount(analytics.pageviewsTotal)}</b>
                   <span>累计浏览</span>
                 </div>
               </div>
@@ -1382,7 +1382,7 @@ const formatCount = (value: number): string => value.toLocaleString('zh-CN');
             window.clearTimeout(switchTimer);
             switchTimer = window.setTimeout(() => {
               stack.classList.remove('is-switching');
-            }, 620);
+            }, 540);
           }
         };
 
@@ -1412,6 +1412,86 @@ const formatCount = (value: number): string => value.toLocaleString('zh-CN');
           });
         });
       }
+    
+      // 访问统计数字滚动入场（NumberFlow 思路，原生实现）
+const analyticsCounters = Array.from(
+  document.querySelectorAll<HTMLElement>('.analytics b[data-count]'),
+);
+
+if (analyticsCounters.length > 0) {
+  const prefersReducedMotion = (): boolean =>
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+  const readCountTarget = (node: HTMLElement): number | null => {
+    const raw = node.dataset.count?.trim();
+    if (!raw) return null;
+
+    const target = Number(raw.replace(/,/g, ''));
+    return Number.isFinite(target) ? target : null;
+  };
+
+  const formatCountValue = (value: number): string =>
+    Math.round(value).toLocaleString('zh-CN');
+
+  const animateCount = (node: HTMLElement, target: number): void => {
+    const duration = 900;
+    const startedAt = performance.now();
+    const easeOutExpo = (progress: number): number =>
+      progress >= 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+
+    node.textContent = formatCountValue(0);
+
+    const tick = (now: number): void => {
+      const progress = Math.min(
+        1,
+        Math.max(0, (now - startedAt) / duration),
+      );
+
+      node.textContent = formatCountValue(target * easeOutExpo(progress));
+
+      if (progress < 1) requestAnimationFrame(tick);
+    };
+
+    requestAnimationFrame(tick);
+  };
+
+  if (
+    prefersReducedMotion() ||
+    typeof window.IntersectionObserver !== 'function'
+  ) {
+    analyticsCounters.forEach((node) => {
+      const target = readCountTarget(node);
+      if (target !== null) node.textContent = formatCountValue(target);
+    });
+  } else {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+
+          const node = entry.target as HTMLElement;
+          observer.unobserve(node);
+
+          const target = readCountTarget(node);
+          if (target === null) return;
+
+          if (prefersReducedMotion()) {
+            node.textContent = formatCountValue(target);
+            return;
+          }
+
+          animateCount(node, target);
+        });
+      },
+      { threshold: 0.2 },
+    );
+
+    analyticsCounters.forEach((node) => {
+      if (readCountTarget(node) !== null) observer.observe(node);
+    });
+  }
+}
+
     </script>
     </Fragment>
 </BaseLayout>

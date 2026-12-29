@@ -111,11 +111,11 @@ const postIndexes = new Map(
 				letter-spacing: 0.05em;
 				text-decoration: none;
 				transition:
-					transform 0.2s,
-					border-color 0.2s,
-					background-color 0.2s,
-					color 0.2s,
-					box-shadow 0.2s;
+					transform var(--duration-fast) var(--ease-out),
+					border-color var(--duration-fast) var(--ease-out),
+					background-color var(--duration-fast) var(--ease-out),
+					color var(--duration-fast) var(--ease-out),
+					box-shadow var(--duration-fast) var(--ease-out);
 			}
 
 			.tag-chip:hover {
@@ -199,10 +199,10 @@ const postIndexes = new Map(
 				background: var(--surface);
 				box-shadow: var(--shadow-xs);
 				transition:
-					transform 0.25s,
-					border-color 0.25s,
-					box-shadow 0.25s,
-					background-color 0.25s;
+					transform var(--duration-base) var(--ease-out),
+					border-color var(--duration-base) var(--ease-out),
+					box-shadow var(--duration-base) var(--ease-out),
+					background-color var(--duration-base) var(--ease-out);
 			}
 
 			.post-card:hover,
@@ -249,7 +249,7 @@ const postIndexes = new Map(
 				font-family: var(--sans);
 				font-size: clamp(1.25rem, 2.4vw, 1.65rem);
 				line-height: 1.35;
-				transition: color 0.2s;
+				transition: color var(--duration-fast) var(--ease-out);
 			}
 
 			.post-link:hover .post-title,
@@ -287,10 +287,10 @@ const postIndexes = new Map(
 				color: var(--heading-color);
 				font-size: 1.1rem;
 				transition:
-					transform 0.25s,
-					background-color 0.25s,
-					color 0.25s,
-					border-color 0.25s;
+					transform var(--duration-base) var(--ease-out),
+					background-color var(--duration-base) var(--ease-out),
+					color var(--duration-base) var(--ease-out),
+					border-color var(--duration-base) var(--ease-out);
 			}
 
 			.post-link:hover .post-arrow,
