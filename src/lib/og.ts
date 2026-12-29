@@ -116,7 +116,7 @@ export async function loadFallbackOg(): Promise<Buffer> {
 			width: 1200,
 			height: 630,
 			channels: 3,
-			background: '#eef5fc',
+			background: '#f5f8fc',
 		},
 	})
 		.composite([{ input: badge, gravity: 'centre' }])
@@ -131,46 +131,34 @@ const h = (type: string, props: Record<string, unknown>, ...children: unknown[])
 
 function titleFontSize(title: string) {
 	// 按等效全角字数估算：中文记 1，拉丁/数字记 0.55。
+	// 分档按 570px 安全栏宽校准：短标题大而稳，长标题收小，避免溢出与末行孤字。
 	const width = [...title].reduce(
 		(sum, char) => sum + (char.codePointAt(0)! > 0x2e7f ? 1 : 0.55),
 		0,
 	);
-	if (width <= 11) return 76;
-	if (width <= 16) return 68;
-	if (width <= 24) return 60;
-	return 52;
+	if (width <= 12) return 72;
+	if (width <= 16) return 64;
+	if (width <= 18) return 56;
+	if (width <= 30) return 48;
+	return 40;
 }
 
 export interface OgOptions {
 	title: string;
-	/** 标题上方的小标签，如日期或分类。 */
+	/** 标题下方的小字，如日期或分类。 */
 	eyebrow?: string;
 }
 
 export async function renderOgImage({ title, eyebrow }: OgOptions): Promise<Buffer> {
 	const badge = await loadBadge();
-	const metaText = `yandl.space System online Koi.sys ${eyebrow ?? ''}`;
+	const metaText = `yandl.space ${eyebrow ?? ''}`;
 	const titleFont = await loadFonts(title, 700);
 	const metaFont = await loadFonts(metaText, 400);
 	const metaBoldFont = await loadFonts(metaText, 700);
 	const fonts = [...titleFont.fonts, ...metaFont.fonts, ...metaBoldFont.fonts];
 
-	// 微信卡片按中心方图裁切（约 x 285–915）：标题主体收在居中 680px 安全区内，
-	// 大字号、左对齐；边框与角落装饰被裁掉也不影响信息。
-	const pixelRow = h(
-		'div',
-		{ style: { display: 'flex', gap: 8 } },
-		...[0, 1, 2, 3, 4].map((i) =>
-			h('div', {
-				style: {
-					width: 14,
-					height: 14,
-					backgroundColor: i % 2 ? '#7cc4f5' : '#1479d6',
-				},
-			}),
-		),
-	);
-
+	// 微信卡片按中心方图裁切（约 x 285–915）：全部信息收在 x=315 起、宽 570 的
+	// 安全栏内并左对齐，栏外纯留白，被裁不丢信息。
 	const tree = h(
 		'div',
 		{
@@ -179,138 +167,88 @@ export async function renderOgImage({ title, eyebrow }: OgOptions): Promise<Buff
 				height: 630,
 				display: 'flex',
 				flexDirection: 'column',
+				alignItems: 'flex-start',
+				padding: '72px 315px',
 				backgroundColor: '#f5f8fc',
-				backgroundImage:
-					'linear-gradient(135deg, #ffffff 0%, #eef5fc 55%, #e1f0fd 100%)',
 				fontFamily: metaFont.families,
-				color: '#0b1f33',
-				position: 'relative',
 			},
 		},
-		// 弱边框内框
-		h('div', {
-			style: {
-				position: 'absolute',
-				top: 34,
-				left: 34,
-				right: 34,
-				bottom: 34,
-				border: '2px solid #cfddec',
-				borderRadius: 24,
-				display: 'flex',
-			},
-		}),
-		// 顶部：徽章 + 域名 / System online
+		// 顶部品牌行：锦鲤徽章 + 域名，全图只出现这一次。
 		h(
 			'div',
 			{
 				style: {
 					display: 'flex',
 					alignItems: 'center',
-					justifyContent: 'space-between',
-					padding: '64px 84px 0 315px',
+					flexShrink: 0,
+					gap: 16,
 				},
 			},
-			h(
-				'div',
-				{ style: { display: 'flex', alignItems: 'center', gap: 20 } },
-				h('img', { src: badge, width: 64, height: 64, style: { borderRadius: 32 } }),
-				h(
-					'div',
-					{
-						style: {
-							fontSize: 28,
-							fontWeight: 700,
-							color: '#0b1f33',
-							letterSpacing: 1,
-							fontFamily: metaBoldFont.families,
-						},
-					},
-					'yandl.space',
-				),
-			),
+			h('img', {
+				src: badge,
+				width: 56,
+				height: 56,
+				style: { borderRadius: 28 },
+			}),
 			h(
 				'div',
 				{
 					style: {
-						display: 'flex',
-						alignItems: 'center',
-						gap: 10,
-						border: '2px solid #cfddec',
-						borderRadius: 999,
-						padding: '8px 18px',
-						fontSize: 19,
-						color: '#0d68c4',
-						backgroundColor: '#ffffff',
+						fontSize: 24,
+						fontWeight: 700,
+						fontFamily: metaBoldFont.families,
+						lineHeight: 1.3,
+						color: '#1a2b3c',
 					},
 				},
-				h('div', {
-					style: { width: 11, height: 11, borderRadius: 6, backgroundColor: '#1479d6' },
-				}),
-				'System online',
+				'yandl.space',
 			),
 		),
-		// 中部：像素点 + 标题（居中安全区）
+		// 主体：蓝色短线 + 标题 + 日期，在品牌行与底边之间居中。
 		h(
 			'div',
 			{
 				style: {
 					display: 'flex',
 					flexDirection: 'column',
-					alignItems: 'center',
+					alignItems: 'flex-start',
 					justifyContent: 'center',
 					flexGrow: 1,
-					padding: '0 315px',
+					flexShrink: 0,
+					width: 570,
+					gap: 24,
 				},
 			},
+			h('div', { style: { width: 48, height: 6, backgroundColor: '#1479d6' } }),
 			h(
 				'div',
 				{
 					style: {
-						display: 'flex',
-						flexDirection: 'column',
-						gap: 26,
 						width: 570,
+						fontSize: titleFontSize(title),
+						fontWeight: 700,
+						fontFamily: titleFont.families,
+						lineHeight: 1.3,
+						color: '#1a2b3c',
 					},
 				},
-				pixelRow,
-				h(
-					'div',
-					{
-						style: {
-							fontSize: titleFontSize(title),
-							fontWeight: 700,
-							fontFamily: titleFont.families,
-							lineHeight: 1.28,
-							color: '#0b1f33',
-						},
-					},
-					title,
-				),
-				eyebrow
-					? h(
-							'div',
-							{ style: { fontSize: 24, color: '#5f7488', letterSpacing: 1 } },
-							eyebrow,
-						)
-					: h('div', { style: { display: 'flex' } }),
+				title,
 			),
-		),
-		// 底部：域名 + Koi.sys
-		h(
-			'div',
-			{
-				style: {
-					display: 'flex',
-					alignItems: 'center',
-					justifyContent: 'space-between',
-					padding: '0 84px 60px 315px',
-					fontSize: 21,
-					color: '#5f7488',
-				},
-			},
-			h('div', { style: { display: 'flex', letterSpacing: 1 } }, 'yandl.space'),
-			h('div', { style: { display: 'flex', letterSpacing: 1 } }, 'Koi.sys'),
+			...(eyebrow
+				? [
+						h(
+							'div',
+							{
+								style: {
+									fontSize: 22,
+									lineHeight: 1.4,
+									color: '#5f7488',
+								},
+							},
+							eyebrow,
+						),
+					]
+				: []),
 		),
 	);
 
