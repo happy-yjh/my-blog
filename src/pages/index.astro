@@ -1367,11 +1367,11 @@ const doubanWatched: DoubanRow[] = doubanRows
         color: var(--text-color);
       }
 
-      html[data-variant] .page.home-page .hero-innei {
+      html .page.home-page .hero-innei {
         display: block;
       }
 
-      html[data-variant] .page.home-page :is(
+      html .page.home-page :is(
           .hero,
           .tag-ticker,
           .home-section.latest
@@ -1380,11 +1380,11 @@ const doubanWatched: DoubanRow[] = doubanRows
       }
 
       /* 变体自行控制首屏动效，避免与全站 page-enter 叠加。 */
-      html[data-variant] .page.home-page > .shell {
+      html .page.home-page > .shell {
         animation: none;
       }
 
-      html[data-variant] .page.home-page .shell > .hero-innei {
+      html .page.home-page .shell > .hero-innei {
         animation: none;
       }
 
@@ -1704,7 +1704,7 @@ const doubanWatched: DoubanRow[] = doubanRows
         -webkit-line-clamp: 1;
       }
 
-      html[data-variant] .page.home-page .innei-writing__link:is(
+      html .page.home-page .innei-writing__link:is(
           :hover,
           :focus-visible
         ) .innei-writing__entry-title {
@@ -1757,7 +1757,7 @@ const doubanWatched: DoubanRow[] = doubanRows
       }
 
       /* ---------- 变体下的纸面化补充 ---------- */
-      html[data-variant] .page.home-page {
+      html .page.home-page {
         --home-rule: color-mix(
           in srgb,
           var(--card-border) 68%,
@@ -1765,43 +1765,17 @@ const doubanWatched: DoubanRow[] = doubanRows
         );
       }
 
-      html[data-variant] .page.home-page .index-card {
+      html .page.home-page .index-card {
         border-color: var(--home-rule);
         background: transparent;
         box-shadow: none;
       }
 
-      html[data-variant] .page.home-page .index-card:hover {
+      html .page.home-page .index-card:hover {
         border-color: var(--accent-fill);
         background: var(--surface);
         box-shadow: none;
-      }
-
-      /* A：静态纸感，不继承全站入场与悬停位移。 */
-      html[data-variant='paper'] .page.home-page .shell > * {
-        animation: none;
-      }
-
-      html[data-variant='paper'] .page.home-page .hero-innei :is(
-          a,
-          .innei-writing__entry-title
-        ) {
-        transition: none;
-      }
-
-      html[data-variant='paper'] .page.home-page :is(
-          .index-card,
-          .index-card__arrow,
-          .section-link span
-        ) {
-        transition: none;
-      }
-
-      html[data-variant='paper'] .page.home-page .index-card:hover,
-      html[data-variant='paper'] .page.home-page .index-card:hover .index-card__arrow,
-      html[data-variant='paper'] .page.home-page .section-link:hover span {
-        transform: none;
-      }
+      }/* A：静态纸感，不继承全站入场与悬停位移。 */
 
       /* ---------- B：错峰入场与 spring 悬停 ---------- */
       @keyframes innei-rise {
@@ -1840,33 +1814,33 @@ const doubanWatched: DoubanRow[] = doubanRows
         }
       }
 
-      html[data-variant='motion'] .page.home-page [data-innei-reveal] {
+      html .page.home-page [data-innei-reveal] {
         animation: innei-rise 700ms var(--innei-spring) both;
         animation-delay: var(--innei-delay, 0ms);
       }
 
-      html[data-variant='motion'] .page.home-page [data-innei-row] {
+      html .page.home-page [data-innei-row] {
         animation: innei-row-rise 720ms var(--innei-spring) both;
         animation-delay: var(--innei-delay, 0ms);
       }
 
-      html[data-variant='motion'] .page.home-page .innei-status__dot {
+      html .page.home-page .innei-status__dot {
         animation: innei-pixel-blink 1.6s steps(1) infinite;
       }
 
-      html[data-variant='motion'] .page.home-page .innei-writing__link {
+      html .page.home-page .innei-writing__link {
         transition: transform 450ms var(--innei-spring);
       }
 
-      html[data-variant='motion'] .page.home-page .innei-writing__link:hover {
+      html .page.home-page .innei-writing__link:hover {
         transform: translateX(0.5rem);
       }
 
-      html[data-variant='motion'] .page.home-page .innei-writing__entry-title {
+      html .page.home-page .innei-writing__entry-title {
         transition: color 250ms var(--ease-out);
       }
 
-      html[data-variant='motion'] .page.home-page .innei-writing__entry-title-text {
+      html .page.home-page .innei-writing__entry-title-text {
         background-image: linear-gradient(
           var(--accent),
           var(--accent)
@@ -1877,44 +1851,44 @@ const doubanWatched: DoubanRow[] = doubanRows
         transition: background-size 450ms var(--innei-spring);
       }
 
-      html[data-variant='motion'] .page.home-page .innei-writing__link:is(
+      html .page.home-page .innei-writing__link:is(
           :hover,
           :focus-visible
         ) .innei-writing__entry-title-text {
         background-size: 100% 2px;
       }
 
-      html[data-variant='motion'] .page.home-page .innei-writing__all span,
-      html[data-variant='motion'] .page.home-page .innei-links__arrow {
+      html .page.home-page .innei-writing__all span,
+      html .page.home-page .innei-links__arrow {
         transition: transform 450ms var(--innei-spring);
       }
 
-      html[data-variant='motion'] .page.home-page .innei-writing__all:hover span,
-      html[data-variant='motion'] .page.home-page .innei-links a:hover .innei-links__arrow {
+      html .page.home-page .innei-writing__all:hover span,
+      html .page.home-page .innei-links a:hover .innei-links__arrow {
         transform: translateX(0.3rem);
       }
 
       /* 减少动画：入场、位移与闪烁全部关闭；内容本身始终可见。 */
       @media (prefers-reduced-motion: reduce) {
-        html[data-variant='motion'] .page.home-page [data-innei-reveal],
-        html[data-variant='motion'] .page.home-page [data-innei-row],
-        html[data-variant='motion'] .page.home-page .innei-status__dot {
+        html .page.home-page [data-innei-reveal],
+        html .page.home-page [data-innei-row],
+        html .page.home-page .innei-status__dot {
           animation: none !important;
           opacity: 1 !important;
           transform: none !important;
         }
 
-        html[data-variant='motion'] .page.home-page .innei-writing__link,
-        html[data-variant='motion'] .page.home-page .innei-writing__entry-title,
-        html[data-variant='motion'] .page.home-page .innei-writing__entry-title-text,
-        html[data-variant='motion'] .page.home-page .innei-writing__all span,
-        html[data-variant='motion'] .page.home-page .innei-links__arrow {
+        html .page.home-page .innei-writing__link,
+        html .page.home-page .innei-writing__entry-title,
+        html .page.home-page .innei-writing__entry-title-text,
+        html .page.home-page .innei-writing__all span,
+        html .page.home-page .innei-links__arrow {
           transition: none !important;
         }
 
-        html[data-variant='motion'] .page.home-page .innei-writing__link:hover,
-        html[data-variant='motion'] .page.home-page .innei-writing__all:hover span,
-        html[data-variant='motion'] .page.home-page .innei-links a:hover .innei-links__arrow {
+        html .page.home-page .innei-writing__link:hover,
+        html .page.home-page .innei-writing__all:hover span,
+        html .page.home-page .innei-links a:hover .innei-links__arrow {
           transform: none !important;
         }
       }
@@ -1963,7 +1937,7 @@ const doubanWatched: DoubanRow[] = doubanRows
           -webkit-line-clamp: 2;
         }
 
-        html[data-variant='motion'] .page.home-page .innei-writing__link:hover {
+        html .page.home-page .innei-writing__link:hover {
           transform: translateX(0.35rem);
         }
       }
@@ -1993,15 +1967,15 @@ const doubanWatched: DoubanRow[] = doubanRows
       }
 
 /* ======================================================================
-   变体首页：innei 结构（蓝白像素翻译）
-   满屏居中首屏 + 下滑逐段显现；A(paper) 静态，B(motion) 错峰动效。
+   首页：innei 结构（蓝白像素翻译）
+   满屏居中首屏 + 下滑逐段显现，错峰动效。
    ====================================================================== */
 
-html[data-variant] .page.home-page .shell {
+html .page.home-page .shell {
   width: min(1080px, calc(100% - 3rem));
 }
 
-html[data-variant] .page.home-page .hero-innei {
+html .page.home-page .hero-innei {
   --innei-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --innei-line: color-mix(in srgb, var(--card-border) 68%, transparent);
 
@@ -2013,7 +1987,7 @@ html[data-variant] .page.home-page .hero-innei {
 }
 
 /* 变体下隐藏旧区块与旧页脚（旧 markup 不动） */
-html[data-variant] .page.home-page .shell > :is(
+html .page.home-page .shell > :is(
     .hero,
     .tag-ticker,
     .home-section.index,
@@ -2023,12 +1997,12 @@ html[data-variant] .page.home-page .shell > :is(
   display: none !important;
 }
 
-html[data-variant] .page.home-page ~ .site-footer {
+html .page.home-page ~ .site-footer {
   display: none;
 }
 
-html[data-variant] .page.home-page > .shell,
-html[data-variant] .page.home-page .shell > .hero-innei {
+html .page.home-page > .shell,
+html .page.home-page .shell > .hero-innei {
   animation: none;
 }
 
@@ -2841,13 +2815,13 @@ html[data-variant] .page.home-page .shell > .hero-innei {
 }
 
 /* 未加 js-reveal（无 JS / 非 B 变体）时：内容直接可见、无入场动画 */
-html[data-variant='motion'] .page.home-page .hero-innei [data-innei-reveal] {
+html .page.home-page .hero-innei [data-innei-reveal] {
   animation: none;
   opacity: 1;
   transform: none;
 }
 
-html[data-variant='motion'].js-reveal
+html.js-reveal
   .page.home-page
   .hero-innei
   [data-innei-reveal] {
@@ -2856,14 +2830,14 @@ html[data-variant='motion'].js-reveal
   animation-delay: var(--innei-delay, 0ms);
 }
 
-html[data-variant='motion'].js-reveal
+html.js-reveal
   .page.home-page
   [data-scroll-reveal] {
   opacity: 0;
   transform: translateY(1.5rem);
 }
 
-html[data-variant='motion'].js-reveal
+html.js-reveal
   .page.home-page
   [data-scroll-reveal].is-in {
   opacity: 1;
@@ -2872,22 +2846,8 @@ html[data-variant='motion'].js-reveal
   animation-delay: var(--reveal-delay, 0ms);
 }
 
-html[data-variant='motion'] .page.home-page .innei-cue svg {
+html .page.home-page .innei-cue svg {
   animation: innei-cue-bob 1.8s steps(2, jump-none) infinite;
-}
-
-/* A(paper)：无任何入场 / 滚动动效 */
-html[data-variant='paper'] .page.home-page .hero-innei :is(
-    [data-innei-reveal],
-    [data-scroll-reveal]
-  ) {
-  animation: none;
-  opacity: 1;
-  transform: none;
-}
-
-html[data-variant='paper'] .page.home-page .innei-cue svg {
-  animation: none;
 }
 
 /* ---------- 响应式 ---------- */
@@ -2909,7 +2869,7 @@ html[data-variant='paper'] .page.home-page .innei-cue svg {
 }
 
 @media (max-width: 640px) {
-  html[data-variant] .page.home-page .shell {
+  html .page.home-page .shell {
     width: calc(100% - 2rem);
   }
 
@@ -2969,19 +2929,19 @@ html[data-variant='paper'] .page.home-page .innei-cue svg {
 
 /* ---------- 减少动画：位移与隐藏全部关闭 ---------- */
 @media (prefers-reduced-motion: reduce) {
-  html[data-variant] .page.home-page .hero-innei [data-innei-reveal],
-  html[data-variant] .page.home-page [data-scroll-reveal],
-  html[data-variant] .page.home-page [data-scroll-reveal].is-in {
+  html .page.home-page .hero-innei [data-innei-reveal],
+  html .page.home-page [data-scroll-reveal],
+  html .page.home-page [data-scroll-reveal].is-in {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
 
-  html[data-variant] .page.home-page .innei-cue svg {
+  html .page.home-page .innei-cue svg {
     animation: none !important;
   }
 
-  html[data-variant] .page.home-page :is(
+  html .page.home-page :is(
       .innei-social a,
       .innei-cue,
       .innei-recent__entry,
@@ -2992,8 +2952,8 @@ html[data-variant='paper'] .page.home-page .innei-cue svg {
     transition: none !important;
   }
 
-  html[data-variant] .page.home-page .innei-axis__dot:hover,
-  html[data-variant] .page.home-page .innei-axis__dot:focus-visible {
+  html .page.home-page .innei-axis__dot:hover,
+  html .page.home-page .innei-axis__dot:focus-visible {
     transform: none !important;
   }
 }
@@ -3411,252 +3371,8 @@ html[data-variant='paper'] .page.home-page .innei-cue svg {
   </footer>
 </section>
 
-      <section class="hero" aria-labelledby="home-title">
-        <div class="hero-bar">
-          <span class="status">
-            <i aria-hidden="true"></i>
-            System online
-          </span>
-          <span class="hero-bar__meta">
-            <span>Koi.sys</span>
-            <span>Est. 2026</span>
-          </span>
-        </div>
-
-        <div class="hero-grid">
-          <div class="hero-copy">
-            <p class="eyebrow">Personal notes · Tools · Life</p>
-            <h1 id="home-title">
-              <span class="hello">你好，我是</span>
-              <span class="name">浪浪山小鱼</span>
-            </h1>
-            <p class="hero-lead">
-              欢迎来到我的个人数字花园。这里记录技术沉淀与开发笔记，也整理精选工具、资源导航，以及游戏和书影音的生活切片。
-            </p>
-            <div class="hero-actions">
-              <a class="button button--primary" href="/blog">
-                阅读技术博客
-                <span class="button__arrow" aria-hidden="true">→</span>
-              </a>
-              <a class="button button--secondary" href="/about">
-                认识一下我
-              </a>
-            </div>
-          </div>
-
-          <figure class="hero-visual">
-            <figcaption class="visual-head">
-              <span>Koi.sys</span>
-              <span class="visual-head__fig">Fig. 01</span>
-            </figcaption>
-
-            <div class="koi-stage">
-
-              <img
-                src="/hero-koi.svg"
-                alt="像素锦鲤跃浪"
-                width="640"
-                height="480"
-                loading="eager"
-                decoding="async"
-              />
-
-            </div>
-          </figure>
-        </div>
-      </section>
-
-      <div class="tag-ticker" role="group" aria-label="站点常用标签">
-        <div class="tag-ticker__track">
-          <ul class="tag-ticker__group">
-            <li>Tech notes</li>
-            <li>Astro</li>
-            <li>Cloudflare Pages</li>
-            <li>Pixel koi</li>
-            <li>Tools</li>
-            <li>Links</li>
-            <li>Life slices</li>
-            <li>Est. 2026</li>
-          </ul>
-          <ul class="tag-ticker__group" aria-hidden="true">
-            <li>Tech notes</li>
-            <li>Astro</li>
-            <li>Cloudflare Pages</li>
-            <li>Pixel koi</li>
-            <li>Tools</li>
-            <li>Links</li>
-            <li>Life slices</li>
-            <li>Est. 2026</li>
-          </ul>
-        </div>
-      </div>
-
-      <section class="home-section index" aria-labelledby="index-title">
-        <header class="section-head">
-          <div>
-            <p class="section-kicker">Index / 01 — 03</p>
-            <h2 class="section-title" id="index-title">快速探索</h2>
-          </div>
-          <p class="section-note">三个入口，三种内容：从笔记、导航，到我自己。</p>
-        </header>
-
-        <div class="index-grid">
-          {
-            sections.map((section) => (
-              <a
-                class="index-card"
-                href={section.href}
-                data-no={section.no}
-              >
-                <span class="index-card__no">{section.no}</span>
-
-                <span class="index-card__icon" aria-hidden="true">
-                  {section.no === '01' && (
-                    <svg
-                      viewBox="0 0 32 32"
-                      fill="currentColor"
-                      shape-rendering="crispEdges"
-                      focusable="false"
-                    >
-                      <path
-                        fill-rule="evenodd"
-                        clip-rule="evenodd"
-                        d="M6 3h14v2h2v2h2v22H6V3Zm2 2v22h14V9h-4V5H8Zm2 5h10v2H10v-2Zm0 5h10v2H10v-2Zm0 5h7v2h-7v-2Z"
-                      />
-                    </svg>
-                  )}
-
-                  {section.no === '02' && (
-                    <svg
-                      viewBox="0 0 32 32"
-                      fill="currentColor"
-                      shape-rendering="crispEdges"
-                      focusable="false"
-                    >
-                      <path
-                        fill-rule="evenodd"
-                        clip-rule="evenodd"
-                        d="M3 3h12v12H3V3Zm2 2v8h8V5H5Zm12-2h12v12H17V3Zm2 2v8h8V5h-8ZM3 17h12v12H3V17Zm2 2v8h8v-8H5Zm12-2h12v12H17V17Zm2 2v8h8v-8h-8Z"
-                      />
-                    </svg>
-                  )}
-
-                  {section.no === '03' && (
-                    <svg
-                      viewBox="0 0 32 32"
-                      fill="currentColor"
-                      shape-rendering="crispEdges"
-                      focusable="false"
-                    >
-                      <path d="M11 3h10v2h2v2h2v8h-2v2h-2v2h-2v3h4v2h4v2h2v4H3v-4h2v-2h4v-2h4v-3h-2v-2H9v-2H7V7h2V5h2V3Z" />
-                    </svg>
-                  )}
-                </span>
-
-                <span class="index-card__arrow" aria-hidden="true">↗</span>
-
-                <span class="index-card__body">
-                  <strong class="index-card__title">{section.title}</strong>
-                  <span class="index-card__description">
-                    {section.description}
-                  </span>
-                </span>
-              </a>
-            ))
-          }
-        </div>
-      </section>
-
-      <section class="home-section latest" aria-labelledby="latest-title">
-        <header class="section-head">
-          <div>
-            <p class="section-kicker">Latest writing</p>
-            <h2 class="section-title" id="latest-title">最新文章</h2>
-          </div>
-          <a class="section-link" href="/blog">
-            全部文章
-            <span aria-hidden="true">→</span>
-          </a>
-        </header>
-
-        <div class="latest-panel">
-          {
-            latestPosts.length > 0 ? (
-              <ul class="latest-list">
-                {latestPosts.map((post) => (
-                  <li class="latest-item">
-                    <a class="latest-link" href={getPostUrl(post.id)}>
-                      <time
-                        class="latest-date"
-                        datetime={new Date(post.data.pubDate).toISOString()}
-                      >
-                        {formatDate(post.data.pubDate)}
-                      </time>
-
-                      <span class="latest-content">
-                        <span class="latest-type">{post.data.type === 'note' ? '笔记' : '文章'}</span>
-                        <h3 class="latest-title">{post.data.title}</h3>
-                        <p class="latest-description">
-                          {post.data.description}
-                        </p>
-
-                        {(post.data.tags ?? []).length > 0 && (
-                          <ul class="latest-tags" aria-label="文章标签">
-                            {(post.data.tags ?? []).map((tag) => (
-                              <li>{tag}</li>
-                            ))}
-                          </ul>
-                        )}
-                      </span>
-
-                      <span class="latest-arrow" aria-hidden="true">
-                        ↗
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p class="latest-empty">还没有发布文章，稍后再来看看。</p>
-            )
-          }
-        </div>
-      </section>
-
-      <section class="home-section about" aria-labelledby="about-title">
-        <header class="section-head">
-          <div>
-            <p class="section-kicker">About</p>
-            <h2 class="section-title" id="about-title">关于这座数字花园</h2>
-          </div>
-          <p class="section-note">Astro · Cloudflare Pages · GitHub</p>
-        </header>
-
-        <div class="about-grid">
-          <div class="about-copy">
-            <p>
-              本站基于 Astro 纯静态框架构建，代码托管于 GitHub，并通过 Cloudflare Pages
-              分发。如果你也对网站搭建、前端技术或工具开发感兴趣，欢迎通过顶部的社交链接与我交流。
-            </p>
-          </div>
-
-          <dl class="specs">
-            <div>
-              <dt>Framework</dt>
-              <dd>Astro</dd>
-            </div>
-            <div>
-              <dt>Deploy</dt>
-              <dd>Cloudflare Pages</dd>
-            </div>
-            <div>
-              <dt>Source</dt>
-              <dd>GitHub</dd>
-            </div>
-          </dl>
-        </div>
-      </section>
     </div>
+
 <script is:inline>
   (() => {
     const root = document.documentElement;
@@ -3715,7 +3431,6 @@ html[data-variant='paper'] .page.home-page .innei-cue svg {
     ).matches;
 
     if (
-      root.dataset.variant === 'motion' &&
       !reduceMotion &&
       'IntersectionObserver' in window
     ) {

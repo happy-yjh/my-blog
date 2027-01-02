@@ -20,39 +20,7 @@ const { title, description, image } = Astro.props;
     <slot name="head" />
   </head>
   <body>
-<script is:inline>
-      // 变体预览：?v=1 为 A innei 纸感 / ?v=2 为 B innei 动效
-      (() => {
-        const v = new URLSearchParams(location.search).get('v');
-        if (v === '1' || v === '2') {
-          document.documentElement.dataset.variant = v === '1' ? 'paper' : 'motion';
-          const bar = document.createElement('nav');
-          bar.className = 'variant-switcher';
-          bar.setAttribute('aria-label', '改版变体切换');
-          const mk = (label, val) => {
-            const a = document.createElement('a');
-            const u = new URL(location.href);
-            if (val) u.searchParams.set('v', val); else u.searchParams.delete('v');
-            a.href = u.pathname + u.search;
-            a.textContent = label;
-            if (val === v) a.setAttribute('aria-current', 'page');
-            return a;
-          };
-          bar.append(mk('当前版', ''), mk('A innei 纸感', '1'), mk('B innei 动效', '2'));
-          document.addEventListener('DOMContentLoaded', () => {
-            document.body.append(bar);
-            // 预览变体在站内跳转时保持 ?v=，免得点进博客页变体就丢了
-            for (const a of document.querySelectorAll('a[href^="/"]')) {
-              const u = new URL(a.href);
-              // 只给页面链接保持 ?v=，rss.xml 等非页面资源不拼
-              if (/\.[a-z0-9]+$/i.test(u.pathname)) continue;
-              if (!u.searchParams.has('v')) { u.searchParams.set('v', v); a.href = u.pathname + u.search + u.hash; }
-            }
-          });
-        }
-      })();
-    </script>
-    <Header />
+<Header />
     <slot />
     <Footer />
     <slot name="after-footer" />

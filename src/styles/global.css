@@ -1259,79 +1259,12 @@ table:focus-visible {
   background: var(--on-accent) !important;
   color: var(--accent-fill) !important;
 }
-/* ===== 改版变体预览（借鉴 innei.in，?v=1 纸感排版 / ?v=2 动效优先） ===== */
-
-/* ===== 改版变体预览（?v=1 A innei 纸感 / ?v=2 B innei 动效） ===== */
-html[data-variant='motion'] {
-  --variant-spring: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html[data-variant] body {
-  padding-bottom: 4.5rem;
-}
-
-/* ---------- 变体切换条 ---------- */
-.variant-switcher {
-  position: fixed;
-  left: 50%;
-  bottom: 1rem;
-  z-index: 120;
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
-  width: max-content;
-  max-width: calc(100% - 1rem);
-  margin: 0;
-  padding: 0.3rem;
-  overflow-x: auto;
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-full);
-  background: var(--surface);
-  box-shadow: none;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  line-height: 1;
-  transform: translateX(-50%);
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-}
-
-.variant-switcher::-webkit-scrollbar {
-  display: none;
-}
-
-.variant-switcher a {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  min-height: 2rem;
-  padding: 0.4rem 0.75rem;
-  border-radius: var(--radius-full);
-  color: var(--heading-color);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.variant-switcher a:hover {
-  background: var(--surface-soft);
-  color: var(--accent-text);
-}
-
-.variant-switcher a[aria-current] {
-  background: var(--accent-fill);
-  color: var(--on-accent);
-}
-
-.variant-switcher a:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
+html {
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ---------- 博客列表：A/B 纸面化 ---------- */
-html[data-variant] .blog-page :is(.page-intro, .year-heading) {
+html .blog-page :is(.page-intro, .year-heading) {
   border-color: color-mix(
     in srgb,
     var(--card-border) 68%,
@@ -1339,7 +1272,7 @@ html[data-variant] .blog-page :is(.page-intro, .year-heading) {
   );
 }
 
-html[data-variant] .blog-page :is(.tag-filter, .post-card) {
+html .blog-page :is(.tag-filter, .post-card) {
   border-color: color-mix(
     in srgb,
     var(--card-border) 68%,
@@ -1349,19 +1282,19 @@ html[data-variant] .blog-page :is(.tag-filter, .post-card) {
   box-shadow: none;
 }
 
-html[data-variant] .blog-page .post-card {
+html .blog-page .post-card {
   border-radius: var(--radius-sm);
 }
 
-html[data-variant] .blog-page .post-card:hover,
-html[data-variant] .blog-page .post-card:focus-within {
+html .blog-page .post-card:hover,
+html .blog-page .post-card:focus-within {
   transform: none;
   border-color: var(--accent-fill);
   background: transparent;
   box-shadow: none;
 }
 
-html[data-variant] .blog-page :is(.post-index, .post-arrow) {
+html .blog-page :is(.post-index, .post-arrow) {
   border-color: color-mix(
     in srgb,
     var(--card-border) 68%,
@@ -1370,40 +1303,21 @@ html[data-variant] .blog-page :is(.post-index, .post-arrow) {
   background: transparent;
 }
 
-html[data-variant] .blog-page .post-title {
+html .blog-page .post-title {
   font-size: clamp(1.5rem, 3vw, 2rem);
   line-height: 1.35;
 }
 
-html[data-variant] .blog-page .post-card .post-link:hover .post-arrow,
-html[data-variant] .blog-page .post-card .post-link:focus-visible .post-arrow {
+html .blog-page .post-card .post-link:hover .post-arrow,
+html .blog-page .post-card .post-link:focus-visible .post-arrow {
   transform: none;
   border-color: var(--accent-fill);
   background: transparent;
   color: var(--accent-text);
-}
-
-/* A：静态纸感，关闭页面入场、卡片抬升与筛选按钮位移。 */
-html[data-variant='paper'] .blog-page > * {
-  animation: none;
-}
-
-html[data-variant='paper'] .blog-page :is(
-    .post-card,
-    .post-title,
-    .post-arrow,
-    .tag-chip
-  ) {
-  transition: none;
-}
-
-html[data-variant='paper'] .blog-page .tag-chip:hover {
-  transform: none;
-  box-shadow: none;
-}
+}/* A：静态纸感，关闭页面入场、卡片抬升与筛选按钮位移。 */
 
 /* B：文章卡片错峰入场。 */
-@keyframes variant-paper-rise {
+@keyframes innei-rise {
   from {
     opacity: 0;
     transform: translateY(1rem);
@@ -1415,41 +1329,41 @@ html[data-variant='paper'] .blog-page .tag-chip:hover {
   }
 }
 
-html[data-variant='motion'] .blog-page .post-card {
-  animation: variant-paper-rise 460ms var(--variant-spring) both;
+html .blog-page .post-card {
+  animation: innei-rise 460ms var(--spring) both;
 }
 
-html[data-variant='motion'] .blog-page .post-card:nth-child(2) {
+html .blog-page .post-card:nth-child(2) {
   animation-delay: 80ms;
 }
 
-html[data-variant='motion'] .blog-page .post-card:nth-child(3) {
+html .blog-page .post-card:nth-child(3) {
   animation-delay: 160ms;
 }
 
-html[data-variant='motion'] .blog-page .post-card:nth-child(4) {
+html .blog-page .post-card:nth-child(4) {
   animation-delay: 240ms;
 }
 
-html[data-variant='motion'] .blog-page .post-card:nth-child(5) {
+html .blog-page .post-card:nth-child(5) {
   animation-delay: 320ms;
 }
 
-html[data-variant='motion'] .blog-page .post-card:nth-child(6) {
+html .blog-page .post-card:nth-child(6) {
   animation-delay: 400ms;
 }
 
-html[data-variant='motion'] .blog-page .post-card:nth-child(7) {
+html .blog-page .post-card:nth-child(7) {
   animation-delay: 480ms;
 }
 
-html[data-variant='motion'] .blog-page .post-card:nth-child(8) {
+html .blog-page .post-card:nth-child(8) {
   animation-delay: 560ms;
 }
 
 /* 减少动画：卡片不依赖 animation fill 才可见。 */
 @media (prefers-reduced-motion: reduce) {
-  html[data-variant='motion'] .blog-page .post-card {
+  html .blog-page .post-card {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -1457,34 +1371,16 @@ html[data-variant='motion'] .blog-page .post-card:nth-child(8) {
 }
 
 @media (max-width: 420px) {
-  html[data-variant] body {
-    padding-bottom: 4.25rem;
-  }
-
-  .variant-switcher {
-    bottom: 0.75rem;
-    gap: 0.1rem;
-    padding: 0.25rem;
-    font-size: 0.68rem;
-  }
-
-  .variant-switcher a {
-    min-height: 1.9rem;
-    padding: 0.35rem 0.55rem;
-  }
 }
 
-/* 粘贴位置：src/styles/global.css 末尾，紧接上一版 variant CSS 之后，且在 GLOBAL_CSS_APPEND 之前 */
-/* 时光入口：无 variant 时不显示；HeaderLink 的 a.active 由 Header 作用域样式接管，这里只在 variant 下追加 */
-html:not([data-variant]) .internal-links .timeline-nav-item{display:none}
-html[data-variant] .internal-links .timeline-nav-item{display:inline-flex}
+html .internal-links .timeline-nav-item{display:inline-flex}
 /* 当前项：去掉 2px 直下划线，改蓝色手绘波浪线（mask 取形，颜色走 --accent，深色自适应） */
-html[data-variant] .internal-links > a.active,
-html[data-variant] .internal-links > a[aria-current='page'],
-html[data-variant] .internal-links > .nav-directory > a.active{border-bottom-color:transparent}
-html[data-variant] .internal-links > a.active::after,
-html[data-variant] .internal-links > a[aria-current='page']::after,
-html[data-variant] .internal-links > .nav-directory > a.active::after{
+html .internal-links > a.active,
+html .internal-links > a[aria-current='page'],
+html .internal-links > .nav-directory > a.active{border-bottom-color:transparent}
+html .internal-links > a.active::after,
+html .internal-links > a[aria-current='page']::after,
+html .internal-links > .nav-directory > a.active::after{
   content:"";position:absolute;left:-2px;right:-2px;bottom:-4px;height:6px;
   background-color:var(--accent);pointer-events:none;
   -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6' viewBox='0 0 24 6'%3E%3Cpath d='M0 3Q6 0 12 3T24 3' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -1495,25 +1391,24 @@ html[data-variant] .internal-links > .nav-directory > a.active::after{
 }
 /* 移动端：五项等分，保留原有 chip 选中态，不画波浪线 */
 @media (max-width:860px){
-  html[data-variant] .internal-links{grid-template-columns:repeat(5,minmax(0,1fr));gap:.25rem .3rem}
-  html[data-variant] .internal-links > a,
-  html[data-variant] .internal-links > .nav-directory > a{padding-inline:0;font-size:.82rem}
-  html[data-variant] .internal-links > a::after,
-  html[data-variant] .internal-links > .nav-directory > a::after{display:none}
+  html .internal-links{grid-template-columns:repeat(5,minmax(0,1fr));gap:.25rem .3rem}
+  html .internal-links > a,
+  html .internal-links > .nav-directory > a{padding-inline:0;font-size:.82rem}
+  html .internal-links > a::after,
+  html .internal-links > .nav-directory > a::after{display:none}
 }
 
-/* ===== 改版变体预览 · 第二部分：博客二级目录面板 + 时间线 ===== */
-/* 面板：默认 display:none，仅 html[data-variant] 启用；手机端永不显示 */
+/* 面板：默认 display:none，仅 html 启用；手机端永不显示 */
 .nav-directory__panel{display:none}
-html[data-variant] .nav-directory__panel{
+html .nav-directory__panel{
   display:block;position:absolute;top:calc(100% + .65rem);left:50%;z-index:30;
   width:min(560px,calc(100vw - 2rem));
   opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,4px);
   transition:opacity .2s cubic-bezier(.22,1,.36,1),transform .2s cubic-bezier(.22,1,.36,1),visibility 0s linear .2s;
 }
-html[data-variant] .nav-directory__panel::before{content:"";position:absolute;left:0;right:0;top:-.8rem;height:.8rem}
-html[data-variant] .nav-directory:hover>.nav-directory__panel,
-html[data-variant] .nav-directory:focus-within>.nav-directory__panel{
+html .nav-directory__panel::before{content:"";position:absolute;left:0;right:0;top:-.8rem;height:.8rem}
+html .nav-directory:hover>.nav-directory__panel,
+html .nav-directory:focus-within>.nav-directory__panel{
   opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition-delay:0s;
 }
 /* 纸面：白纸 + 极淡点阵 + 底部两排错位像素毛边，轻阴影 */
@@ -1573,71 +1468,70 @@ html[data-variant] .nav-directory:focus-within>.nav-directory__panel{
 /* 时间线入场：A 静态淡入 .3s；B 行错峰淡入 .46s */
 @keyframes timeline-fade{from{opacity:0}to{opacity:1}}
 @keyframes timeline-row-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-html[data-variant='paper'] .timeline-body.is-entering{animation:timeline-fade .3s cubic-bezier(.22,1,.36,1) both}
-html[data-variant='motion'] .timeline-body.is-entering .timeline-item{
+html .timeline-body.is-entering .timeline-item{
   animation:timeline-row-in .46s cubic-bezier(.22,1,.36,1) both;
   animation-delay:calc(min(var(--i,0) * 70ms,420ms));
 }
-html[data-variant='motion'] .timeline-title{
+html .timeline-title{
   background-image:linear-gradient(var(--accent),var(--accent));background-repeat:no-repeat;
   background-position:0 100%;background-size:0 2px;
   transition:color .15s cubic-bezier(.22,1,.36,1),background-size .3s cubic-bezier(.22,1,.36,1);
 }
-html[data-variant='motion'] .timeline-title:hover,
-html[data-variant='motion'] .timeline-title:focus-visible{background-size:100% 2px}
+html .timeline-title:hover,
+html .timeline-title:focus-visible{background-size:100% 2px}
 
 @media (prefers-reduced-motion:reduce){
-  html[data-variant] .nav-directory__panel{transform:translate(-50%,0);transition:none}
-  html[data-variant] .nav-directory:hover>.nav-directory__panel,
-  html[data-variant] .nav-directory:focus-within>.nav-directory__panel{transform:translate(-50%,0)}
+  html .nav-directory__panel{transform:translate(-50%,0);transition:none}
+  html .nav-directory:hover>.nav-directory__panel,
+  html .nav-directory:focus-within>.nav-directory__panel{transform:translate(-50%,0)}
   .timeline-body.is-entering,.timeline-body.is-entering .timeline-item{animation:none}
-  html[data-variant='motion'] .timeline-title{transition:none}
+  html .timeline-title{transition:none}
 }
 
 /* ===== 导航下划线修复（2027-01-02 用户截图反馈）=====
    根源：无 class 的导航链接（首页/网站推荐/关于我）命中全局 a:not([class])
    背景下划线（常驻 1px 轨道 + hover 生长），与 Header 的 border-bottom、
-   当前项波浪线三套下划线叠加；当前项 border 又因特异性没被 variant 规则压掉。
-   修复：variant 下导航只留一套——静止无线，hover/focus 细线生长，当前项细波浪。 */
-html[data-variant] .site-header .internal-links > a,
-html[data-variant] .site-header .internal-links > .nav-directory > a{
+   当前项波浪线三套下划线叠加；当前项 border 又因特异性没被规则压掉。
+   修复：导航只留一套——静止无线，hover/focus 细线生长，当前项细波浪。 */
+html .site-header .internal-links > a,
+html .site-header .internal-links > .nav-directory > a{
   background-image:none;
   text-decoration:none;
 }
 @media (min-width:861px){
-  html[data-variant] .site-header .internal-links > a,
-  html[data-variant] .site-header .internal-links > .nav-directory > a,
-  html[data-variant] .site-header .internal-links > a:hover,
-  html[data-variant] .site-header .internal-links > a:focus-visible,
-  html[data-variant] .site-header .internal-links > a.active,
-  html[data-variant] .site-header .internal-links > a[aria-current='page'],
-  html[data-variant] .site-header .internal-links > .nav-directory > a:hover,
-  html[data-variant] .site-header .internal-links > .nav-directory > a:focus-visible,
-  html[data-variant] .site-header .internal-links > .nav-directory > a.active,
-  html[data-variant] .site-header .internal-links > .nav-directory > a[aria-current='page']{
+  html .site-header .internal-links > a,
+  html .site-header .internal-links > .nav-directory > a,
+  html .site-header .internal-links > a:hover,
+  html .site-header .internal-links > a:focus-visible,
+  html .site-header .internal-links > a.active,
+  html .site-header .internal-links > a[aria-current='page'],
+  html .site-header .internal-links > .nav-directory > a:hover,
+  html .site-header .internal-links > .nav-directory > a:focus-visible,
+  html .site-header .internal-links > .nav-directory > a.active,
+  html .site-header .internal-links > .nav-directory > a[aria-current='page']{
     border-bottom-color:transparent;
   }
   /* 非当前项：细线从左生长 */
-  html[data-variant] .site-header .internal-links > a::after,
-  html[data-variant] .site-header .internal-links > .nav-directory > a::after{
+  html .site-header .internal-links > a::after,
+  html .site-header .internal-links > .nav-directory > a::after{
     content:"";position:absolute;left:.1rem;right:.1rem;bottom:-2px;height:2px;
     background-color:var(--accent);pointer-events:none;
     transform:scaleX(0);transform-origin:0 50%;
     transition:transform .2s cubic-bezier(.22,1,.36,1);
   }
-  html[data-variant] .site-header .internal-links > a:not(.active):not([aria-current='page']):is(:hover,:focus-visible)::after,
-  html[data-variant] .site-header .internal-links > .nav-directory > a:not(.active):not([aria-current='page']):is(:hover,:focus-visible)::after{
+  html .site-header .internal-links > a:not(.active):not([aria-current='page']):is(:hover,:focus-visible)::after,
+  html .site-header .internal-links > .nav-directory > a:not(.active):not([aria-current='page']):is(:hover,:focus-visible)::after{
     transform:scaleX(1);
   }
-  html[data-variant] .site-header .internal-links > a:not(.active):not([aria-current='page']):focus-visible,
-  html[data-variant] .site-header .internal-links > .nav-directory > a:not(.active):not([aria-current='page']):focus-visible{
+  html .site-header .internal-links > a:not(.active):not([aria-current='page']):focus-visible,
+  html .site-header .internal-links > .nav-directory > a:not(.active):not([aria-current='page']):focus-visible{
     outline:none;box-shadow:none;
   }
   /* 当前项：细波浪线（1.6px 线宽、小波幅、贴合文字） */
-  html[data-variant] .site-header .internal-links > a.active::after,
-  html[data-variant] .site-header .internal-links > a[aria-current='page']::after,
-  html[data-variant] .site-header .internal-links > .nav-directory > a.active::after,
-  html[data-variant] .site-header .internal-links > .nav-directory > a[aria-current='page']::after{
+  html .site-header .internal-links > a.active::after,
+  html .site-header .internal-links > a[aria-current='page']::after,
+  html .site-header .internal-links > .nav-directory > a.active::after,
+  html .site-header .internal-links > .nav-directory > a[aria-current='page']::after{
     left:.1rem;right:.1rem;bottom:-2px;height:5px;
     background-color:var(--accent);
     -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='5' viewBox='0 0 20 5'%3E%3Cpath d='M0 2.5C1.25 1.1 3.75 1.1 5 2.5S8.75 3.9 10 2.5S13.75 1.1 15 2.5S18.75 3.9 20 2.5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -1647,36 +1541,36 @@ html[data-variant] .site-header .internal-links > .nav-directory > a{
     transform:rotate(-0.5deg);transform-origin:0 100%;
     transition:none;
   }
-  html[data-variant] .site-header .internal-links > a.active:focus-visible,
-  html[data-variant] .site-header .internal-links > a[aria-current='page']:focus-visible,
-  html[data-variant] .site-header .internal-links > .nav-directory > a.active:focus-visible,
-  html[data-variant] .site-header .internal-links > .nav-directory > a[aria-current='page']:focus-visible{
+  html .site-header .internal-links > a.active:focus-visible,
+  html .site-header .internal-links > a[aria-current='page']:focus-visible,
+  html .site-header .internal-links > .nav-directory > a.active:focus-visible,
+  html .site-header .internal-links > .nav-directory > a[aria-current='page']:focus-visible{
     outline:2px solid var(--focus-ring);outline-offset:2px;box-shadow:none;
   }
 }
 @media (max-width:860px){
-  html[data-variant] .site-header .internal-links > a::after,
-  html[data-variant] .site-header .internal-links > .nav-directory > a::after{display:none}
+  html .site-header .internal-links > a::after,
+  html .site-header .internal-links > .nav-directory > a::after{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  html[data-variant] .site-header .internal-links > a::after,
-  html[data-variant] .site-header .internal-links > .nav-directory > a::after{transition:none}
+  html .site-header .internal-links > a::after,
+  html .site-header .internal-links > .nav-directory > a::after{transition:none}
 }
 
 /* ===== 五导航 hover 二级菜单（M4 写，Muse 补尾） ===== */
-html[data-variant] .nav-directory.nav-directory--align-left>.nav-directory__panel{
+html .nav-directory.nav-directory--align-left>.nav-directory__panel{
   left:-1rem;
   transform:translateY(4px);
 }
-html[data-variant] .nav-directory.nav-directory--align-right>.nav-directory__panel{
+html .nav-directory.nav-directory--align-right>.nav-directory__panel{
   left:auto;
   right:-1rem;
   transform:translateY(4px);
 }
-html[data-variant] .nav-directory.nav-directory--align-left:hover>.nav-directory__panel,
-html[data-variant] .nav-directory.nav-directory--align-left:focus-within>.nav-directory__panel,
-html[data-variant] .nav-directory.nav-directory--align-right:hover>.nav-directory__panel,
-html[data-variant] .nav-directory.nav-directory--align-right:focus-within>.nav-directory__panel{
+html .nav-directory.nav-directory--align-left:hover>.nav-directory__panel,
+html .nav-directory.nav-directory--align-left:focus-within>.nav-directory__panel,
+html .nav-directory.nav-directory--align-right:hover>.nav-directory__panel,
+html .nav-directory.nav-directory--align-right:focus-within>.nav-directory__panel{
   transform:translateY(0);
 }
 .nav-directory__stats{
@@ -1848,9 +1742,7 @@ html[data-variant] .nav-directory.nav-directory--align-right:focus-within>.nav-d
 
 .nav-directory__profile-douban{margin:0;color:var(--muted);font-size:.78rem;line-height:1.65}
 .nav-directory__profile-count{color:var(--accent-text);font-family:var(--mono);font-weight:700}
-/* 时光包裹层：无 variant 整项隐藏（原规则只藏链接会留空位） */
-html:not([data-variant]) .internal-links > .nav-directory:has(.timeline-nav-item){display:none}
 @media (prefers-reduced-motion:reduce){
-  html[data-variant] .nav-directory--align-left>.nav-directory__panel,
-  html[data-variant] .nav-directory--align-right>.nav-directory__panel{transform:translateY(0);transition:none}
+  html .nav-directory--align-left>.nav-directory__panel,
+  html .nav-directory--align-right>.nav-directory__panel{transform:translateY(0);transition:none}
 }

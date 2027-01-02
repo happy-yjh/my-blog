@@ -548,7 +548,6 @@ const typeLabel = (type: 'article' | 'note'): string =>
 
 		if (
 			timelineBody &&
-			document.documentElement.dataset.variant === 'motion' &&
 			!reduceMotion.matches
 		) {
 			timelineBody.classList.remove('is-entering');
