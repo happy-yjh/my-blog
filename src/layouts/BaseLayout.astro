@@ -20,6 +20,29 @@ const { title, description, image } = Astro.props;
     <slot name="head" />
   </head>
   <body>
+    <script is:inline>
+      // 变体预览：?v=1 纸感排版 / ?v=2 动效优先（借鉴 innei.in 审计轮次）
+      (() => {
+        const v = new URLSearchParams(location.search).get('v');
+        if (v === '1' || v === '2') {
+          document.documentElement.dataset.variant = v === '1' ? 'paper' : 'motion';
+          const bar = document.createElement('nav');
+          bar.className = 'variant-switcher';
+          bar.setAttribute('aria-label', '改版变体切换');
+          const mk = (label, val) => {
+            const a = document.createElement('a');
+            const u = new URL(location.href);
+            if (val) u.searchParams.set('v', val); else u.searchParams.delete('v');
+            a.href = u.pathname + u.search;
+            a.textContent = label;
+            if (val === v) a.setAttribute('aria-current', 'true');
+            return a;
+          };
+          bar.append(mk('当前版', ''), mk('A 纸感排版', '1'), mk('B 动效优先', '2'));
+          document.addEventListener('DOMContentLoaded', () => document.body.append(bar));
+        }
+      })();
+    </script>
     <Header />
     <slot />
     <Footer />

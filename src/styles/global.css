@@ -1259,3 +1259,49 @@ table:focus-visible {
   background: var(--on-accent) !important;
   color: var(--accent-fill) !important;
 }
+/* ===== 改版变体预览（借鉴 innei.in，?v=1 纸感排版 / ?v=2 动效优先） ===== */
+.variant-switcher{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:60;display:flex;gap:.25rem;padding:.3rem;border:1px solid var(--card-border);border-radius:999px;background:var(--surface);box-shadow:var(--shadow-sm);font-family:var(--mono);font-size:.72rem}
+.variant-switcher a{padding:.35rem .8rem;border-radius:999px;color:var(--heading-color);text-decoration:none}
+.variant-switcher a[aria-current]{background:var(--accent-fill);color:var(--on-accent)}
+.latest-type{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;opacity:.85}
+
+/* A 纸感排版：弱化卡片、编号列表、层级拉开，保留蓝白像素 */
+html[data-variant='paper'] body{background:var(--bg-color)}
+html[data-variant='paper'] .latest-panel{background:transparent!important;border:none!important;box-shadow:none!important;color:var(--ink)!important}
+html[data-variant='paper'] .latest-panel::before{display:none}
+html[data-variant='paper'] .latest-list{counter-reset:writing}
+html[data-variant='paper'] .latest-item{counter-increment:writing;border-bottom:1px solid var(--card-border)}
+html[data-variant='paper'] .latest-link{padding:1.6rem .5rem!important}
+html[data-variant='paper'] .latest-link::before{content:counter(writing,decimal-leading-zero);font-family:var(--mono);font-size:.8rem;color:var(--accent-text);align-self:start;padding-top:.4rem}
+html[data-variant='paper'] .latest-title{color:var(--heading-color)!important;font-size:clamp(1.35rem,2.6vw,1.7rem)!important;line-height:1.35}
+html[data-variant='paper'] .latest-description{color:var(--muted)!important;line-height:1.8}
+html[data-variant='paper'] .latest-date{color:var(--muted)!important}
+html[data-variant='paper'] .latest-type{color:var(--accent-text)}
+html[data-variant='paper'] .latest-tags{display:none}
+html[data-variant='paper'] .index-card,html[data-variant='paper'] .post-card,html[data-variant='paper'] .tag-filter{box-shadow:none!important;border-color:color-mix(in srgb,var(--card-border) 65%,transparent)}
+html[data-variant='paper'] .section-title{font-size:clamp(2rem,4.5vw,2.9rem)}
+html[data-variant='paper'] .post-title{font-size:1.45rem;line-height:1.4}
+html[data-variant='paper'] .hero-lead{line-height:1.9}
+
+/* B 动效优先：错峰入场、hover 位移与下划线生长、spring 缓动 */
+html[data-variant='motion']{--ease-spring:cubic-bezier(.22,1.36,.36,1)}
+@keyframes variant-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+html[data-variant='motion'] .hero,html[data-variant='motion'] .home-section,html[data-variant='motion'] .post-card,html[data-variant='motion'] .page-intro{animation:variant-rise .7s var(--ease-spring) both}
+html[data-variant='motion'] .home-section:nth-of-type(2){animation-delay:.08s}
+html[data-variant='motion'] .latest-item{animation:variant-rise .65s var(--ease-spring) both}
+html[data-variant='motion'] .latest-item:nth-child(2){animation-delay:.09s}
+html[data-variant='motion'] .latest-item:nth-child(3){animation-delay:.18s}
+html[data-variant='motion'] .post-card:nth-child(2){animation-delay:.08s}
+html[data-variant='motion'] .post-card:nth-child(3){animation-delay:.16s}
+html[data-variant='motion'] .latest-title,html[data-variant='motion'] .post-title{background-image:linear-gradient(var(--accent),var(--accent));background-size:0 2px;background-repeat:no-repeat;background-position:0 100%;transition:background-size .45s var(--ease-spring)}
+html[data-variant='motion'] .latest-link:hover .latest-title,html[data-variant='motion'] .post-link:hover .post-title{background-size:100% 2px}
+html[data-variant='motion'] .latest-link{transition:transform .45s var(--ease-spring)}
+html[data-variant='motion'] .latest-link:hover{transform:translateX(8px)}
+html[data-variant='motion'] .index-card{transition:transform .5s var(--ease-spring),border-color .3s}
+html[data-variant='motion'] .index-card:hover{transform:translateY(-6px)}
+
+/* 减少动画：变体动效整体降级（与全站窄豁免一致，只关位移/入场） */
+@media (prefers-reduced-motion:reduce){
+  html[data-variant='motion'] .hero,html[data-variant='motion'] .home-section,html[data-variant='motion'] .post-card,html[data-variant='motion'] .page-intro,html[data-variant='motion'] .latest-item{animation:none}
+  html[data-variant='motion'] .latest-link:hover,html[data-variant='motion'] .index-card:hover{transform:none}
+}

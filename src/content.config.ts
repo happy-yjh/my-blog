@@ -14,6 +14,8 @@ const blog = defineCollection({
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
 			heroImage: z.optional(image()),
+			// 文章（技术长文）/ 笔记（生活随记），借鉴 innei.in 的内容二分。
+			type: z.enum(['article', 'note']).default('article'),
 			// Trim empty values and remove exact duplicates.
 			tags: z
 				.array(z.string().trim().min(1))
