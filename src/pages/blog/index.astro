@@ -686,9 +686,14 @@ const postIndexes = new Map(
 			};
 
 			const applyLocation = (): void => {
-				const requestedTag = new URLSearchParams(window.location.search).get(
-					'tag',
-				);
+				const params = new URLSearchParams(window.location.search);
+				const requestedType = params.get('type');
+				if (requestedType === 'article' || requestedType === 'note') {
+					activeType = requestedType;
+					for (const b of document.querySelectorAll('[data-filter-type]'))
+						b.setAttribute('aria-pressed', String(b.dataset.filterType === activeType));
+				}
+				const requestedTag = params.get('tag');
 				const isKnownTag =
 					requestedTag !== null && availableTags.has(requestedTag);
 

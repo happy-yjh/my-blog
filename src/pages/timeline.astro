@@ -1,0 +1,839 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE_TITLE } from '../consts';
+import {
+	formatMonthDay,
+	getPostUrl,
+	getYear,
+	sortPosts,
+} from '../utils/posts';
+
+const posts = sortPosts(await getCollection('blog'));
+const total = posts.length;
+
+const postsByYear = new Map<number, typeof posts>();
+
+for (const post of posts) {
+	const year = getYear(post.data.pubDate);
+	const yearPosts = postsByYear.get(year);
+
+	if (yearPosts) {
+		yearPosts.push(post);
+	} else {
+		postsByYear.set(year, [post]);
+	}
+}
+
+const yearGroups = Array.from(postsByYear, ([year, yearPosts]) => ({
+	year,
+	posts: yearPosts,
+})).sort((groupA, groupB) => groupB.year - groupA.year);
+
+const monthDay = (date: Date): string =>
+	formatMonthDay(date).replace('-', '·');
+const typeLabel = (type: 'article' | 'note'): string =>
+	type === 'note' ? '笔记' : '文章';
+---
+
+<BaseLayout
+	title={`时间线 - ${SITE_TITLE}`}
+	description="按时间顺序翻看全部文章与笔记，慢慢写，慢慢记。"
+>
+	<main class="timeline-page">
+		<div class="timeline-sheet">
+			<header class="timeline-hero">
+				<div class="timeline-top">
+					<p class="timeline-eyebrow">时间线</p>
+
+					<div class="timeline-tools">
+						<div class="density-switch" role="group" aria-label="列表密度">
+							<button
+								type="button"
+								class="density-switch__btn"
+								data-density-btn="loose"
+								aria-pressed="true"
+							>
+								舒
+							</button>
+							<span class="density-switch__sep" aria-hidden="true">|</span>
+							<button
+								type="button"
+								class="density-switch__btn"
+								data-density-btn="compact"
+								aria-pressed="false"
+							>
+								密
+							</button>
+						</div>
+
+						<a class="timeline-search" href="/search">
+							<svg
+								viewBox="0 0 24 24"
+								aria-hidden="true"
+								width="16"
+								height="16"
+								fill="none"
+							>
+								<path
+									d="M4 4h10v10H4zM14 14l6 6"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="square"
+									stroke-linejoin="miter"
+								></path>
+							</svg>
+							<span>搜索</span>
+						</a>
+					</div>
+				</div>
+
+				<p class="timeline-total">
+					<span class="timeline-total__num">{total}</span>
+					<span class="timeline-total__note">篇，慢慢写</span>
+				</p>
+
+				<dl class="timeline-stats">
+					<div class="timeline-stat">
+						<dd><span data-stat="day">--</span></dd>
+						<dt>今年第几天</dt>
+					</div>
+					<div class="timeline-stat">
+						<dd>
+							<span data-stat="year">--</span><span class="timeline-stat__unit">%</span>
+						</dd>
+						<dt>年度进度</dt>
+					</div>
+					<div class="timeline-stat">
+						<dd>
+							<span data-stat="today">--</span><span class="timeline-stat__unit">%</span>
+						</dd>
+						<dt>今日进度</dt>
+					</div>
+				</dl>
+
+				<p class="timeline-motto">慢慢写，慢慢记</p>
+			</header>
+
+			<section
+				class="timeline-body"
+				data-timeline
+				data-density="loose"
+				aria-label="按年份排列的文稿"
+			>
+				{
+					yearGroups.length > 0 ? (
+						yearGroups.map((group) => (
+							<section
+								class="timeline-year"
+								aria-labelledby={`timeline-year-${group.year}`}
+							>
+								<h2
+									class="timeline-year__title"
+									id={`timeline-year-${group.year}`}
+								>
+									<span>{group.year}</span>
+									<small>{group.posts.length} 篇</small>
+								</h2>
+
+								<ol class="timeline-list">
+									{group.posts.map((post, index) => (
+										<li class="timeline-item" style={`--i:${index}`}>
+											<div class="timeline-item__meta">
+												<time
+													class="timeline-date"
+													datetime={post.data.pubDate.toISOString()}
+												>
+													{monthDay(post.data.pubDate)}
+												</time>
+												<span
+													class="timeline-type"
+													data-type={post.data.type}
+												>
+													{typeLabel(post.data.type)}
+												</span>
+											</div>
+
+											<div class="timeline-item__body">
+												<a
+													class="timeline-title"
+													href={getPostUrl(post.id)}
+												>
+													{post.data.title}
+												</a>
+												<p class="timeline-desc">{post.data.description}</p>
+
+												{post.data.tags.length > 0 && (
+													<ul
+														class="timeline-tags"
+														aria-label={`${post.data.title} 的标签`}
+													>
+														{post.data.tags.map((tag) => (
+															<li>
+																<a
+																	class="timeline-tag"
+																	href={`/blog/?tag=${encodeURIComponent(tag)}`}
+																>
+																	#{tag}
+																</a>
+															</li>
+														))}
+													</ul>
+												)}
+											</div>
+										</li>
+									))}
+								</ol>
+							</section>
+						))
+					) : (
+						<p class="timeline-empty">还没有内容，慢慢来。</p>
+					)
+				}
+			</section>
+		</div>
+	</main>
+
+	<style>
+		.timeline-page {
+			position: relative;
+			padding: 4.5rem 0 5rem;
+		}
+
+		/* 纸面：蓝白像素点阵噪点，低透明度，向下淡出 */
+		.timeline-page::before {
+			content: '';
+			position: absolute;
+			inset: 0 0 auto;
+			z-index: -1;
+			height: 46rem;
+			pointer-events: none;
+			background-image: radial-gradient(
+				circle at 1px 1px,
+				color-mix(in srgb, var(--accent) 24%, transparent) 1px,
+				transparent 1.5px
+			);
+			background-size: 10px 10px;
+			opacity: 0.5;
+			-webkit-mask-image: linear-gradient(
+				180deg,
+				#000 0%,
+				rgba(0, 0, 0, 0.5) 42%,
+				transparent 100%
+			);
+			mask-image: linear-gradient(
+				180deg,
+				#000 0%,
+				rgba(0, 0, 0, 0.5) 42%,
+				transparent 100%
+			);
+		}
+
+		/* 极淡像素方块散布，颜色只走 token，深色自动适配 */
+		.timeline-page::after {
+			content: '';
+			position: absolute;
+			inset: 0 0 auto;
+			z-index: -1;
+			height: 46rem;
+			pointer-events: none;
+			background-image:
+				linear-gradient(var(--accent), var(--accent)),
+				linear-gradient(var(--accent), var(--accent)),
+				linear-gradient(var(--accent), var(--accent)),
+				linear-gradient(var(--accent), var(--accent)),
+				linear-gradient(var(--accent), var(--accent)),
+				linear-gradient(var(--accent), var(--accent)),
+				linear-gradient(var(--accent), var(--accent)),
+				linear-gradient(var(--accent), var(--accent));
+			background-repeat: no-repeat;
+			background-size:
+				8px 8px, 4px 4px, 6px 6px, 4px 4px, 10px 10px, 6px 6px, 4px 4px, 8px 8px;
+			background-position:
+				7% 3.5rem, 91% 8rem, 78% 15rem, 13% 21rem, 94% 27rem, 4% 33rem,
+				84% 38rem, 22% 42rem;
+			opacity: 0.1;
+		}
+
+		.timeline-sheet {
+			position: relative;
+			width: min(720px, calc(100% - 2rem));
+			margin: 0 auto;
+		}
+
+		.timeline-hero {
+			padding-bottom: 2.5rem;
+			border-bottom: 1px solid var(--card-border);
+		}
+
+		.timeline-top {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1rem;
+		}
+
+		.timeline-eyebrow {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.5rem;
+			margin: 0;
+			color: var(--muted);
+			font-family: var(--mono);
+			font-size: 0.78rem;
+			font-weight: 700;
+			letter-spacing: 0.24em;
+		}
+
+		.timeline-eyebrow::before {
+			content: '';
+			flex: none;
+			width: 6px;
+			height: 6px;
+			background: var(--accent);
+		}
+
+		.timeline-tools {
+			display: inline-flex;
+			flex: none;
+			align-items: center;
+			gap: 0.6rem;
+		}
+
+		.density-switch {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.15rem;
+		}
+
+		.density-switch__btn {
+			appearance: none;
+			padding: 0.35rem 0.5rem;
+			border: 0;
+			border-radius: var(--radius-xs);
+			background: none;
+			color: var(--muted);
+			font-family: var(--sans);
+			font-size: 0.95rem;
+			font-weight: 700;
+			line-height: 1.4;
+			transition: color var(--duration-fast) var(--ease-out);
+		}
+
+		.density-switch__btn:hover,
+		.density-switch__btn:focus-visible {
+			color: var(--accent-text);
+		}
+
+		.density-switch__btn[aria-pressed='true'] {
+			color: var(--accent-text);
+			text-decoration: underline;
+			text-decoration-thickness: 2px;
+			text-underline-offset: 0.35em;
+		}
+
+		.density-switch__sep {
+			color: var(--card-border);
+			font-size: 0.8rem;
+			user-select: none;
+		}
+
+		.timeline-search {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			padding: 0.35rem 0.5rem;
+			color: var(--muted);
+			font-size: 0.86rem;
+			font-weight: 700;
+			text-decoration: none;
+			transition: color var(--duration-fast) var(--ease-out);
+		}
+
+		.timeline-search svg {
+			flex: none;
+		}
+
+		.timeline-search:hover,
+		.timeline-search:focus-visible {
+			color: var(--accent-text);
+		}
+
+		.timeline-total {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			gap: 0.2rem 0.9rem;
+			margin: 2.2rem 0 0;
+		}
+
+		.timeline-total__num {
+			color: var(--heading-color);
+			font-size: clamp(4rem, 10vw, 6rem);
+			font-weight: 200;
+			font-variant-numeric: tabular-nums;
+			line-height: 1;
+			letter-spacing: -0.03em;
+		}
+
+		.timeline-total__note {
+			color: var(--muted);
+			font-size: 0.95rem;
+			letter-spacing: 0.08em;
+		}
+
+		.timeline-stats {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 1rem;
+			margin: 2.6rem 0 0;
+		}
+
+		.timeline-stat {
+			min-width: 0;
+			padding-top: 0.9rem;
+			border-top: 1px solid var(--card-border);
+		}
+
+		.timeline-stat dd {
+			margin: 0;
+			padding: 0;
+			border: 0;
+			color: var(--heading-color);
+			font-size: clamp(1.35rem, 6.2vw, 2.5rem);
+			font-weight: 200;
+			font-variant-numeric: tabular-nums;
+			line-height: 1.1;
+			letter-spacing: -0.02em;
+			white-space: nowrap;
+		}
+
+		.timeline-stat:first-child dd {
+			color: var(--accent-text);
+		}
+
+		.timeline-stat__unit {
+			margin-left: 0.1em;
+			color: var(--muted);
+			font-size: 0.45em;
+			font-weight: 400;
+			letter-spacing: 0;
+		}
+
+		.timeline-stat dt {
+			margin-top: 0.5rem;
+			color: var(--muted);
+			font-size: 0.78rem;
+			font-weight: 400;
+			letter-spacing: 0.08em;
+		}
+
+		.timeline-motto {
+			margin: 2.2rem 0 0;
+			color: var(--muted);
+			font-family: var(--serif);
+			font-size: 0.95rem;
+			letter-spacing: 0.2em;
+		}
+
+		.timeline-body {
+			padding-top: 3rem;
+			transition: opacity 0.16s linear;
+		}
+
+		.timeline-body.is-leaving {
+			opacity: 0;
+		}
+
+		.timeline-year + .timeline-year {
+			margin-top: 3.5rem;
+		}
+
+		.timeline-year__title {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 1rem;
+			margin: 0 0 1.25rem;
+			color: var(--heading-color);
+			font-size: clamp(1.9rem, 5vw, 2.6rem);
+			font-weight: 200;
+			line-height: 1.1;
+			letter-spacing: -0.01em;
+		}
+
+		.timeline-year__title small {
+			color: var(--muted);
+			font-family: var(--mono);
+			font-size: 0.75rem;
+			font-weight: 400;
+			letter-spacing: 0.12em;
+			white-space: nowrap;
+		}
+
+		.timeline-list {
+			margin: 0;
+			padding: 0 0 0 1.5rem;
+			border-left: 1px solid var(--card-border);
+			list-style: none;
+		}
+
+		.timeline-item {
+			position: relative;
+			display: grid;
+			grid-template-columns: 5.25rem minmax(0, 1fr);
+			align-items: start;
+			column-gap: 1.5rem;
+			margin: 0;
+			padding: 1.6rem 0;
+		}
+
+		.timeline-item + .timeline-item {
+			border-top: 1px dashed
+				color-mix(in srgb, var(--card-border) 70%, transparent);
+		}
+
+		.timeline-item::before {
+			content: '';
+			position: absolute;
+			top: 2.25rem;
+			left: calc(-1.5rem - 6.5px);
+			width: 8px;
+			height: 8px;
+			border: 2px solid var(--accent);
+			background: var(--bg-color);
+		}
+
+		.timeline-item__meta {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0.45rem;
+			padding-top: 0.3rem;
+		}
+
+		.timeline-date {
+			color: var(--muted);
+			font-family: var(--mono);
+			font-size: 0.82rem;
+			letter-spacing: 0.06em;
+			white-space: nowrap;
+		}
+
+		.timeline-type {
+			display: inline-flex;
+			padding: 0.08rem 0.4rem;
+			border: 1px solid var(--card-border);
+			border-radius: var(--radius-xs);
+			color: var(--muted);
+			font-size: 0.7rem;
+			font-weight: 700;
+			line-height: 1.5;
+			letter-spacing: 0.1em;
+			white-space: nowrap;
+		}
+
+		.timeline-type[data-type='article'] {
+			border-color: color-mix(
+				in srgb,
+				var(--accent) 45%,
+				var(--card-border)
+			);
+			color: var(--accent-text);
+		}
+
+		.timeline-item__body {
+			min-width: 0;
+		}
+
+		.timeline-title {
+			display: inline-block;
+			color: var(--heading-color);
+			font-size: clamp(1.15rem, 2.8vw, 1.45rem);
+			font-weight: 700;
+			line-height: 1.45;
+			transition: color var(--duration-fast) var(--ease-out);
+		}
+
+		.timeline-title:hover,
+		.timeline-title:focus-visible {
+			color: var(--accent-text);
+		}
+
+		.timeline-desc {
+			margin: 0.55rem 0 0;
+			color: var(--muted);
+			font-size: 0.95rem;
+			line-height: 1.85;
+		}
+
+		.timeline-tags {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.2rem 0.8rem;
+			margin: 0.7rem 0 0;
+			padding: 0;
+			list-style: none;
+		}
+
+		.timeline-tags li {
+			margin: 0;
+		}
+
+		.timeline-tag {
+			color: var(--muted);
+			font-family: var(--mono);
+			font-size: 0.74rem;
+			letter-spacing: 0.04em;
+		}
+
+		.timeline-tag:hover,
+		.timeline-tag:focus-visible {
+			color: var(--accent-text);
+		}
+
+		.timeline-empty {
+			margin: 0;
+			padding: 3rem 0;
+			color: var(--muted);
+			text-align: center;
+		}
+
+		/* 密：只留日期 / 类型 / 标题一行 */
+		.timeline-body[data-density='compact'] .timeline-item {
+			grid-template-columns: 3.9rem 2.9rem minmax(0, 1fr);
+			align-items: baseline;
+			column-gap: 1rem;
+			padding: 0.7rem 0;
+		}
+
+		.timeline-body[data-density='compact'] .timeline-item + .timeline-item {
+			border-top: 0;
+		}
+
+		.timeline-body[data-density='compact'] .timeline-item::before {
+			top: 1.1rem;
+			left: calc(-1.5rem - 5.5px);
+			width: 6px;
+			height: 6px;
+		}
+
+		.timeline-body[data-density='compact'] .timeline-item__meta {
+			display: contents;
+		}
+
+		.timeline-body[data-density='compact'] .timeline-type {
+			justify-self: start;
+		}
+
+		.timeline-body[data-density='compact'] .timeline-title {
+			font-size: 1rem;
+			font-weight: 600;
+		}
+
+		.timeline-body[data-density='compact'] .timeline-desc,
+		.timeline-body[data-density='compact'] .timeline-tags {
+			display: none;
+		}
+
+		@media (max-width: 560px) {
+			.timeline-page {
+				padding: 3rem 0 4rem;
+			}
+
+			.timeline-total {
+				margin-top: 1.6rem;
+			}
+
+			.timeline-stats {
+				gap: 0.6rem;
+				margin-top: 2rem;
+			}
+
+			.timeline-stat dt {
+				font-size: 0.72rem;
+				letter-spacing: 0.04em;
+			}
+
+			.timeline-list {
+				padding-left: 1.1rem;
+			}
+
+			.timeline-item {
+				grid-template-columns: minmax(0, 1fr);
+				row-gap: 0.5rem;
+				padding: 1.35rem 0;
+			}
+
+			.timeline-item::before {
+				top: 1.7rem;
+				left: calc(-1.1rem - 6.5px);
+			}
+
+			.timeline-item__meta {
+				flex-direction: row;
+				align-items: center;
+				gap: 0.6rem;
+				padding-top: 0;
+			}
+
+			.timeline-body[data-density='compact'] .timeline-item {
+				grid-template-columns: 3.6rem 2.9rem minmax(0, 1fr);
+				column-gap: 0.6rem;
+				padding: 0.65rem 0;
+			}
+
+			.timeline-body[data-density='compact'] .timeline-item::before {
+				top: 0.95rem;
+				left: calc(-1.1rem - 5.5px);
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.timeline-body {
+				transition: none;
+			}
+
+			.timeline-body.is-leaving {
+				opacity: 1;
+			}
+		}
+	</style>
+
+	<script>
+		const dayStat = document.querySelector<HTMLElement>('[data-stat="day"]');
+		const yearStat = document.querySelector<HTMLElement>('[data-stat="year"]');
+		const todayStat =
+			document.querySelector<HTMLElement>('[data-stat="today"]');
+
+		const updateStats = (): void => {
+			if (!dayStat || !yearStat || !todayStat) {
+				return;
+			}
+
+			const now = new Date();
+			const year = now.getFullYear();
+			const startOfYear = new Date(year, 0, 1);
+			const startOfNextYear = new Date(year + 1, 0, 1);
+			const startOfDay = new Date(year, now.getMonth(), now.getDate());
+			const startOfTomorrow = new Date(
+				year,
+				now.getMonth(),
+				now.getDate() + 1,
+			);
+
+			const dayOfYear =
+				Math.round(
+					(startOfDay.getTime() - startOfYear.getTime()) / 86_400_000,
+				) + 1;
+			const yearProgress =
+				((now.getTime() - startOfYear.getTime()) /
+					(startOfNextYear.getTime() - startOfYear.getTime())) *
+				100;
+			const todayProgress =
+				((now.getTime() - startOfDay.getTime()) /
+					(startOfTomorrow.getTime() - startOfDay.getTime())) *
+				100;
+
+			dayStat.textContent = String(dayOfYear);
+			yearStat.textContent = yearProgress.toFixed(2);
+			todayStat.textContent = todayProgress.toFixed(2);
+		};
+
+		updateStats();
+		window.setInterval(updateStats, 60_000);
+		document.addEventListener('visibilitychange', () => {
+			if (!document.hidden) {
+				updateStats();
+			}
+		});
+
+		const timelineBody =
+			document.querySelector<HTMLElement>('[data-timeline]');
+		const densityButtons = Array.from(
+			document.querySelectorAll<HTMLButtonElement>('[data-density-btn]'),
+		);
+
+		if (timelineBody && densityButtons.length > 0) {
+			const reduceMotion = window.matchMedia(
+				'(prefers-reduced-motion: reduce)',
+			);
+			const storageKey = 'timeline-density';
+			let timer: number | undefined;
+
+			const replay = (): void => {
+				timelineBody.classList.remove('is-entering');
+				void timelineBody.offsetWidth;
+				timelineBody.classList.add('is-entering');
+			};
+
+			const commit = (density: string, animate: boolean): void => {
+				timelineBody.dataset.density = density;
+
+				for (const button of densityButtons) {
+					button.setAttribute(
+						'aria-pressed',
+						String(button.dataset.densityBtn === density),
+					);
+				}
+
+				try {
+					window.localStorage.setItem(storageKey, density);
+				} catch {
+					// 隐私模式下可能不可写，忽略
+				}
+
+				if (animate) {
+					replay();
+				}
+			};
+
+			const setDensity = (density: string, animate: boolean): void => {
+				window.clearTimeout(timer);
+
+				if (!animate || reduceMotion.matches) {
+					timelineBody.classList.remove('is-leaving');
+					commit(density, false);
+					return;
+				}
+
+				timelineBody.classList.add('is-leaving');
+				timer = window.setTimeout(() => {
+					timelineBody.classList.remove('is-leaving');
+					commit(density, true);
+				}, 160);
+			};
+
+			for (const button of densityButtons) {
+				button.addEventListener('click', () => {
+					const next = button.dataset.densityBtn;
+
+					if (!next || next === timelineBody.dataset.density) {
+						return;
+					}
+
+					setDensity(next, true);
+				});
+			}
+
+			let saved: string | null = null;
+
+			try {
+				saved = window.localStorage.getItem(storageKey);
+			} catch {
+				// 隐私模式下可能不可读，忽略
+			}
+
+			if (saved === 'loose' || saved === 'compact') {
+				commit(saved, false);
+			}
+
+			if (
+				document.documentElement.dataset.variant === 'motion' &&
+				!reduceMotion.matches
+			) {
+				replay();
+			}
+		}
+	</script>
+</BaseLayout>

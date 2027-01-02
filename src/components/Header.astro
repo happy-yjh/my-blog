@@ -1,9 +1,48 @@
 ---
+import { getCollection } from 'astro:content';
 import HeaderLink from './HeaderLink.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { SITE_TITLE } from '../consts';
+import {
+	formatMonthDay,
+	getPostUrl,
+	getTagGroups,
+	sortPosts,
+} from '../utils/posts';
 
 const isSearchPage = Astro.url.pathname.startsWith('/search');
+
+const allPosts = sortPosts(await getCollection('blog'));
+const articlePosts = allPosts.filter((post) => post.data.type === 'article');
+const notePosts = allPosts.filter((post) => post.data.type === 'note');
+const topTags = getTagGroups(allPosts).slice(0, 5);
+
+const directoryGroups = [
+	{
+		key: 'article',
+		label: '文章',
+		count: articlePosts.length,
+		href: '/blog/?type=article#post-groups',
+		posts: articlePosts.slice(0, 3),
+	},
+	{
+		key: 'note',
+		label: '笔记',
+		count: notePosts.length,
+		href: '/blog/?type=note#post-groups',
+		posts: notePosts.slice(0, 3),
+	},
+	...topTags.map(({ tag, count, posts }) => ({
+		key: `tag:${tag}`,
+		label: `#${tag}`,
+		count,
+		href: `/blog/?tag=${encodeURIComponent(tag)}`,
+		posts: posts.slice(0, 3),
+	})),
+];
+
+const monthDay = (date: Date): string =>
+	formatMonthDay(date).replace('-', '·');
 ---
 
 <header class="site-header">
@@ -22,7 +61,91 @@ const isSearchPage = Astro.url.pathname.startsWith('/search');
 
     <div class="internal-links">
       <HeaderLink href="/">首页</HeaderLink>
-      <HeaderLink href="/blog">博客</HeaderLink>
+
+      <div class="nav-directory" data-directory>
+        <HeaderLink href="/blog">博客</HeaderLink>
+
+        <div
+          class="nav-directory__panel"
+          role="group"
+          aria-label="博客目录"
+        >
+          <div class="nav-directory__paper">
+            <div class="nav-directory__cols">
+              <div class="nav-directory__side">
+                <p class="nav-directory__caption">分类</p>
+                <ul class="nav-directory__cats">
+                  {
+                    directoryGroups.map((group, index) => (
+                      <li>
+                        <a
+                          class:list={[
+                            'nav-directory__cat',
+                            { 'is-active': index === 0 },
+                          ]}
+                          href={group.href}
+                          data-directory-key={group.key}
+                          aria-label={`${group.label}，${group.count} 篇`}
+                        >
+                          <span class="nav-directory__cat-name">
+                            {group.label}
+                          </span>
+                          <span class="nav-directory__cat-count">
+                            {group.count}
+                          </span>
+                        </a>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </div>
+
+              <div class="nav-directory__recent">
+                {
+                  directoryGroups.map((group, index) => (
+                    <div
+                      class="nav-directory__pane"
+                      data-directory-pane={group.key}
+                      hidden={index !== 0}
+                    >
+                      <p class="nav-directory__caption">
+                        {group.label} · 最近
+                      </p>
+
+                      {group.posts.length > 0 ? (
+                        <ul class="nav-directory__posts">
+                          {group.posts.map((post) => (
+                            <li>
+                              <a
+                                class="nav-directory__post"
+                                href={getPostUrl(post.id)}
+                              >
+                                <time datetime={post.data.pubDate.toISOString()}>
+                                  {monthDay(post.data.pubDate)}
+                                </time>
+                                <span>{post.data.title}</span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p class="nav-directory__empty">暂无内容</p>
+                      )}
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+
+            <div class="nav-directory__foot">
+              <a href="/blog/">查看全部文稿 →</a>
+              <span class="nav-directory__total">共 {allPosts.length} 篇</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <HeaderLink href="/timeline" class="timeline-nav-item">时光</HeaderLink>
       <HeaderLink href="/links">网站推荐</HeaderLink>
       <HeaderLink href="/about">关于我</HeaderLink>
     </div>
@@ -135,7 +258,15 @@ const isSearchPage = Astro.url.pathname.startsWith('/search');
     min-width: 0;
   }
 
-  .internal-links :global(a) {
+  .nav-directory {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .internal-links > :global(a),
+  .internal-links > .nav-directory > :global(a) {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -152,10 +283,14 @@ const isSearchPage = Astro.url.pathname.startsWith('/search');
       border-color var(--duration-fast) var(--ease-out);
   }
 
-  .internal-links :global(a:hover),
-  .internal-links :global(a:focus-visible),
-  .internal-links :global(a.active),
-  .internal-links :global(a[aria-current='page']) {
+  .internal-links > :global(a:hover),
+  .internal-links > :global(a:focus-visible),
+  .internal-links > :global(a.active),
+  .internal-links > :global(a[aria-current='page']),
+  .internal-links > .nav-directory > :global(a:hover),
+  .internal-links > .nav-directory > :global(a:focus-visible),
+  .internal-links > .nav-directory > :global(a.active),
+  .internal-links > .nav-directory > :global(a[aria-current='page']) {
     border-bottom-color: var(--accent);
     color: var(--accent-text);
   }
@@ -220,7 +355,13 @@ const isSearchPage = Astro.url.pathname.startsWith('/search');
       gap: 0.25rem 0.5rem;
     }
 
-    .internal-links :global(a) {
+    .internal-links > .nav-directory {
+      display: flex;
+    }
+
+    .internal-links > :global(a),
+    .internal-links > .nav-directory > :global(a) {
+      flex: 1 1 auto;
       justify-content: center;
       min-width: 0;
       padding: 0.35rem 0.25rem;
@@ -229,10 +370,14 @@ const isSearchPage = Astro.url.pathname.startsWith('/search');
       font-size: 0.86rem;
     }
 
-    .internal-links :global(a:hover),
-    .internal-links :global(a:focus-visible),
-    .internal-links :global(a.active),
-    .internal-links :global(a[aria-current='page']) {
+    .internal-links > :global(a:hover),
+    .internal-links > :global(a:focus-visible),
+    .internal-links > :global(a.active),
+    .internal-links > :global(a[aria-current='page']),
+    .internal-links > .nav-directory > :global(a:hover),
+    .internal-links > .nav-directory > :global(a:focus-visible),
+    .internal-links > .nav-directory > :global(a.active),
+    .internal-links > .nav-directory > :global(a[aria-current='page']) {
       border-color: var(--accent);
       background: var(--accent-soft);
       color: var(--accent-text);
@@ -252,7 +397,8 @@ const isSearchPage = Astro.url.pathname.startsWith('/search');
       gap: 0.25rem 0.3rem;
     }
 
-    .internal-links :global(a) {
+    .internal-links > :global(a),
+    .internal-links > .nav-directory > :global(a) {
       padding-inline: 0.1rem;
       font-size: 0.82rem;
     }
@@ -260,7 +406,8 @@ const isSearchPage = Astro.url.pathname.startsWith('/search');
 
   @media (prefers-reduced-motion: reduce) {
     .brand,
-    .internal-links :global(a),
+    .internal-links > :global(a),
+    .internal-links > .nav-directory > :global(a),
     .search-link,
     .github-link {
       transition: none;
@@ -274,3 +421,58 @@ const isSearchPage = Astro.url.pathname.startsWith('/search');
     }
   }
 </style>
+
+<script>
+  const directories = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-directory]'),
+  );
+
+  for (const directory of directories) {
+    const cats = Array.from(
+      directory.querySelectorAll<HTMLElement>('[data-directory-key]'),
+    );
+    const panes = Array.from(
+      directory.querySelectorAll<HTMLElement>('[data-directory-pane]'),
+    );
+
+    if (cats.length < 2 || panes.length < 2) {
+      continue;
+    }
+
+    const activate = (key: string | null): void => {
+      const nextKey = key ?? cats[0].dataset.directoryKey ?? '';
+
+      for (const cat of cats) {
+        cat.classList.toggle(
+          'is-active',
+          cat.dataset.directoryKey === nextKey,
+        );
+      }
+
+      for (const pane of panes) {
+        pane.hidden = pane.dataset.directoryPane !== nextKey;
+      }
+    };
+
+    for (const cat of cats) {
+      cat.addEventListener('pointerenter', () => {
+        activate(cat.dataset.directoryKey ?? null);
+      });
+      cat.addEventListener('focus', () => {
+        activate(cat.dataset.directoryKey ?? null);
+      });
+    }
+
+    directory.addEventListener('pointerleave', () => {
+      activate(null);
+    });
+
+    directory.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+
+      if (!(next instanceof Node) || !directory.contains(next)) {
+        activate(null);
+      }
+    });
+  }
+</script>

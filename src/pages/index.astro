@@ -5,8 +5,51 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { sections } from '../data/sections';
 import { formatDate, getPostUrl, sortPosts } from '../utils/posts';
 
-// 最近 3 篇：站点现有几篇就显示几篇，不补位、不造假。
-const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
+// 全部文章与最近 3 篇：站点现有几篇就显示几篇，不补位、不造假。
+const allPosts = sortPosts(await getCollection('blog'));
+const latestPosts = allPosts.slice(0, 3);
+const postCount = allPosts.length;
+
+// 去掉空白与常见 Markdown 标记符号，正文和代码内容仍参与计数。
+const countBodyCharacters = (body: string): number =>
+  body.replace(/[\s#*_`~<>|\-\[\]()!\\{}]/g, '').length;
+
+const wordCount = allPosts.reduce(
+  (total, post) => total + countBodyCharacters(post.body ?? ''),
+  0,
+);
+
+const wordCountLabel = wordCount.toLocaleString('en-US');
+
+const earliestPubDate = allPosts.reduce<Date | null>(
+  (earliest, post) => {
+    const pubDate = post.data.pubDate;
+
+    return earliest === null || pubDate.valueOf() < earliest.valueOf()
+      ? pubDate
+      : earliest;
+  },
+  null,
+);
+
+const DAY_MS = 86_400_000;
+
+const toUtcDay = (date: Date): number =>
+  Date.UTC(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate(),
+  );
+
+// 按自然日计算：今天减去最早发布日期，不写死日期。
+const siteDays = earliestPubDate
+  ? Math.max(
+      0,
+      Math.floor(
+        (toUtcDay(new Date()) - toUtcDay(earliestPubDate)) / DAY_MS,
+      ),
+    )
+  : 0;
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
@@ -1026,12 +1069,860 @@ const latestPosts = sortPosts(await getCollection('blog')).slice(0, 3);
           transform: none !important;
         }
       }
+      /* ======================================================================
+         变体首屏：innei 纸感 / 动效
+         无卡片面板，以字号、留白、编号和弱分隔线建立层级。
+         ====================================================================== */
+
+      /* 插入隐藏区块后，当前版原有区块仍保持原来的错峰顺序。 */
+      .page.home-page .shell > .hero {
+        animation-delay: 0ms;
+      }
+
+      .page.home-page .shell > .tag-ticker {
+        animation-delay: 60ms;
+      }
+
+      .page.home-page .shell > .index {
+        animation-delay: 120ms;
+      }
+
+      .page.home-page .shell > .latest {
+        animation-delay: 180ms;
+      }
+
+      .page.home-page .shell > .about {
+        animation-delay: 240ms;
+      }
+
+      /* 旧版最新文章中的类型文字原本由 global.css 末尾样式提供。 */
+      .page.home-page .latest-type {
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.14em;
+        opacity: 0.85;
+      }
+
+      .page.home-page .hero-innei {
+        --innei-spring: cubic-bezier(0.22, 1, 0.36, 1);
+        --innei-rule: color-mix(
+          in srgb,
+          var(--card-border) 68%,
+          transparent
+        );
+
+        display: none;
+        width: min(100%, 54rem);
+        min-width: 0;
+        margin: 0 auto;
+        padding: clamp(2.5rem, 6vh, 4rem) 0 0;
+        color: var(--text-color);
+      }
+
+      html[data-variant] .page.home-page .hero-innei {
+        display: block;
+      }
+
+      html[data-variant] .page.home-page :is(
+          .hero,
+          .tag-ticker,
+          .home-section.latest
+        ) {
+        display: none;
+      }
+
+      /* 变体自行控制首屏动效，避免与全站 page-enter 叠加。 */
+      html[data-variant] .page.home-page > .shell {
+        animation: none;
+      }
+
+      html[data-variant] .page.home-page .shell > .hero-innei {
+        animation: none;
+      }
+
+      /* ---------- 顶部状态行 ---------- */
+      .page.home-page .innei-status {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        min-width: 0;
+      }
+
+      .page.home-page .innei-status__badge {
+        display: block;
+        flex: none;
+        width: 40px;
+        height: 40px;
+        margin: 0;
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        box-shadow: none;
+        image-rendering: pixelated;
+        transition: none;
+      }
+
+      .page.home-page .innei-status__text {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.3rem 0.55rem;
+        min-width: 0;
+        margin: 0;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        line-height: 1.6;
+        letter-spacing: 0.08em;
+      }
+
+      .page.home-page .innei-status__dot {
+        flex: none;
+        width: 0.5rem;
+        height: 0.5rem;
+        background: var(--accent-fill);
+      }
+
+      .page.home-page .innei-status__separator {
+        color: var(--accent-text);
+      }
+
+      /* ---------- 自我介绍 ---------- */
+      .page.home-page .innei-title {
+        margin: 1.6rem 0 0;
+        color: var(--heading-color);
+        font-family: var(--sans);
+        font-size: clamp(2.25rem, 6.4vw, 3.5rem);
+        font-weight: 800;
+        line-height: 1.14;
+        letter-spacing: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .page.home-page .innei-title__name {
+        color: var(--accent-text);
+        white-space: nowrap;
+      }
+
+      .page.home-page .innei-subline {
+        margin: 0.85rem 0 0;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: clamp(0.8rem, 1.25vw, 0.92rem);
+        line-height: 1.7;
+        letter-spacing: 0.02em;
+        overflow-wrap: anywhere;
+      }
+
+      .page.home-page .innei-subline__accent {
+        color: var(--accent-text);
+      }
+
+      .page.home-page .innei-lead {
+        max-width: 44rem;
+        margin: 1.5rem 0 0;
+        color: var(--text-color);
+        font-size: clamp(1rem, 1.4vw, 1.1rem);
+        line-height: 1.85;
+        overflow-wrap: anywhere;
+      }
+
+      .page.home-page .innei-quote {
+        position: relative;
+        margin: 1.5rem 0 0;
+        padding: 0 0 0 1.4rem;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        transition: none;
+      }
+
+      .page.home-page .innei-quote::before {
+        position: absolute;
+        top: 0.48rem;
+        left: 0;
+        width: 0.5rem;
+        height: 0.5rem;
+        background: var(--accent-fill);
+        content: "";
+      }
+
+      .page.home-page .innei-quote:hover {
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .page.home-page .innei-quote > p {
+        margin: 0;
+        color: var(--heading-color);
+        font-family: var(--serif);
+        font-size: clamp(1rem, 1.5vw, 1.15rem);
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+      }
+
+      /* ---------- 统计行 ---------- */
+      .page.home-page .innei-stats {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.35rem 0.7rem;
+        margin: 1.5rem 0 0;
+        padding: 0;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        line-height: 1.6;
+        letter-spacing: 0.06em;
+        list-style: none;
+      }
+
+      .page.home-page .innei-stats li {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.3rem;
+        margin: 0;
+      }
+
+      .page.home-page .innei-stats li + li::before {
+        margin-right: 0.4rem;
+        color: var(--accent-text);
+        content: "·";
+      }
+
+      .page.home-page .innei-stats strong {
+        color: var(--heading-color);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ---------- 近期笔墨 ---------- */
+      .page.home-page .innei-writing {
+        margin-top: clamp(2.75rem, 6vh, 4rem);
+      }
+
+      .page.home-page .innei-writing__head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--innei-rule);
+      }
+
+      .page.home-page .innei-writing__kicker {
+        margin: 0 0 0.5rem;
+        color: var(--accent-text);
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: 0.14em;
+      }
+
+      .page.home-page .innei-writing__title {
+        margin: 0;
+        color: var(--heading-color);
+        font-family: var(--sans);
+        font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: 0;
+      }
+
+      .page.home-page .innei-writing__all {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.35rem 0;
+        color: var(--heading-color);
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        font-weight: 700;
+        line-height: 1.5;
+        letter-spacing: 0.08em;
+        text-decoration: underline;
+        text-decoration-color: var(--accent-line);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.35em;
+        white-space: nowrap;
+      }
+
+      .page.home-page .innei-writing__all:hover,
+      .page.home-page .innei-writing__all:focus-visible {
+        color: var(--accent-text);
+        text-decoration-color: var(--accent);
+      }
+
+      .page.home-page .innei-writing__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .page.home-page .innei-writing__item {
+        margin: 0;
+        border-bottom: 1px solid var(--innei-rule);
+      }
+
+      .page.home-page .innei-writing__link {
+        display: grid;
+        grid-template-columns: 3rem 8.5rem minmax(0, 1fr);
+        align-items: start;
+        gap: 1.5rem;
+        min-width: 0;
+        padding: 1.3rem 0;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .page.home-page .innei-writing__no {
+        padding-top: 0.3rem;
+        color: var(--accent-text);
+        font-family: var(--mono);
+        font-size: 0.82rem;
+        font-weight: 700;
+        line-height: 1.6;
+        letter-spacing: 0.12em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .page.home-page .innei-writing__meta {
+        display: flex;
+        min-width: 0;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.45rem;
+        padding-top: 0.15rem;
+      }
+
+      .page.home-page .innei-writing__type {
+        display: inline-flex;
+        padding: 0.12rem 0.4rem;
+        border: 1px solid var(--innei-rule);
+        border-radius: var(--radius-xs);
+        color: var(--accent-text);
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: 0.12em;
+        white-space: nowrap;
+      }
+
+      .page.home-page .innei-writing__date {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        line-height: 1.5;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+      }
+
+      .page.home-page .innei-writing__content {
+        min-width: 0;
+      }
+
+      .page.home-page .innei-writing__entry-title {
+        margin: 0;
+        color: var(--heading-color);
+        font-family: var(--sans);
+        font-size: clamp(1.4rem, 2.7vw, 1.7rem);
+        font-weight: 800;
+        line-height: 1.35;
+        letter-spacing: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .page.home-page .innei-writing__entry-title-text {
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+
+      .page.home-page .innei-writing__description {
+        display: -webkit-box;
+        max-width: 46rem;
+        margin-top: 0.45rem;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+        white-space: normal;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 1;
+      }
+
+      html[data-variant] .page.home-page .innei-writing__link:is(
+          :hover,
+          :focus-visible
+        ) .innei-writing__entry-title {
+        color: var(--accent-text);
+      }
+
+      .page.home-page .innei-writing__empty {
+        margin: 0;
+        padding: 1.5rem 0;
+        border-bottom: 1px solid var(--innei-rule);
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.7;
+      }
+
+      /* ---------- 底部文字链 ---------- */
+      .page.home-page .innei-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem 1rem;
+        margin-top: 2rem;
+      }
+
+      .page.home-page .innei-links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.25rem 0;
+        color: var(--heading-color);
+        font-size: 0.92rem;
+        font-weight: 700;
+        line-height: 1.6;
+        text-decoration: underline;
+        text-decoration-color: var(--accent-line);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.35em;
+      }
+
+      .page.home-page .innei-links a:hover,
+      .page.home-page .innei-links a:focus-visible {
+        color: var(--accent-text);
+        text-decoration-color: var(--accent);
+      }
+
+      .page.home-page .innei-links__divider {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.78rem;
+      }
+
+      /* ---------- 变体下的纸面化补充 ---------- */
+      html[data-variant] .page.home-page {
+        --home-rule: color-mix(
+          in srgb,
+          var(--card-border) 68%,
+          transparent
+        );
+      }
+
+      html[data-variant] .page.home-page .index-card {
+        border-color: var(--home-rule);
+        background: transparent;
+        box-shadow: none;
+      }
+
+      html[data-variant] .page.home-page .index-card:hover {
+        border-color: var(--accent-fill);
+        background: var(--surface);
+        box-shadow: none;
+      }
+
+      /* A：静态纸感，不继承全站入场与悬停位移。 */
+      html[data-variant='paper'] .page.home-page .shell > * {
+        animation: none;
+      }
+
+      html[data-variant='paper'] .page.home-page .hero-innei :is(
+          a,
+          .innei-writing__entry-title
+        ) {
+        transition: none;
+      }
+
+      html[data-variant='paper'] .page.home-page :is(
+          .index-card,
+          .index-card__arrow,
+          .section-link span
+        ) {
+        transition: none;
+      }
+
+      html[data-variant='paper'] .page.home-page .index-card:hover,
+      html[data-variant='paper'] .page.home-page .index-card:hover .index-card__arrow,
+      html[data-variant='paper'] .page.home-page .section-link:hover span {
+        transform: none;
+      }
+
+      /* ---------- B：错峰入场与 spring 悬停 ---------- */
+      @keyframes innei-rise {
+        from {
+          opacity: 0;
+          transform: translateY(1.25rem);
+        }
+
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @keyframes innei-row-rise {
+        from {
+          opacity: 0;
+          transform: translateY(1rem);
+        }
+
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @keyframes innei-pixel-blink {
+        0%,
+        49% {
+          opacity: 1;
+        }
+
+        50%,
+        100% {
+          opacity: 0.25;
+        }
+      }
+
+      html[data-variant='motion'] .page.home-page [data-innei-reveal] {
+        animation: innei-rise 700ms var(--innei-spring) both;
+        animation-delay: var(--innei-delay, 0ms);
+      }
+
+      html[data-variant='motion'] .page.home-page [data-innei-row] {
+        animation: innei-row-rise 720ms var(--innei-spring) both;
+        animation-delay: var(--innei-delay, 0ms);
+      }
+
+      html[data-variant='motion'] .page.home-page .innei-status__dot {
+        animation: innei-pixel-blink 1.6s steps(1) infinite;
+      }
+
+      html[data-variant='motion'] .page.home-page .innei-writing__link {
+        transition: transform 450ms var(--innei-spring);
+      }
+
+      html[data-variant='motion'] .page.home-page .innei-writing__link:hover {
+        transform: translateX(0.5rem);
+      }
+
+      html[data-variant='motion'] .page.home-page .innei-writing__entry-title {
+        transition: color 250ms var(--ease-out);
+      }
+
+      html[data-variant='motion'] .page.home-page .innei-writing__entry-title-text {
+        background-image: linear-gradient(
+          var(--accent),
+          var(--accent)
+        );
+        background-repeat: no-repeat;
+        background-position: 0 100%;
+        background-size: 0 2px;
+        transition: background-size 450ms var(--innei-spring);
+      }
+
+      html[data-variant='motion'] .page.home-page .innei-writing__link:is(
+          :hover,
+          :focus-visible
+        ) .innei-writing__entry-title-text {
+        background-size: 100% 2px;
+      }
+
+      html[data-variant='motion'] .page.home-page .innei-writing__all span,
+      html[data-variant='motion'] .page.home-page .innei-links__arrow {
+        transition: transform 450ms var(--innei-spring);
+      }
+
+      html[data-variant='motion'] .page.home-page .innei-writing__all:hover span,
+      html[data-variant='motion'] .page.home-page .innei-links a:hover .innei-links__arrow {
+        transform: translateX(0.3rem);
+      }
+
+      /* 减少动画：入场、位移与闪烁全部关闭；内容本身始终可见。 */
+      @media (prefers-reduced-motion: reduce) {
+        html[data-variant='motion'] .page.home-page [data-innei-reveal],
+        html[data-variant='motion'] .page.home-page [data-innei-row],
+        html[data-variant='motion'] .page.home-page .innei-status__dot {
+          animation: none !important;
+          opacity: 1 !important;
+          transform: none !important;
+        }
+
+        html[data-variant='motion'] .page.home-page .innei-writing__link,
+        html[data-variant='motion'] .page.home-page .innei-writing__entry-title,
+        html[data-variant='motion'] .page.home-page .innei-writing__entry-title-text,
+        html[data-variant='motion'] .page.home-page .innei-writing__all span,
+        html[data-variant='motion'] .page.home-page .innei-links__arrow {
+          transition: none !important;
+        }
+
+        html[data-variant='motion'] .page.home-page .innei-writing__link:hover,
+        html[data-variant='motion'] .page.home-page .innei-writing__all:hover span,
+        html[data-variant='motion'] .page.home-page .innei-links a:hover .innei-links__arrow {
+          transform: none !important;
+        }
+      }
+
+      /* ---------- 变体首屏响应式 ---------- */
+      @media (max-width: 640px) {
+        .page.home-page .hero-innei {
+          padding-top: 2.25rem;
+        }
+
+        .page.home-page .innei-status {
+          align-items: flex-start;
+        }
+
+        .page.home-page .innei-status__text {
+          font-size: 0.68rem;
+          letter-spacing: 0.06em;
+        }
+
+        .page.home-page .innei-title {
+          font-size: clamp(2.1rem, 9.6vw, 2.75rem);
+        }
+
+        .page.home-page .innei-writing__head {
+          gap: 1rem;
+        }
+
+        .page.home-page .innei-writing__link {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0.55rem;
+          padding: 1.2rem 0;
+        }
+
+        .page.home-page .innei-writing__no {
+          padding-top: 0;
+        }
+
+        .page.home-page .innei-writing__meta {
+          align-items: center;
+          flex-direction: row;
+          gap: 0.65rem;
+          padding-top: 0;
+        }
+
+        .page.home-page .innei-writing__description {
+          -webkit-line-clamp: 2;
+        }
+
+        html[data-variant='motion'] .page.home-page .innei-writing__link:hover {
+          transform: translateX(0.35rem);
+        }
+      }
+
+      @media (max-width: 400px) {
+        .page.home-page .innei-status {
+          gap: 0.65rem;
+        }
+
+        .page.home-page .innei-status__text {
+          gap: 0.25rem 0.4rem;
+        }
+
+        .page.home-page .innei-title__name {
+          overflow-wrap: anywhere;
+          white-space: normal;
+        }
+
+        .page.home-page .innei-writing__head {
+          gap: 0.75rem;
+        }
+
+        .page.home-page .innei-writing__all {
+          font-size: 0.7rem;
+          letter-spacing: 0.04em;
+        }
+      }
     </style>
   </Fragment>
 
   <main class="page home-page" id="main-content">
 
     <div class="shell">
+      <section
+        class="hero-innei"
+        aria-labelledby="innei-home-title"
+      >
+        <div
+          class="innei-status"
+          data-innei-reveal
+          style="--innei-delay: 80ms;"
+        >
+          <img
+            class="innei-status__badge"
+            src="/favicon.svg"
+            alt="像素锦鲤头像"
+            width="40"
+            height="40"
+            loading="eager"
+            decoding="async"
+          />
+
+          <p class="innei-status__text">
+            <span class="innei-status__dot" aria-hidden="true"></span>
+            <span>System online</span>
+            <span class="innei-status__separator" aria-hidden="true">·</span>
+            <span>Koi.sys</span>
+            <span class="innei-status__separator" aria-hidden="true">·</span>
+            <span>Est. 2026</span>
+          </p>
+        </div>
+
+        <div class="innei-intro">
+          <h1
+            class="innei-title"
+            id="innei-home-title"
+            data-innei-reveal
+            style="--innei-delay: 150ms;"
+          >
+            Hi，我是<span class="innei-title__name">浪浪山小鱼</span>
+          </h1>
+
+          <p
+            class="innei-subline"
+            data-innei-reveal
+            style="--innei-delay: 220ms;"
+          >
+            building notes, tools and life slices&nbsp;
+            <span class="innei-subline__accent">with AI</span>
+          </p>
+
+          <p
+            class="innei-lead"
+            data-innei-reveal
+            style="--innei-delay: 290ms;"
+          >
+            欢迎来到我的个人数字花园。这里记录技术沉淀与开发笔记，也整理精选工具、资源导航，以及游戏和书影音的生活切片。
+          </p>
+
+          <blockquote
+            class="innei-quote"
+            data-innei-reveal
+            style="--innei-delay: 360ms;"
+          >
+            <p>「{SITE_DESCRIPTION}」</p>
+          </blockquote>
+
+          <ul
+            class="innei-stats"
+            aria-label="站点统计"
+            data-innei-reveal
+            style="--innei-delay: 430ms;"
+          >
+            <li>
+              <strong>{postCount}</strong>
+              <span>篇</span>
+            </li>
+            <li>
+              <strong>{wordCountLabel}</strong>
+              <span>字</span>
+            </li>
+            <li>
+              <strong>{siteDays}</strong>
+              <span>天</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="innei-writing">
+          <header
+            class="innei-writing__head"
+            data-innei-reveal
+            style="--innei-delay: 500ms;"
+          >
+            <div>
+              <p class="innei-writing__kicker">Recent Writing</p>
+              <h2 class="innei-writing__title" id="innei-writing-title">
+                近期笔墨
+              </h2>
+            </div>
+
+            <a class="innei-writing__all" href="/blog">
+              全部文章
+              <span aria-hidden="true">→</span>
+            </a>
+          </header>
+
+          {
+            latestPosts.length > 0 ? (
+              <ol class="innei-writing__list" role="list">
+                {latestPosts.map((post, index) => (
+                  <li
+                    class="innei-writing__item"
+                    data-innei-row
+                    style={`--innei-delay: ${620 + index * 90}ms;`}
+                  >
+                    <a
+                      class="innei-writing__link"
+                      href={getPostUrl(post.id)}
+                    >
+                      <span class="innei-writing__no" aria-hidden="true">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+
+                      <span class="innei-writing__meta">
+                        <span class="innei-writing__type">
+                          {post.data.type === 'note' ? '笔记' : '文章'}
+                        </span>
+                        <time
+                          class="innei-writing__date"
+                          datetime={post.data.pubDate.toISOString()}
+                        >
+                          {formatDate(post.data.pubDate)}
+                        </time>
+                      </span>
+
+                      <span class="innei-writing__content">
+                        <h3 class="innei-writing__entry-title">
+                          <span class="innei-writing__entry-title-text">
+                            {post.data.title}
+                          </span>
+                        </h3>
+                        <span class="innei-writing__description">
+                          {post.data.description}
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p
+                class="innei-writing__empty"
+                data-innei-reveal
+                style="--innei-delay: 620ms;"
+              >
+                还没有发布文章，稍后再来看看。
+              </p>
+            )
+          }
+        </div>
+
+        <nav
+          class="innei-links"
+          aria-label="首页快捷入口"
+          data-innei-reveal
+          style="--innei-delay: 890ms;"
+        >
+          <a href="/blog">
+            阅读技术博客
+            <span class="innei-links__arrow" aria-hidden="true">→</span>
+          </a>
+          <span class="innei-links__divider" aria-hidden="true">/</span>
+          <a href="/about">认识一下我</a>
+        </nav>
+      </section>
+
       <section class="hero" aria-labelledby="home-title">
         <div class="hero-bar">
           <span class="status">

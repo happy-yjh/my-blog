@@ -20,8 +20,8 @@ const { title, description, image } = Astro.props;
     <slot name="head" />
   </head>
   <body>
-    <script is:inline>
-      // 变体预览：?v=1 纸感排版 / ?v=2 动效优先（借鉴 innei.in 审计轮次）
+<script is:inline>
+      // 变体预览：?v=1 为 A innei 纸感 / ?v=2 为 B innei 动效
       (() => {
         const v = new URLSearchParams(location.search).get('v');
         if (v === '1' || v === '2') {
@@ -35,11 +35,18 @@ const { title, description, image } = Astro.props;
             if (val) u.searchParams.set('v', val); else u.searchParams.delete('v');
             a.href = u.pathname + u.search;
             a.textContent = label;
-            if (val === v) a.setAttribute('aria-current', 'true');
+            if (val === v) a.setAttribute('aria-current', 'page');
             return a;
           };
-          bar.append(mk('当前版', ''), mk('A 纸感排版', '1'), mk('B 动效优先', '2'));
-          document.addEventListener('DOMContentLoaded', () => document.body.append(bar));
+          bar.append(mk('当前版', ''), mk('A innei 纸感', '1'), mk('B innei 动效', '2'));
+          document.addEventListener('DOMContentLoaded', () => {
+            document.body.append(bar);
+            // 预览变体在站内跳转时保持 ?v=，免得点进博客页变体就丢了
+            for (const a of document.querySelectorAll('a[href^="/"]')) {
+              const u = new URL(a.href);
+              if (!u.searchParams.has('v')) { u.searchParams.set('v', v); a.href = u.pathname + u.search + u.hash; }
+            }
+          });
         }
       })();
     </script>
