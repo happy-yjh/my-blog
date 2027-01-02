@@ -1374,22 +1374,8 @@ html .blog-page .post-card:nth-child(8) {
 }
 
 html .internal-links .timeline-nav-item{display:inline-flex}
-/* 当前项：去掉 2px 直下划线，改蓝色手绘波浪线（mask 取形，颜色走 --accent，深色自适应） */
-html .internal-links > a.active,
-html .internal-links > a[aria-current='page'],
-html .internal-links > .nav-directory > a.active{border-bottom-color:transparent}
-html .internal-links > a.active::after,
-html .internal-links > a[aria-current='page']::after,
-html .internal-links > .nav-directory > a.active::after{
-  content:"";position:absolute;left:-2px;right:-2px;bottom:-4px;height:6px;
-  background-color:var(--accent);pointer-events:none;
-  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6' viewBox='0 0 24 6'%3E%3Cpath d='M0 3Q6 0 12 3T24 3' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
-  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6' viewBox='0 0 24 6'%3E%3Cpath d='M0 3Q6 0 12 3T24 3' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
-  -webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;
-  -webkit-mask-size:24px 6px;mask-size:24px 6px;
-  transform:rotate(-1.2deg);transform-origin:0 100%;
-}
-/* 移动端：五项等分，保留原有 chip 选中态，不画波浪线 */
+/* 当前项下划线统一在文末导航修复块：一条像素横线（旧波浪 mask 规则已删，避免干涉） */
+/* 移动端：五项等分，保留原有 chip 选中态，不画下划线 */
 @media (max-width:860px){
   html .internal-links{grid-template-columns:repeat(5,minmax(0,1fr));gap:.25rem .3rem}
   html .internal-links > a,
@@ -1492,7 +1478,7 @@ html .timeline-title:focus-visible{background-size:100% 2px}
    根源：无 class 的导航链接（首页/网站推荐/关于我）命中全局 a:not([class])
    背景下划线（常驻 1px 轨道 + hover 生长），与 Header 的 border-bottom、
    当前项波浪线三套下划线叠加；当前项 border 又因特异性没被规则压掉。
-   修复：导航只留一套——静止无线，hover/focus 细线生长，当前项一笔手绘线。 */
+   修复：导航只留一套——静止无线，hover/focus 细线生长，当前项一条像素横线。 */
 html .site-header .internal-links > a,
 html .site-header .internal-links > .nav-directory > a{
   background-image:none;
@@ -1527,25 +1513,23 @@ html .site-header .internal-links > .nav-directory > a{
   html .site-header .internal-links > .nav-directory > a:not(.active):not([aria-current='page']):focus-visible{
     outline:none;box-shadow:none;
   }
-  /* 当前项只留手绘线：压掉 Header scoped 样式的直 border（特异性更高） */
+  /* 当前项只留像素横线：压掉 Header scoped 样式的直 border，避免重叠干涉 */
   html .site-header .internal-links > a.active,
   html .site-header .internal-links > a[aria-current='page'],
   html .site-header .internal-links > .nav-directory > a.active,
   html .site-header .internal-links > .nav-directory > a[aria-current='page']{
     border-bottom-color:transparent !important;
   }
-  /* 当前项：一笔手绘线（单条微弯弧线、两端收细，M4 写） */
+  /* 当前项：3px 像素横线（M4 写，三行像素、两端台阶收尾，无波浪无弧线） */
   html .site-header .internal-links > a.active::after,
   html .site-header .internal-links > a[aria-current='page']::after,
   html .site-header .internal-links > .nav-directory > a.active::after,
   html .site-header .internal-links > .nav-directory > a[aria-current='page']::after{
-    left:.1rem;right:.1rem;bottom:-4px;height:8px;
-    background-color:var(--accent);
-    --active-link-mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%208'%20preserveAspectRatio='none'%3E%3Cpath%20fill='%23000'%20d='M0%203.2C30%205.2%2070%204.8%20100%202.4C70%206.8%2030%207%200%203.2Z'/%3E%3C/svg%3E");
-    -webkit-mask-image:var(--active-link-mask);mask-image:var(--active-link-mask);
-    -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-    -webkit-mask-size:100% 100%;mask-size:100% 100%;
-    transform:none;transition:none;
+    transform:none;transition:none;height:3px;bottom:-2px;
+    background:
+      linear-gradient(var(--accent),var(--accent)) 1px 0/calc(100% - 2px) 1px no-repeat,
+      linear-gradient(var(--accent),var(--accent)) 0 1px/100% 1px no-repeat,
+      linear-gradient(var(--accent),var(--accent)) 1px 2px/calc(100% - 2px) 1px no-repeat;
   }
   html .site-header .internal-links > a.active:focus-visible,
   html .site-header .internal-links > a[aria-current='page']:focus-visible,
