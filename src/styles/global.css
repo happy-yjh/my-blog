@@ -1593,3 +1593,72 @@ html[data-variant='motion'] .timeline-title:focus-visible{background-size:100% 2
   .timeline-body.is-entering,.timeline-body.is-entering .timeline-item{animation:none}
   html[data-variant='motion'] .timeline-title{transition:none}
 }
+
+/* ===== 导航下划线修复（2027-01-02 用户截图反馈）=====
+   根源：无 class 的导航链接（首页/网站推荐/关于我）命中全局 a:not([class])
+   背景下划线（常驻 1px 轨道 + hover 生长），与 Header 的 border-bottom、
+   当前项波浪线三套下划线叠加；当前项 border 又因特异性没被 variant 规则压掉。
+   修复：variant 下导航只留一套——静止无线，hover/focus 细线生长，当前项细波浪。 */
+html[data-variant] .site-header .internal-links > a,
+html[data-variant] .site-header .internal-links > .nav-directory > a{
+  background-image:none;
+  text-decoration:none;
+}
+@media (min-width:861px){
+  html[data-variant] .site-header .internal-links > a,
+  html[data-variant] .site-header .internal-links > .nav-directory > a,
+  html[data-variant] .site-header .internal-links > a:hover,
+  html[data-variant] .site-header .internal-links > a:focus-visible,
+  html[data-variant] .site-header .internal-links > a.active,
+  html[data-variant] .site-header .internal-links > a[aria-current='page'],
+  html[data-variant] .site-header .internal-links > .nav-directory > a:hover,
+  html[data-variant] .site-header .internal-links > .nav-directory > a:focus-visible,
+  html[data-variant] .site-header .internal-links > .nav-directory > a.active,
+  html[data-variant] .site-header .internal-links > .nav-directory > a[aria-current='page']{
+    border-bottom-color:transparent;
+  }
+  /* 非当前项：细线从左生长 */
+  html[data-variant] .site-header .internal-links > a::after,
+  html[data-variant] .site-header .internal-links > .nav-directory > a::after{
+    content:"";position:absolute;left:.1rem;right:.1rem;bottom:-2px;height:2px;
+    background-color:var(--accent);pointer-events:none;
+    transform:scaleX(0);transform-origin:0 50%;
+    transition:transform .2s cubic-bezier(.22,1,.36,1);
+  }
+  html[data-variant] .site-header .internal-links > a:not(.active):not([aria-current='page']):is(:hover,:focus-visible)::after,
+  html[data-variant] .site-header .internal-links > .nav-directory > a:not(.active):not([aria-current='page']):is(:hover,:focus-visible)::after{
+    transform:scaleX(1);
+  }
+  html[data-variant] .site-header .internal-links > a:not(.active):not([aria-current='page']):focus-visible,
+  html[data-variant] .site-header .internal-links > .nav-directory > a:not(.active):not([aria-current='page']):focus-visible{
+    outline:none;box-shadow:none;
+  }
+  /* 当前项：细波浪线（1.6px 线宽、小波幅、贴合文字） */
+  html[data-variant] .site-header .internal-links > a.active::after,
+  html[data-variant] .site-header .internal-links > a[aria-current='page']::after,
+  html[data-variant] .site-header .internal-links > .nav-directory > a.active::after,
+  html[data-variant] .site-header .internal-links > .nav-directory > a[aria-current='page']::after{
+    left:.1rem;right:.1rem;bottom:-2px;height:5px;
+    background-color:var(--accent);
+    -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='5' viewBox='0 0 20 5'%3E%3Cpath d='M0 2.5C1.25 1.1 3.75 1.1 5 2.5S8.75 3.9 10 2.5S13.75 1.1 15 2.5S18.75 3.9 20 2.5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='5' viewBox='0 0 20 5'%3E%3Cpath d='M0 2.5C1.25 1.1 3.75 1.1 5 2.5S8.75 3.9 10 2.5S13.75 1.1 15 2.5S18.75 3.9 20 2.5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    -webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;
+    -webkit-mask-size:20px 5px;mask-size:20px 5px;
+    transform:rotate(-0.5deg);transform-origin:0 100%;
+    transition:none;
+  }
+  html[data-variant] .site-header .internal-links > a.active:focus-visible,
+  html[data-variant] .site-header .internal-links > a[aria-current='page']:focus-visible,
+  html[data-variant] .site-header .internal-links > .nav-directory > a.active:focus-visible,
+  html[data-variant] .site-header .internal-links > .nav-directory > a[aria-current='page']:focus-visible{
+    outline:2px solid var(--focus-ring);outline-offset:2px;box-shadow:none;
+  }
+}
+@media (max-width:860px){
+  html[data-variant] .site-header .internal-links > a::after,
+  html[data-variant] .site-header .internal-links > .nav-directory > a::after{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-variant] .site-header .internal-links > a::after,
+  html[data-variant] .site-header .internal-links > .nav-directory > a::after{transition:none}
+}

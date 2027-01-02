@@ -1,0 +1,133 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { getPostUrl, sortPosts } from '../utils/posts';
+
+const posts = sortPosts(await getCollection('blog'));
+const feedUrl = 'https://yandl.space/rss.xml';
+---
+
+<BaseLayout title={`RSS 订阅 · ${SITE_TITLE}`} description={SITE_DESCRIPTION}>
+  <main class="subscribe">
+    <p class="badge">RSS FEED</p>
+    <h1>RSS 订阅</h1>
+    <p class="desc">
+      把订阅链接复制到你的阅读器（Feedly、Inoreader、NetNewsWire
+      等）里添加订阅，新文章会自动送达，不用常来刷新。
+    </p>
+    <div class="box">
+      <code id="feed-url">{feedUrl}</code>
+      <button id="copy-feed" type="button">复制链接</button>
+    </div>
+    <h2>最新文章</h2>
+    <ul>
+      {
+        posts.map((post) => (
+          <li>
+            <a href={getPostUrl(post.id)}>{post.data.title}</a>
+            <div class="date">
+              {post.data.pubDate.toLocaleDateString('zh-CN')}
+            </div>
+            <div class="sum">{post.data.description}</div>
+          </li>
+        ))
+      }
+    </ul>
+  </main>
+</BaseLayout>
+
+<script is:inline>
+  document.getElementById('copy-feed')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    try {
+      await navigator.clipboard.writeText(
+        document.getElementById('feed-url').textContent.trim(),
+      );
+      btn.textContent = '已复制';
+    } catch {
+      btn.textContent = '复制失败，请长按链接复制';
+    }
+    setTimeout(() => (btn.textContent = '复制链接'), 2000);
+  });
+</script>
+
+<style>
+  .subscribe {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 64px 24px 96px;
+    line-height: 1.8;
+  }
+  .badge {
+    color: var(--accent-text);
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    font-weight: 700;
+    margin: 0;
+  }
+  h1 {
+    font-size: 32px;
+    line-height: 1.3;
+    margin: 12px 0 8px;
+  }
+  .desc {
+    color: var(--muted);
+    margin: 0 0 28px;
+  }
+  .box {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 36px;
+  }
+  code {
+    flex: 1;
+    min-width: 220px;
+    background: var(--surface-soft);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    word-break: break-all;
+  }
+  button {
+    background: var(--accent);
+    color: #fff;
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  h2 {
+    font-size: 20px;
+    margin: 0 0 8px;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--card-border);
+  }
+  li a {
+    font-weight: 700;
+    font-size: 17px;
+    text-decoration: none;
+  }
+  .date {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .sum {
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>
