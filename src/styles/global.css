@@ -1662,3 +1662,195 @@ html[data-variant] .site-header .internal-links > .nav-directory > a{
   html[data-variant] .site-header .internal-links > a::after,
   html[data-variant] .site-header .internal-links > .nav-directory > a::after{transition:none}
 }
+
+/* ===== 五导航 hover 二级菜单（M4 写，Muse 补尾） ===== */
+html[data-variant] .nav-directory.nav-directory--align-left>.nav-directory__panel{
+  left:-1rem;
+  transform:translateY(4px);
+}
+html[data-variant] .nav-directory.nav-directory--align-right>.nav-directory__panel{
+  left:auto;
+  right:-1rem;
+  transform:translateY(4px);
+}
+html[data-variant] .nav-directory.nav-directory--align-left:hover>.nav-directory__panel,
+html[data-variant] .nav-directory.nav-directory--align-left:focus-within>.nav-directory__panel,
+html[data-variant] .nav-directory.nav-directory--align-right:hover>.nav-directory__panel,
+html[data-variant] .nav-directory.nav-directory--align-right:focus-within>.nav-directory__panel{
+  transform:translateY(0);
+}
+.nav-directory__stats{
+  display:grid;
+  gap:.35rem;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.nav-directory__stats li{
+  display:flex;
+  align-items:baseline;
+  gap:.35rem;
+  min-width:0;
+  margin:0;
+}
+.nav-directory__stat-value{
+  color:var(--heading-color);
+  font-size:1.9rem;
+  font-weight:300;
+  line-height:1.1;
+  letter-spacing:-.02em;
+  white-space:nowrap;
+}
+.nav-directory__stat-unit{
+  color:var(--muted);
+  font-size:.74rem;
+  line-height:1.5;
+  white-space:nowrap;
+}
+.nav-directory__icons{
+  display:flex;
+  gap:.4rem;
+  margin-top:.8rem;
+}
+.nav-directory__icon-link{
+  display:inline-grid;
+  flex:none;
+  place-items:center;
+  width:2rem;
+  height:2rem;
+  border:1px solid var(--card-border);
+  border-radius:var(--radius-xs);
+  color:var(--muted);
+  text-decoration:none;
+  transition:color .15s cubic-bezier(.22,1,.36,1),background-color .15s cubic-bezier(.22,1,.36,1),border-color .15s cubic-bezier(.22,1,.36,1);
+}
+.nav-directory__icon-link svg{
+  display:block;
+  width:20px;
+  height:20px;
+}
+.nav-directory__icon-link:hover,
+.nav-directory__icon-link:focus-visible{
+  border-color:var(--accent);
+  background:var(--surface-soft);
+  color:var(--accent-text);
+}
+.nav-directory__pages{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.1rem .5rem;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.nav-directory__pages--single{
+  grid-template-columns:minmax(0,1fr);
+}
+.nav-directory__pages li{
+  min-width:0;
+  margin:0;
+}
+.nav-directory__page{
+  display:block;
+  min-width:0;
+  padding:.36rem .45rem;
+  border-radius:var(--radius-xs);
+  color:var(--heading-color);
+  font-size:.9rem;
+  line-height:1.55;
+  text-decoration:none;
+  transition:color .15s cubic-bezier(.22,1,.36,1),background-color .15s cubic-bezier(.22,1,.36,1);
+}
+.nav-directory__page:hover,
+.nav-directory__page:focus-visible{
+  background:var(--surface-soft);
+  color:var(--accent-text);
+}
+.nav-directory__post--timeline{
+  grid-template-columns:3.3rem minmax(0,1fr) auto;
+}
+.nav-directory__type{
+  color:var(--muted);
+  font-size:.7rem;
+  line-height:1.55;
+  text-align:right;
+  white-space:nowrap;
+}
+.nav-directory__site{
+  display:grid;
+  gap:.1rem;
+  min-width:0;
+  padding:.36rem .45rem;
+  border-radius:var(--radius-xs);
+  color:var(--heading-color);
+  text-decoration:none;
+  transition:color .15s cubic-bezier(.22,1,.36,1),background-color .15s cubic-bezier(.22,1,.36,1);
+}
+.nav-directory__site:hover,
+.nav-directory__site:focus-visible{
+  background:var(--surface-soft);
+  color:var(--accent-text);
+}
+.nav-directory__site-name,
+.nav-directory__site-desc{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.nav-directory__site-name{
+  font-size:.9rem;
+  line-height:1.45;
+}
+.nav-directory__site-desc{
+  color:var(--muted);
+  font-size:.74rem;
+  line-height:1.45;
+}
+.nav-directory__site:hover .nav-directory__site-name,
+.nav-directory__site:focus-visible .nav-directory__site-name{
+  color:var(--accent-text);
+}
+.nav-directory__profile{
+  display:grid;
+  gap:.65rem;
+  min-width:0;
+}
+.nav-directory__profile-head{
+  display:flex;
+  align-items:center;
+  gap:.7rem;
+  min-width:0;
+}
+.nav-directory__profile-avatar{
+  flex:none;
+  width:44px;
+  height:44px;
+  border:1px solid var(--card-border);
+  border-radius:50%;
+  background:var(--surface-soft);
+  object-fit:cover;
+}
+.nav-directory__profile-name{
+  min-width:0;
+  margin:0;
+  color:var(--heading-color);
+  font-size:.95rem;
+  font-weight:700;
+  line-height:1.35;
+}
+.nav-directory__profile-bio{
+  margin:0;
+  color:var(--muted);
+  font-size:.78rem;
+  line-height:1.65;
+}
+
+.nav-directory__profile-douban{margin:0;color:var(--muted);font-size:.78rem;line-height:1.65}
+.nav-directory__profile-count{color:var(--accent-text);font-family:var(--mono);font-weight:700}
+/* 时光包裹层：无 variant 整项隐藏（原规则只藏链接会留空位） */
+html:not([data-variant]) .internal-links > .nav-directory:has(.timeline-nav-item){display:none}
+@media (prefers-reduced-motion:reduce){
+  html[data-variant] .nav-directory--align-left>.nav-directory__panel,
+  html[data-variant] .nav-directory--align-right>.nav-directory__panel{transform:translateY(0);transition:none}
+}
