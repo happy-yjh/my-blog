@@ -46,46 +46,24 @@ const typeLabel = (type: 'article' | 'note'): string =>
 				<div class="timeline-top">
 					<p class="timeline-eyebrow">时间线</p>
 
-					<div class="timeline-tools">
-						<div class="density-switch" role="group" aria-label="列表密度">
-							<button
-								type="button"
-								class="density-switch__btn"
-								data-density-btn="loose"
-								aria-pressed="true"
-							>
-								舒
-							</button>
-							<span class="density-switch__sep" aria-hidden="true">|</span>
-							<button
-								type="button"
-								class="density-switch__btn"
-								data-density-btn="compact"
-								aria-pressed="false"
-							>
-								密
-							</button>
-						</div>
-
-						<a class="timeline-search" href="/search">
-							<svg
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-								width="16"
-								height="16"
-								fill="none"
-							>
-								<path
-									d="M4 4h10v10H4zM14 14l6 6"
-									stroke="currentColor"
-									stroke-width="2"
-									stroke-linecap="square"
-									stroke-linejoin="miter"
-								></path>
-							</svg>
-							<span>搜索</span>
-						</a>
-					</div>
+					<a class="timeline-search" href="/search">
+						<svg
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+							width="16"
+							height="16"
+							fill="none"
+						>
+							<path
+								d="M4 4h10v10H4zM14 14l6 6"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="square"
+								stroke-linejoin="miter"
+							></path>
+						</svg>
+						<span>搜索</span>
+					</a>
 				</div>
 
 				<p class="timeline-total">
@@ -118,7 +96,6 @@ const typeLabel = (type: 'article' | 'note'): string =>
 			<section
 				class="timeline-body"
 				data-timeline
-				data-density="loose"
 				aria-label="按年份排列的文稿"
 			>
 				{
@@ -139,48 +116,24 @@ const typeLabel = (type: 'article' | 'note'): string =>
 								<ol class="timeline-list">
 									{group.posts.map((post, index) => (
 										<li class="timeline-item" style={`--i:${index}`}>
-											<div class="timeline-item__meta">
-												<time
-													class="timeline-date"
-													datetime={post.data.pubDate.toISOString()}
-												>
-													{monthDay(post.data.pubDate)}
-												</time>
-												<span
-													class="timeline-type"
-													data-type={post.data.type}
-												>
-													{typeLabel(post.data.type)}
-												</span>
-											</div>
-
-											<div class="timeline-item__body">
-												<a
-													class="timeline-title"
-													href={getPostUrl(post.id)}
-												>
-													{post.data.title}
-												</a>
-												<p class="timeline-desc">{post.data.description}</p>
-
-												{post.data.tags.length > 0 && (
-													<ul
-														class="timeline-tags"
-														aria-label={`${post.data.title} 的标签`}
-													>
-														{post.data.tags.map((tag) => (
-															<li>
-																<a
-																	class="timeline-tag"
-																	href={`/blog/?tag=${encodeURIComponent(tag)}`}
-																>
-																	#{tag}
-																</a>
-															</li>
-														))}
-													</ul>
-												)}
-											</div>
+											<time
+												class="timeline-date"
+												datetime={post.data.pubDate.toISOString()}
+											>
+												{monthDay(post.data.pubDate)}
+											</time>
+											<span
+												class="timeline-type"
+												data-type={post.data.type}
+											>
+												{typeLabel(post.data.type)}
+											</span>
+											<a
+												class="timeline-title"
+												href={getPostUrl(post.id)}
+											>
+												{post.data.title}
+											</a>
 										</li>
 									))}
 								</ol>
@@ -293,53 +246,9 @@ const typeLabel = (type: 'article' | 'note'): string =>
 			background: var(--accent);
 		}
 
-		.timeline-tools {
-			display: inline-flex;
-			flex: none;
-			align-items: center;
-			gap: 0.6rem;
-		}
-
-		.density-switch {
-			display: inline-flex;
-			align-items: center;
-			gap: 0.15rem;
-		}
-
-		.density-switch__btn {
-			appearance: none;
-			padding: 0.35rem 0.5rem;
-			border: 0;
-			border-radius: var(--radius-xs);
-			background: none;
-			color: var(--muted);
-			font-family: var(--sans);
-			font-size: 0.95rem;
-			font-weight: 700;
-			line-height: 1.4;
-			transition: color var(--duration-fast) var(--ease-out);
-		}
-
-		.density-switch__btn:hover,
-		.density-switch__btn:focus-visible {
-			color: var(--accent-text);
-		}
-
-		.density-switch__btn[aria-pressed='true'] {
-			color: var(--accent-text);
-			text-decoration: underline;
-			text-decoration-thickness: 2px;
-			text-underline-offset: 0.35em;
-		}
-
-		.density-switch__sep {
-			color: var(--card-border);
-			font-size: 0.8rem;
-			user-select: none;
-		}
-
 		.timeline-search {
 			display: inline-flex;
+			flex: none;
 			align-items: center;
 			gap: 0.35rem;
 			padding: 0.35rem 0.5rem;
@@ -438,11 +347,6 @@ const typeLabel = (type: 'article' | 'note'): string =>
 
 		.timeline-body {
 			padding-top: 3rem;
-			transition: opacity 0.16s linear;
-		}
-
-		.timeline-body.is-leaving {
-			opacity: 0;
 		}
 
 		.timeline-year + .timeline-year {
@@ -481,35 +385,22 @@ const typeLabel = (type: 'article' | 'note'): string =>
 		.timeline-item {
 			position: relative;
 			display: grid;
-			grid-template-columns: 5.25rem minmax(0, 1fr);
-			align-items: start;
-			column-gap: 1.5rem;
+			grid-template-columns: 3.9rem 2.9rem minmax(0, 1fr);
+			align-items: baseline;
+			column-gap: 1rem;
 			margin: 0;
-			padding: 1.6rem 0;
-		}
-
-		.timeline-item + .timeline-item {
-			border-top: 1px dashed
-				color-mix(in srgb, var(--card-border) 70%, transparent);
+			padding: 0.7rem 0;
 		}
 
 		.timeline-item::before {
 			content: '';
 			position: absolute;
-			top: 2.25rem;
-			left: calc(-1.5rem - 6.5px);
-			width: 8px;
-			height: 8px;
+			top: 1.1rem;
+			left: calc(-1.5rem - 5.5px);
+			width: 6px;
+			height: 6px;
 			border: 2px solid var(--accent);
 			background: var(--bg-color);
-		}
-
-		.timeline-item__meta {
-			display: flex;
-			flex-direction: column;
-			align-items: flex-start;
-			gap: 0.45rem;
-			padding-top: 0.3rem;
 		}
 
 		.timeline-date {
@@ -522,6 +413,7 @@ const typeLabel = (type: 'article' | 'note'): string =>
 
 		.timeline-type {
 			display: inline-flex;
+			justify-self: start;
 			padding: 0.08rem 0.4rem;
 			border: 1px solid var(--card-border);
 			border-radius: var(--radius-xs);
@@ -542,15 +434,12 @@ const typeLabel = (type: 'article' | 'note'): string =>
 			color: var(--accent-text);
 		}
 
-		.timeline-item__body {
-			min-width: 0;
-		}
-
 		.timeline-title {
 			display: inline-block;
+			min-width: 0;
 			color: var(--heading-color);
-			font-size: clamp(1.15rem, 2.8vw, 1.45rem);
-			font-weight: 700;
+			font-size: 1rem;
+			font-weight: 600;
 			line-height: 1.45;
 			transition: color var(--duration-fast) var(--ease-out);
 		}
@@ -560,80 +449,11 @@ const typeLabel = (type: 'article' | 'note'): string =>
 			color: var(--accent-text);
 		}
 
-		.timeline-desc {
-			margin: 0.55rem 0 0;
-			color: var(--muted);
-			font-size: 0.95rem;
-			line-height: 1.85;
-		}
-
-		.timeline-tags {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.2rem 0.8rem;
-			margin: 0.7rem 0 0;
-			padding: 0;
-			list-style: none;
-		}
-
-		.timeline-tags li {
-			margin: 0;
-		}
-
-		.timeline-tag {
-			color: var(--muted);
-			font-family: var(--mono);
-			font-size: 0.74rem;
-			letter-spacing: 0.04em;
-		}
-
-		.timeline-tag:hover,
-		.timeline-tag:focus-visible {
-			color: var(--accent-text);
-		}
-
 		.timeline-empty {
 			margin: 0;
 			padding: 3rem 0;
 			color: var(--muted);
 			text-align: center;
-		}
-
-		/* 密：只留日期 / 类型 / 标题一行 */
-		.timeline-body[data-density='compact'] .timeline-item {
-			grid-template-columns: 3.9rem 2.9rem minmax(0, 1fr);
-			align-items: baseline;
-			column-gap: 1rem;
-			padding: 0.7rem 0;
-		}
-
-		.timeline-body[data-density='compact'] .timeline-item + .timeline-item {
-			border-top: 0;
-		}
-
-		.timeline-body[data-density='compact'] .timeline-item::before {
-			top: 1.1rem;
-			left: calc(-1.5rem - 5.5px);
-			width: 6px;
-			height: 6px;
-		}
-
-		.timeline-body[data-density='compact'] .timeline-item__meta {
-			display: contents;
-		}
-
-		.timeline-body[data-density='compact'] .timeline-type {
-			justify-self: start;
-		}
-
-		.timeline-body[data-density='compact'] .timeline-title {
-			font-size: 1rem;
-			font-weight: 600;
-		}
-
-		.timeline-body[data-density='compact'] .timeline-desc,
-		.timeline-body[data-density='compact'] .timeline-tags {
-			display: none;
 		}
 
 		@media (max-width: 560px) {
@@ -660,42 +480,14 @@ const typeLabel = (type: 'article' | 'note'): string =>
 			}
 
 			.timeline-item {
-				grid-template-columns: minmax(0, 1fr);
-				row-gap: 0.5rem;
-				padding: 1.35rem 0;
-			}
-
-			.timeline-item::before {
-				top: 1.7rem;
-				left: calc(-1.1rem - 6.5px);
-			}
-
-			.timeline-item__meta {
-				flex-direction: row;
-				align-items: center;
-				gap: 0.6rem;
-				padding-top: 0;
-			}
-
-			.timeline-body[data-density='compact'] .timeline-item {
 				grid-template-columns: 3.6rem 2.9rem minmax(0, 1fr);
 				column-gap: 0.6rem;
 				padding: 0.65rem 0;
 			}
 
-			.timeline-body[data-density='compact'] .timeline-item::before {
+			.timeline-item::before {
 				top: 0.95rem;
 				left: calc(-1.1rem - 5.5px);
-			}
-		}
-
-		@media (prefers-reduced-motion: reduce) {
-			.timeline-body {
-				transition: none;
-			}
-
-			.timeline-body.is-leaving {
-				opacity: 1;
 			}
 		}
 	</style>
@@ -750,90 +542,18 @@ const typeLabel = (type: 'article' | 'note'): string =>
 
 		const timelineBody =
 			document.querySelector<HTMLElement>('[data-timeline]');
-		const densityButtons = Array.from(
-			document.querySelectorAll<HTMLButtonElement>('[data-density-btn]'),
+		const reduceMotion = window.matchMedia(
+			'(prefers-reduced-motion: reduce)',
 		);
 
-		if (timelineBody && densityButtons.length > 0) {
-			const reduceMotion = window.matchMedia(
-				'(prefers-reduced-motion: reduce)',
-			);
-			const storageKey = 'timeline-density';
-			let timer: number | undefined;
-
-			const replay = (): void => {
-				timelineBody.classList.remove('is-entering');
-				void timelineBody.offsetWidth;
-				timelineBody.classList.add('is-entering');
-			};
-
-			const commit = (density: string, animate: boolean): void => {
-				timelineBody.dataset.density = density;
-
-				for (const button of densityButtons) {
-					button.setAttribute(
-						'aria-pressed',
-						String(button.dataset.densityBtn === density),
-					);
-				}
-
-				try {
-					window.localStorage.setItem(storageKey, density);
-				} catch {
-					// 隐私模式下可能不可写，忽略
-				}
-
-				if (animate) {
-					replay();
-				}
-			};
-
-			const setDensity = (density: string, animate: boolean): void => {
-				window.clearTimeout(timer);
-
-				if (!animate || reduceMotion.matches) {
-					timelineBody.classList.remove('is-leaving');
-					commit(density, false);
-					return;
-				}
-
-				timelineBody.classList.add('is-leaving');
-				timer = window.setTimeout(() => {
-					timelineBody.classList.remove('is-leaving');
-					commit(density, true);
-				}, 160);
-			};
-
-			for (const button of densityButtons) {
-				button.addEventListener('click', () => {
-					const next = button.dataset.densityBtn;
-
-					if (!next || next === timelineBody.dataset.density) {
-						return;
-					}
-
-					setDensity(next, true);
-				});
-			}
-
-			let saved: string | null = null;
-
-			try {
-				saved = window.localStorage.getItem(storageKey);
-			} catch {
-				// 隐私模式下可能不可读，忽略
-			}
-
-			if (saved === 'loose' || saved === 'compact') {
-				commit(saved, false);
-			}
-
-			if (
-				document.documentElement.dataset.variant === 'motion' &&
-				!reduceMotion.matches
-			) {
-				replay();
-			}
+		if (
+			timelineBody &&
+			document.documentElement.dataset.variant === 'motion' &&
+			!reduceMotion.matches
+		) {
+			timelineBody.classList.remove('is-entering');
+			void timelineBody.offsetWidth;
+			timelineBody.classList.add('is-entering');
 		}
 	</script>
 </BaseLayout>

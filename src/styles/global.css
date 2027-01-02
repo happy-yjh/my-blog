@@ -1570,7 +1570,7 @@ html[data-variant] .nav-directory:focus-within>.nav-directory__panel{
 .nav-directory__total{color:var(--muted);font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;white-space:nowrap}
 @media (max-width:860px){.nav-directory__panel{display:none!important}}
 
-/* 时间线密度切换：A 静态淡入 .3s；B 行错峰淡入 .46s */
+/* 时间线入场：A 静态淡入 .3s；B 行错峰淡入 .46s */
 @keyframes timeline-fade{from{opacity:0}to{opacity:1}}
 @keyframes timeline-row-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 html[data-variant='paper'] .timeline-body.is-entering{animation:timeline-fade .3s cubic-bezier(.22,1,.36,1) both}
