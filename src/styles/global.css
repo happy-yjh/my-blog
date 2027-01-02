@@ -1310,3 +1310,8 @@ html[data-variant='paper'] .latest-tags{display:none!important}
 html[data-variant='paper'] .latest-arrow{color:var(--accent-text)!important}
 html[data-variant='paper'] .latest-type{display:block;margin-bottom:.35rem}
 @media(max-width:640px){html[data-variant='paper'] .latest-link{grid-template-columns:2.2rem minmax(0,1fr)}html[data-variant='paper'] .latest-date{grid-column:2}html[data-variant='paper'] .latest-content{grid-column:2}html[data-variant='paper'] .latest-arrow{display:none}}
+html[data-variant='paper'] .page.home-page .latest-link{grid-template-columns:3rem 7.5rem minmax(0,1fr) 2rem!important;gap:1rem!important}
+html[data-variant='paper'] .page.home-page .latest-date{grid-column:2}
+html[data-variant='paper'] .page.home-page .latest-content{grid-column:3}
+html[data-variant='paper'] .page.home-page .latest-arrow{grid-column:4}
+@media(max-width:640px){html[data-variant='paper'] .page.home-page .latest-link{grid-template-columns:2.2rem minmax(0,1fr)!important}html[data-variant='paper'] .page.home-page .latest-date,html[data-variant='paper'] .page.home-page .latest-content{grid-column:2}}
