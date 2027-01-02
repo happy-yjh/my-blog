@@ -50,6 +50,254 @@ const siteDays = earliestPubDate
       ),
     )
   : 0;
+import doubanCache from '../data/douban-cache.json';
+
+// ---------- 变体首页：近期笔墨的相对时间（>30 天显示日期） ----------
+const todayUtcMs = toUtcDay(new Date());
+
+const relativeLabel = (date: Date): string => {
+  const days = Math.max(0, Math.floor((todayUtcMs - toUtcDay(date)) / DAY_MS));
+
+  if (days === 0) return '今天';
+  if (days === 1) return '昨天';
+  if (days <= 30) return `${days} 天前`;
+
+  return formatDate(date);
+};
+
+const writingEntries = latestPosts.map((post, index) => ({
+  post,
+  no: String(index + 1).padStart(2, '0'),
+  typeLabel: post.data.type === 'note' ? '笔记' : '文章',
+  relative: relativeLabel(post.data.pubDate),
+  iso: post.data.pubDate.toISOString(),
+}));
+
+// ---------- 变体首页：近 12 个月时间轴（真实文章日期） ----------
+const nowDate = new Date();
+const axisEndMs = toUtcDay(nowDate);
+const axisStartMs = Date.UTC(
+  nowDate.getUTCFullYear() - 1,
+  nowDate.getUTCMonth(),
+  nowDate.getUTCDate(),
+);
+const axisSpanMs = Math.max(DAY_MS, axisEndMs - axisStartMs);
+
+const axisPercent = (ms: number): number =>
+  Math.min(100, Math.max(0, ((ms - axisStartMs) / axisSpanMs) * 100));
+
+const axisPosts = allPosts
+  .filter((post) => {
+    const ms = toUtcDay(post.data.pubDate);
+    return ms >= axisStartMs && ms <= axisEndMs;
+  })
+  .map((post) => ({
+    href: getPostUrl(post.id),
+    title: post.data.title,
+    date: formatDate(post.data.pubDate),
+    left: Number(axisPercent(toUtcDay(post.data.pubDate)).toFixed(2)),
+  }));
+
+const yearPostCount = axisPosts.length;
+
+// 季节：按轴上真实月份分段，标注在对应位置
+const seasonOfMonth = (month: number): string =>
+  month >= 3 && month <= 5
+    ? '春'
+    : month >= 6 && month <= 8
+      ? '夏'
+      : month >= 9 && month <= 11
+        ? '秋'
+        : '冬';
+
+type SeasonRun = { label: string; start: number; end: number };
+
+const seasonRuns: SeasonRun[] = [];
+
+{
+  let cursor = Date.UTC(
+    nowDate.getUTCFullYear() - 1,
+    nowDate.getUTCMonth(),
+    1,
+  );
+  const lastMonth = Date.UTC(
+    nowDate.getUTCFullYear(),
+    nowDate.getUTCMonth(),
+    1,
+  );
+
+  while (cursor <= lastMonth) {
+    const monthDate = new Date(cursor);
+    const label = seasonOfMonth(monthDate.getUTCMonth() + 1);
+    const next = Date.UTC(
+      monthDate.getUTCFullYear(),
+      monthDate.getUTCMonth() + 1,
+      1,
+    );
+    const start = Math.max(cursor, axisStartMs);
+    const end = Math.min(next, axisEndMs);
+    const previous = seasonRuns[seasonRuns.length - 1];
+
+    if (previous && previous.label === label) {
+      previous.end = end;
+    } else {
+      seasonRuns.push({ label, start, end });
+    }
+
+    cursor = next;
+  }
+}
+
+const seasonMarks = seasonRuns.map((run) => ({
+  label: run.label,
+  left: Number(
+    Math.min(97, Math.max(3, axisPercent((run.start + run.end) / 2))).toFixed(2),
+  ),
+}));
+
+// ---------- 变体首页：豆瓣真实数据（只看「看过」，取前 3） ----------
+type DoubanRow = {
+  title: string;
+  date: string;
+  stars: number;
+  status: string;
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const readString = (
+  source: Record<string, unknown>,
+  keys: readonly string[],
+): string => {
+  for (const key of keys) {
+    const value = source[key];
+
+    if (typeof value === 'string' && value.trim() !== '') {
+      return value.trim();
+    }
+
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return String(value);
+    }
+  }
+
+  return '';
+};
+
+const readNumber = (
+  source: Record<string, unknown>,
+  keys: readonly string[],
+): number | null => {
+  for (const key of keys) {
+    const value = source[key];
+
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return value;
+    }
+
+    if (typeof value === 'string') {
+      const stars = (value.match(/★/g) ?? []).length;
+
+      if (stars > 0) return stars;
+
+      const parsed = Number.parseFloat(value.replace(/[^\d.]/g, ''));
+
+      if (Number.isFinite(parsed)) return parsed;
+    }
+
+    if (isRecord(value)) {
+      const nested = readNumber(value, [
+        'value',
+        'star',
+        'stars',
+        'score',
+        'rating',
+      ]);
+
+      if (nested !== null) return nested;
+    }
+  }
+
+  return null;
+};
+
+const normalizeDate = (value: string): string => {
+  if (value === '') return '';
+
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+
+  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+
+  const parsed = new Date(value);
+
+  if (Number.isNaN(parsed.valueOf())) return value;
+
+  return `${parsed.getUTCFullYear()}-${String(parsed.getUTCMonth() + 1).padStart(2, '0')}-${String(parsed.getUTCDate()).padStart(2, '0')}`;
+};
+
+const doubanSource: unknown = doubanCache;
+
+const doubanRows: unknown[] = (() => {
+  if (Array.isArray(doubanSource)) return doubanSource;
+
+  if (isRecord(doubanSource)) {
+    for (const key of [
+      'items',
+      'data',
+      'list',
+      'records',
+      'entries',
+      'collections',
+      'subjects',
+    ]) {
+      const value = doubanSource[key];
+
+      if (Array.isArray(value)) return value;
+    }
+  }
+
+  return [];
+})();
+
+const doubanWatched: DoubanRow[] = doubanRows
+  .filter(isRecord)
+  .map((row) => {
+    const subject = isRecord(row.subject) ? row.subject : null;
+    const title =
+      readString(row, ['title', 'name', 'subjectTitle']) ||
+      (subject ? readString(subject, ['title', 'name']) : '');
+    const status = readString(row, [
+      'status',
+      'state',
+      'collection',
+      'markStatus',
+    ]);
+    const date = normalizeDate(
+      readString(row, [
+        'date',
+        'markDate',
+        'watchDate',
+        'pubDate',
+        'createdAt',
+        'updatedAt',
+        'time',
+        'day',
+      ]),
+    );
+    const rating =
+      readNumber(row, ['rating', 'star', 'stars', 'score', 'myRating']) ??
+      (subject ? readNumber(subject, ['rating', 'star', 'score']) : null);
+
+    return {
+      title,
+      date,
+      stars: rating === null ? 0 : Math.min(5, Math.max(0, Math.round(rating))),
+      status,
+    };
+  })
+  .filter((item) => item.status === '看过' && item.title !== '')
+  .slice(0, 3);
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
@@ -1743,185 +1991,1423 @@ const siteDays = earliestPubDate
           letter-spacing: 0.04em;
         }
       }
+
+/* ======================================================================
+   变体首页：innei 结构（蓝白像素翻译）
+   满屏居中首屏 + 下滑逐段显现；A(paper) 静态，B(motion) 错峰动效。
+   ====================================================================== */
+
+html[data-variant] .page.home-page .shell {
+  width: min(1080px, calc(100% - 3rem));
+}
+
+html[data-variant] .page.home-page .hero-innei {
+  --innei-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --innei-line: color-mix(in srgb, var(--card-border) 68%, transparent);
+
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 0;
+}
+
+/* 变体下隐藏旧区块与旧页脚（旧 markup 不动） */
+html[data-variant] .page.home-page .shell > :is(
+    .hero,
+    .tag-ticker,
+    .home-section.index,
+    .home-section.latest,
+    .home-section.about
+  ) {
+  display: none !important;
+}
+
+html[data-variant] .page.home-page ~ .site-footer {
+  display: none;
+}
+
+html[data-variant] .page.home-page > .shell,
+html[data-variant] .page.home-page .shell > .hero-innei {
+  animation: none;
+}
+
+/* ---------- 首屏 ---------- */
+.page.home-page .innei-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 4.5rem);
+  min-height: calc(100svh - 4.5rem);
+  padding: clamp(2rem, 6vh, 4rem) 0 clamp(4.25rem, 10vh, 6rem);
+  text-align: center;
+}
+
+.page.home-page .innei-screen__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 44rem);
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.page.home-page .innei-avatar {
+  display: block;
+  width: 96px;
+  height: 96px;
+  max-width: 100%;
+  margin: 0;
+  border: 1px solid var(--card-border);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: none;
+  image-rendering: pixelated;
+  object-fit: cover;
+}
+
+.page.home-page .innei-hello {
+  margin: clamp(1.25rem, 3vh, 1.75rem) 0 0;
+  color: var(--heading-color);
+  font-family: var(--sans);
+  font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2.1875rem);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.page.home-page .innei-hello__name {
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.page.home-page .innei-slogan {
+  margin: clamp(1rem, 2.4vh, 1.5rem) 0 0;
+  color: var(--heading-color);
+  font-family: var(--sans);
+  font-size: clamp(1.35rem, 1rem + 2.1vw, 2rem);
+  font-weight: 800;
+  line-height: 1.55;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.page.home-page .innei-slogan em {
+  color: var(--accent-text);
+  font-style: italic;
+  font-weight: 800;
+}
+
+.page.home-page .innei-slogan .pill {
+  display: inline-block;
+  margin: 0 0.12em;
+  padding: 0.02em 0.6em 0.1em;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-full);
+  color: var(--accent-text);
+  font-size: 0.8em;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: 0.06em;
+}
+
+.page.home-page .innei-eyebrow {
+  margin: clamp(0.9rem, 2vh, 1.25rem) 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.page.home-page .innei-motto {
+  margin: clamp(1.25rem, 3vh, 1.75rem) 0 0;
+  color: var(--text-color);
+  font-family: var(--serif);
+  font-size: clamp(0.95rem, 0.9rem + 0.3vw, 1.0625rem);
+  line-height: 1.8;
+}
+
+.page.home-page .innei-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35rem 0.7rem;
+  margin: clamp(1.1rem, 2.6vh, 1.5rem) 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+  list-style: none;
+}
+
+.page.home-page .innei-counts li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  margin: 0;
+}
+
+.page.home-page .innei-counts li + li::before {
+  margin-right: 0.4rem;
+  color: var(--accent-text);
+  content: "·";
+}
+
+.page.home-page .innei-counts strong {
+  color: var(--heading-color);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.page.home-page .innei-social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: clamp(1.25rem, 3vh, 1.75rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page.home-page .innei-social li {
+  margin: 0;
+}
+
+.page.home-page .innei-social a {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--muted);
+  text-decoration: none;
+  transition:
+    color 0.2s var(--innei-ease),
+    border-color 0.2s var(--innei-ease),
+    background-color 0.2s var(--innei-ease);
+}
+
+.page.home-page .innei-social a:hover,
+.page.home-page .innei-social a:focus-visible {
+  border-color: var(--accent);
+  background: var(--surface-soft);
+  color: var(--accent-text);
+}
+
+.page.home-page .innei-social svg {
+  display: block;
+}
+
+.page.home-page .innei-cue {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(0.75rem, 2.5vh, 1.5rem);
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-left: -1.125rem;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s var(--innei-ease);
+}
+
+.page.home-page .innei-cue:hover,
+.page.home-page .innei-cue:focus-visible {
+  color: var(--accent-text);
+}
+
+.page.home-page .innei-cue svg {
+  display: block;
+}
+
+/* ---------- 下滑：近期笔墨 + 右栏 ---------- */
+.page.home-page .innei-home {
+  width: min(100%, 1080px);
+  margin: clamp(3.5rem, 8vh, 6rem) auto 0;
+  padding-top: clamp(2.5rem, 6vh, 4rem);
+  border-top: 1px solid var(--innei-line);
+  scroll-margin-top: 6rem;
+}
+
+.page.home-page .innei-home__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.page.home-page .innei-recent {
+  min-width: 0;
+}
+
+.page.home-page .innei-recent__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.page.home-page .innei-recent__kicker {
+  margin: 0;
+  color: var(--accent-text);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
+}
+
+.page.home-page .innei-recent__title {
+  margin: 0.35rem 0 0;
+  color: var(--heading-color);
+  font-family: var(--sans);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.page.home-page .innei-recent__all {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0;
+  color: var(--heading-color);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+  white-space: nowrap;
+}
+
+.page.home-page .innei-recent__all:hover,
+.page.home-page .innei-recent__all:focus-visible {
+  color: var(--accent-text);
+  text-decoration-color: var(--accent);
+}
+
+.page.home-page .innei-recent__list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page.home-page .innei-recent__list::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(1.125rem - 0.5px);
+  width: 1px;
+  background: var(--innei-line);
+}
+
+.page.home-page .innei-recent__item {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 3.5rem;
+}
+
+.page.home-page .innei-recent__link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.35rem 1rem;
+  min-width: 0;
+  padding: 1.35rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.page.home-page .innei-recent__no {
+  position: absolute;
+  top: 1.35rem;
+  left: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--accent-text);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.page.home-page .innei-recent__body {
+  display: block;
+  min-width: 0;
+}
+
+.page.home-page .innei-recent__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+}
+
+.page.home-page .innei-recent__dot {
+  color: var(--accent-text);
+}
+
+.page.home-page .innei-recent__entry {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--heading-color);
+  font-family: var(--sans);
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.35rem);
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  transition: color 0.2s var(--innei-ease);
+}
+
+.page.home-page .innei-recent__item:first-child .innei-recent__entry {
+  font-size: clamp(1.5rem, 1.2rem + 1.3vw, 2.125rem);
+  line-height: 1.3;
+}
+
+.page.home-page .innei-recent__tag {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.1rem;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-xs);
+  color: var(--accent-text);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.page.home-page .innei-recent__link:hover .innei-recent__entry,
+.page.home-page .innei-recent__link:focus-visible .innei-recent__entry {
+  color: var(--accent-text);
+}
+
+.page.home-page .innei-recent__empty {
+  margin: 0;
+  padding: 1.5rem 0 1.5rem 3.5rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+.page.home-page .innei-side {
+  display: grid;
+  gap: clamp(1.75rem, 4vh, 2.5rem);
+  min-width: 0;
+  padding-left: clamp(1.5rem, 3.5vw, 3rem);
+  border-left: 1px solid var(--innei-line);
+}
+
+.page.home-page .innei-side__block {
+  min-width: 0;
+}
+
+.page.home-page .innei-side__title {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
+}
+
+.page.home-page .innei-side__quote {
+  margin: 0;
+  color: var(--heading-color);
+  font-family: var(--serif);
+  font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.25rem);
+  line-height: 1.8;
+}
+
+.page.home-page .innei-watched {
+  display: block;
+  padding: 1.1rem 1.15rem;
+  border: 1px solid var(--innei-line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.2s var(--innei-ease),
+    background-color 0.2s var(--innei-ease);
+}
+
+.page.home-page .innei-watched:hover,
+.page.home-page .innei-watched:focus-visible {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.page.home-page .innei-watched__list {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page.home-page .innei-watched__item {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+}
+
+.page.home-page .innei-watched__name {
+  color: var(--heading-color);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.page.home-page .innei-watched__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+
+.page.home-page .innei-watched__stars {
+  color: var(--accent-text);
+  letter-spacing: 0.08em;
+}
+
+.page.home-page .innei-watched__stars i {
+  color: var(--card-border);
+  font-style: normal;
+}
+
+.page.home-page .innei-watched__empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.75;
+}
+
+.page.home-page .innei-watched__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+  color: var(--accent-text);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 笔耕不辍：近 12 个月时间轴 ---------- */
+.page.home-page .innei-season {
+  width: min(100%, 1080px);
+  margin: clamp(3.5rem, 8vh, 6rem) auto 0;
+  padding-top: clamp(2.5rem, 6vh, 4rem);
+  border-top: 1px solid var(--innei-line);
+  text-align: center;
+}
+
+.page.home-page .innei-season__title {
+  margin: 0;
+  color: var(--heading-color);
+  font-family: var(--sans);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.page.home-page .innei-axis {
+  position: relative;
+  margin: clamp(1.75rem, 4vh, 2.5rem) auto 0;
+  padding: 0 1.25rem;
+}
+
+.page.home-page .innei-axis__track {
+  position: relative;
+  height: 3rem;
+}
+
+.page.home-page .innei-axis__track::before {
+  content: "";
+  position: absolute;
+  top: 1.75rem;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--innei-line);
+}
+
+.page.home-page .innei-axis__dot {
+  position: absolute;
+  top: 1.75rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin: -0.35rem 0 0 -0.35rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  transition:
+    transform 0.2s var(--innei-ease),
+    background-color 0.2s var(--innei-ease);
+}
+
+.page.home-page .innei-axis__dot:hover,
+.page.home-page .innei-axis__dot:focus-visible {
+  transform: scale(1.35);
+  background: var(--accent-fill-hover);
+}
+
+.page.home-page .innei-axis__now {
+  position: absolute;
+  top: 0.25rem;
+  left: 100%;
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: -0.75rem;
+  border-radius: var(--radius-full);
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.page.home-page .innei-axis__seasons {
+  position: relative;
+  height: 1.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page.home-page .innei-axis__season {
+  position: absolute;
+  top: 0;
+  margin: 0;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.page.home-page .innei-season__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  margin-top: clamp(1.5rem, 4vh, 2.25rem);
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.75;
+}
+
+.page.home-page .innei-season__latest {
+  margin: 0;
+  color: var(--text-color);
+  overflow-wrap: anywhere;
+}
+
+.page.home-page .innei-season__latest a {
+  color: var(--heading-color);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.page.home-page .innei-season__latest a:hover,
+.page.home-page .innei-season__latest a:focus-visible {
+  color: var(--accent-text);
+  text-decoration-color: var(--accent);
+}
+
+.page.home-page .innei-season__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--accent-text);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- 页脚编号分组 ---------- */
+.page.home-page .innei-footer {
+  width: min(100%, 1080px);
+  margin: clamp(3.5rem, 8vh, 6rem) auto 0;
+  padding: clamp(2.5rem, 6vh, 3.5rem) 0 clamp(2rem, 5vh, 3rem);
+  border-top: 1px solid var(--innei-line);
+}
+
+.page.home-page .innei-footer__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.9rem;
+}
+
+.page.home-page .innei-footer__brand {
+  margin: 0;
+  color: var(--heading-color);
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.page.home-page .innei-footer__tagline {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 0.88rem;
+  font-style: italic;
+  line-height: 1.75;
+}
+
+.page.home-page .innei-footer__cols {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.75rem 1.25rem;
+  margin-top: clamp(1.75rem, 4vh, 2.5rem);
+}
+
+.page.home-page .innei-footer__col {
+  min-width: 0;
+}
+
+.page.home-page .innei-footer__heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  color: var(--heading-color);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.page.home-page .innei-footer__no {
+  color: var(--accent-text);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.page.home-page .innei-footer__list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page.home-page .innei-footer__list li {
+  margin: 0;
+}
+
+.page.home-page .innei-footer__list a {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.75;
+  text-decoration: none;
+}
+
+.page.home-page .innei-footer__list a:hover,
+.page.home-page .innei-footer__list a:focus-visible {
+  color: var(--accent-text);
+}
+
+.page.home-page .innei-footer__themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.page.home-page .innei-footer__theme {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  transition:
+    border-color 0.2s var(--innei-ease),
+    background-color 0.2s var(--innei-ease),
+    color 0.2s var(--innei-ease);
+}
+
+.page.home-page .innei-footer__theme:hover,
+.page.home-page .innei-footer__theme:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.page.home-page .innei-footer__theme[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* ---------- 动效：B(motion) ---------- */
+@keyframes innei-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes innei-scroll-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes innei-cue-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+/* 未加 js-reveal（无 JS / 非 B 变体）时：内容直接可见、无入场动画 */
+html[data-variant='motion'] .page.home-page .hero-innei [data-innei-reveal] {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+html[data-variant='motion'].js-reveal
+  .page.home-page
+  .hero-innei
+  [data-innei-reveal] {
+  opacity: 0;
+  animation: innei-hero-rise 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--innei-delay, 0ms);
+}
+
+html[data-variant='motion'].js-reveal
+  .page.home-page
+  [data-scroll-reveal] {
+  opacity: 0;
+  transform: translateY(1.5rem);
+}
+
+html[data-variant='motion'].js-reveal
+  .page.home-page
+  [data-scroll-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  animation: innei-scroll-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+html[data-variant='motion'] .page.home-page .innei-cue svg {
+  animation: innei-cue-bob 1.8s steps(2, jump-none) infinite;
+}
+
+/* A(paper)：无任何入场 / 滚动动效 */
+html[data-variant='paper'] .page.home-page .hero-innei :is(
+    [data-innei-reveal],
+    [data-scroll-reveal]
+  ) {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+html[data-variant='paper'] .page.home-page .innei-cue svg {
+  animation: none;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 860px) {
+  .page.home-page .innei-home__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page.home-page .innei-side {
+    padding-top: 2rem;
+    padding-left: 0;
+    border-top: 1px solid var(--innei-line);
+    border-left: 0;
+  }
+
+  .page.home-page .innei-footer__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-variant] .page.home-page .shell {
+    width: calc(100% - 2rem);
+  }
+
+  .page.home-page .innei-avatar {
+    width: 72px;
+    height: 72px;
+  }
+
+  .page.home-page .innei-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+  }
+
+  .page.home-page .innei-recent__head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .page.home-page .innei-recent__item {
+    padding-left: 3rem;
+  }
+
+  .page.home-page .innei-recent__link {
+    gap: 0.35rem 0.75rem;
+    padding: 1.2rem 0;
+  }
+
+  .page.home-page .innei-recent__no {
+    top: 1.2rem;
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.68rem;
+  }
+
+  .page.home-page .innei-recent__list::before {
+    left: calc(1rem - 0.5px);
+  }
+
+  .page.home-page .innei-recent__empty {
+    padding-left: 3rem;
+  }
+
+  .page.home-page .innei-axis {
+    padding: 0 1rem;
+  }
+
+  .page.home-page .innei-axis__season {
+    font-size: 0.75rem;
+  }
+
+  .page.home-page .innei-season__foot {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+}
+
+/* ---------- 减少动画：位移与隐藏全部关闭 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-variant] .page.home-page .hero-innei [data-innei-reveal],
+  html[data-variant] .page.home-page [data-scroll-reveal],
+  html[data-variant] .page.home-page [data-scroll-reveal].is-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  html[data-variant] .page.home-page .innei-cue svg {
+    animation: none !important;
+  }
+
+  html[data-variant] .page.home-page :is(
+      .innei-social a,
+      .innei-cue,
+      .innei-recent__entry,
+      .innei-watched,
+      .innei-axis__dot,
+      .innei-footer__theme
+    ) {
+    transition: none !important;
+  }
+
+  html[data-variant] .page.home-page .innei-axis__dot:hover,
+  html[data-variant] .page.home-page .innei-axis__dot:focus-visible {
+    transform: none !important;
+  }
+}
     </style>
   </Fragment>
 
   <main class="page home-page" id="main-content">
 
     <div class="shell">
-      <section
-        class="hero-innei"
-        aria-labelledby="innei-home-title"
+<section class="hero-innei" aria-labelledby="innei-home-title">
+  <div class="innei-screen">
+    <div class="innei-screen__inner">
+      <img
+        class="innei-avatar"
+        src="/favicon.svg"
+        alt="像素锦鲤头像"
+        width="96"
+        height="96"
+        loading="eager"
+        decoding="async"
+        data-innei-reveal
+        style="--innei-delay: 0ms;"
+      />
+
+      <h1
+        class="innei-hello"
+        id="innei-home-title"
+        data-innei-reveal
+        style="--innei-delay: 70ms;"
       >
-        <div
-          class="innei-status"
-          data-innei-reveal
-          style="--innei-delay: 80ms;"
+        Hi，我是<span class="innei-hello__name">浪浪山小鱼</span>
+      </h1>
+
+      <p
+        class="innei-slogan"
+        data-innei-reveal
+        style="--innei-delay: 140ms;"
+      >
+        记录<em>技术沉淀</em>与开发笔记，也整理<span class="pill">生活切片</span>
+      </p>
+
+      <p
+        class="innei-eyebrow"
+        data-innei-reveal
+        style="--innei-delay: 210ms;"
+      >
+        PERSONAL NOTES · TOOLS · LIFE SLICES
+      </p>
+
+      <p
+        class="innei-motto"
+        data-innei-reveal
+        style="--innei-delay: 280ms;"
+      >
+        「{SITE_DESCRIPTION}」
+      </p>
+
+      <ul
+        class="innei-counts"
+        aria-label="站点统计"
+        data-innei-reveal
+        style="--innei-delay: 350ms;"
+      >
+        <li>
+          <strong>{postCount}</strong>
+          <span>篇</span>
+        </li>
+        <li>
+          <strong>{wordCountLabel}</strong>
+          <span>字</span>
+        </li>
+        <li>
+          <strong>{siteDays}</strong>
+          <span>天</span>
+        </li>
+      </ul>
+
+      <ul
+        class="innei-social"
+        aria-label="社交链接"
+        data-innei-reveal
+        style="--innei-delay: 420ms;"
+      >
+        <li>
+          <a
+            href="https://github.com/happy-yjh"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub（在新窗口打开）"
+            title="GitHub"
+          >
+            <svg
+              viewBox="0 0 16 16"
+              width="20"
+              height="20"
+              fill="currentColor"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+              ></path>
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a href="/rss.xml" aria-label="RSS 订阅" title="RSS 订阅">
+            <svg
+              viewBox="0 0 16 16"
+              width="20"
+              height="20"
+              fill="currentColor"
+              shape-rendering="crispEdges"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M2 12h2v2H2zM2 7h2v2H2zM4 9h2v2H4zM6 11h2v2H6zM2 3h2v2H2zM4 5h2v2H4zM6 7h2v2H6zM8 9h2v2H8zM10 11h2v2h-2z"
+              ></path>
+            </svg>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <a
+      class="innei-cue"
+      href="#innei-home"
+      aria-label="向下滚动，查看近期笔墨"
+      data-innei-reveal
+      style="--innei-delay: 490ms;"
+    >
+      <svg
+        viewBox="0 0 16 16"
+        width="20"
+        height="20"
+        fill="currentColor"
+        shape-rendering="crispEdges"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M7 3h2v7H7zM5 9h6v2H5zM7 11h2v2H7z"></path>
+      </svg>
+    </a>
+  </div>
+
+  <div class="innei-home" id="innei-home">
+    <div class="innei-home__grid">
+      <section class="innei-recent" aria-labelledby="innei-recent-title">
+        <header class="innei-recent__head" data-scroll-reveal>
+          <div>
+            <p class="innei-recent__kicker">RECENT WRITING</p>
+            <h2 class="innei-recent__title" id="innei-recent-title">
+              近期笔墨
+            </h2>
+          </div>
+
+          <a class="innei-recent__all" href="/blog">
+            全部文章
+            <span aria-hidden="true">→</span>
+          </a>
+        </header>
+
+        {
+          writingEntries.length > 0 ? (
+            <ol class="innei-recent__list">
+              {writingEntries.map((entry, index) => (
+                <li
+                  class="innei-recent__item"
+                  data-scroll-reveal
+                  style={`--reveal-delay: ${index * 70}ms;`}
+                >
+                  <a
+                    class="innei-recent__link"
+                    href={getPostUrl(entry.post.id)}
+                  >
+                    <span class="innei-recent__no" aria-hidden="true">
+                      {entry.no}
+                    </span>
+
+                    <span class="innei-recent__body">
+                      <span class="innei-recent__meta">
+                        <span>{entry.typeLabel}</span>
+                        <span class="innei-recent__dot" aria-hidden="true">
+                          ·
+                        </span>
+                        <time datetime={entry.iso}>{entry.relative}</time>
+                      </span>
+
+                      <span class="innei-recent__entry">
+                        {entry.post.data.title}
+                      </span>
+                    </span>
+
+                    <span class="innei-recent__tag">{entry.typeLabel}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p class="innei-recent__empty" data-scroll-reveal>
+              还没有发布文章，稍后再来看看。
+            </p>
+          )
+        }
+      </section>
+
+      <aside class="innei-side" aria-label="一言与最近看过">
+        <section
+          class="innei-side__block"
+          aria-labelledby="innei-hitokoto-title"
+          data-scroll-reveal
+          style="--reveal-delay: 70ms;"
         >
-          <img
-            class="innei-status__badge"
-            src="/favicon.svg"
-            alt="像素锦鲤头像"
-            width="40"
-            height="40"
-            loading="eager"
-            decoding="async"
-          />
+          <h2 class="innei-side__title" id="innei-hitokoto-title">一言</h2>
+          <p class="innei-side__quote">慢慢写，慢慢记。</p>
+        </section>
 
-          <p class="innei-status__text">
-            <span class="innei-status__dot" aria-hidden="true"></span>
-            <span>System online</span>
-            <span class="innei-status__separator" aria-hidden="true">·</span>
-            <span>Koi.sys</span>
-            <span class="innei-status__separator" aria-hidden="true">·</span>
-            <span>Est. 2026</span>
-          </p>
-        </div>
-
-        <div class="innei-intro">
-          <h1
-            class="innei-title"
-            id="innei-home-title"
-            data-innei-reveal
-            style="--innei-delay: 150ms;"
-          >
-            Hi，我是<span class="innei-title__name">浪浪山小鱼</span>
-          </h1>
-
-          <p
-            class="innei-subline"
-            data-innei-reveal
-            style="--innei-delay: 220ms;"
-          >
-            building notes, tools and life slices&nbsp;
-            <span class="innei-subline__accent">with AI</span>
-          </p>
-
-          <p
-            class="innei-lead"
-            data-innei-reveal
-            style="--innei-delay: 290ms;"
-          >
-            欢迎来到我的个人数字花园。这里记录技术沉淀与开发笔记，也整理精选工具、资源导航，以及游戏和书影音的生活切片。
-          </p>
-
-          <blockquote
-            class="innei-quote"
-            data-innei-reveal
-            style="--innei-delay: 360ms;"
-          >
-            <p>「{SITE_DESCRIPTION}」</p>
-          </blockquote>
-
-          <ul
-            class="innei-stats"
-            aria-label="站点统计"
-            data-innei-reveal
-            style="--innei-delay: 430ms;"
-          >
-            <li>
-              <strong>{postCount}</strong>
-              <span>篇</span>
-            </li>
-            <li>
-              <strong>{wordCountLabel}</strong>
-              <span>字</span>
-            </li>
-            <li>
-              <strong>{siteDays}</strong>
-              <span>天</span>
-            </li>
-          </ul>
-        </div>
-
-        <div class="innei-writing">
-          <header
-            class="innei-writing__head"
-            data-innei-reveal
-            style="--innei-delay: 500ms;"
-          >
-            <div>
-              <p class="innei-writing__kicker">Recent Writing</p>
-              <h2 class="innei-writing__title" id="innei-writing-title">
-                近期笔墨
-              </h2>
-            </div>
-
-            <a class="innei-writing__all" href="/blog">
-              全部文章
-              <span aria-hidden="true">→</span>
-            </a>
-          </header>
+        <a
+          class="innei-side__block innei-watched"
+          href="/about/douban"
+          data-scroll-reveal
+          style="--reveal-delay: 140ms;"
+        >
+          <h2 class="innei-side__title">最近看过</h2>
 
           {
-            latestPosts.length > 0 ? (
-              <ol class="innei-writing__list" role="list">
-                {latestPosts.map((post, index) => (
-                  <li
-                    class="innei-writing__item"
-                    data-innei-row
-                    style={`--innei-delay: ${620 + index * 90}ms;`}
-                  >
-                    <a
-                      class="innei-writing__link"
-                      href={getPostUrl(post.id)}
-                    >
-                      <span class="innei-writing__no" aria-hidden="true">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
+            doubanWatched.length > 0 ? (
+              <ul class="innei-watched__list">
+                {doubanWatched.map((item) => (
+                  <li class="innei-watched__item">
+                    <span class="innei-watched__name">{item.title}</span>
 
-                      <span class="innei-writing__meta">
-                        <span class="innei-writing__type">
-                          {post.data.type === 'note' ? '笔记' : '文章'}
-                        </span>
-                        <time
-                          class="innei-writing__date"
-                          datetime={post.data.pubDate.toISOString()}
+                    <span class="innei-watched__meta">
+                      {item.date !== '' && (
+                        <time datetime={item.date}>{item.date}</time>
+                      )}
+
+                      {item.stars > 0 && (
+                        <span
+                          class="innei-watched__stars"
+                          role="img"
+                          aria-label={`评分 ${item.stars} 星`}
                         >
-                          {formatDate(post.data.pubDate)}
-                        </time>
-                      </span>
-
-                      <span class="innei-writing__content">
-                        <h3 class="innei-writing__entry-title">
-                          <span class="innei-writing__entry-title-text">
-                            {post.data.title}
+                          <span aria-hidden="true">
+                            {'★'.repeat(item.stars)}
                           </span>
-                        </h3>
-                        <span class="innei-writing__description">
-                          {post.data.description}
+                          <i aria-hidden="true">{'☆'.repeat(5 - item.stars)}</i>
                         </span>
-                      </span>
-                    </a>
+                      )}
+                    </span>
                   </li>
                 ))}
-              </ol>
+              </ul>
             ) : (
-              <p
-                class="innei-writing__empty"
-                data-innei-reveal
-                style="--innei-delay: 620ms;"
-              >
-                还没有发布文章，稍后再来看看。
-              </p>
+              <p class="innei-watched__empty">还没有标记「看过」的书影音。</p>
             )
           }
-        </div>
 
-        <nav
-          class="innei-links"
-          aria-label="首页快捷入口"
-          data-innei-reveal
-          style="--innei-delay: 890ms;"
-        >
-          <a href="/blog">
-            阅读技术博客
-            <span class="innei-links__arrow" aria-hidden="true">→</span>
-          </a>
-          <span class="innei-links__divider" aria-hidden="true">/</span>
-          <a href="/about">认识一下我</a>
-        </nav>
-      </section>
+          <span class="innei-watched__more">
+            全部记录
+            <span aria-hidden="true">→</span>
+          </span>
+        </a>
+      </aside>
+    </div>
+  </div>
+
+  <section class="innei-season" aria-labelledby="innei-season-title">
+    <h2
+      class="innei-season__title"
+      id="innei-season-title"
+      data-scroll-reveal
+    >
+      笔耕不辍
+    </h2>
+
+    <div class="innei-axis" data-scroll-reveal style="--reveal-delay: 70ms;">
+      <div class="innei-axis__track">
+        {
+          axisPosts.map((item) => (
+            <a
+              class="innei-axis__dot"
+              href={item.href}
+              style={`left: ${item.left}%;`}
+              title={item.title}
+              aria-label={`${item.title}（${item.date}）`}
+            ></a>
+          ))
+        }
+
+        <span class="innei-axis__now" aria-hidden="true">今</span>
+      </div>
+
+      <ul class="innei-axis__seasons" aria-label="季节">
+        {
+          seasonMarks.map((mark) => (
+            <li class="innei-axis__season" style={`left: ${mark.left}%;`}>
+              {mark.label}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div
+      class="innei-season__foot"
+      data-scroll-reveal
+      style="--reveal-delay: 140ms;"
+    >
+      {
+        latestPosts.length > 0 && (
+          <p class="innei-season__latest">
+            近作 ·{' '}
+            <a href={getPostUrl(latestPosts[0].id)}>
+              {latestPosts[0].data.title}
+            </a>
+          </p>
+        )
+      }
+
+      <a class="innei-season__more" href="/timeline">
+        近一年 {yearPostCount} 篇 · 翻阅完整时间线
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <footer class="innei-footer">
+    <div class="innei-footer__top" data-scroll-reveal>
+      <p class="innei-footer__brand">浪浪山小鱼</p>
+      <p class="innei-footer__tagline"><em>记录、整理、慢慢生长</em></p>
+    </div>
+
+    <nav
+      class="innei-footer__cols"
+      aria-label="页脚导航"
+      data-scroll-reveal
+      style="--reveal-delay: 70ms;"
+    >
+      <div class="innei-footer__col">
+        <h2 class="innei-footer__heading">
+          <span class="innei-footer__no">01</span>关于
+        </h2>
+        <ul class="innei-footer__list">
+          <li><a href="/about">关于我</a></li>
+          <li><a href="/about/douban">豆瓣</a></li>
+        </ul>
+      </div>
+
+      <div class="innei-footer__col">
+        <h2 class="innei-footer__heading">
+          <span class="innei-footer__no">02</span>更多
+        </h2>
+        <ul class="innei-footer__list">
+          <li><a href="/blog">博客</a></li>
+          <li><a href="/timeline">时光</a></li>
+          <li><a href="/links">网站推荐</a></li>
+        </ul>
+      </div>
+
+      <div class="innei-footer__col">
+        <h2 class="innei-footer__heading">
+          <span class="innei-footer__no">03</span>联系
+        </h2>
+        <ul class="innei-footer__list">
+          <li>
+            <a
+              href="https://github.com/happy-yjh"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="innei-footer__col">
+        <h2 class="innei-footer__heading">
+          <span class="innei-footer__no">04</span>关注
+        </h2>
+        <ul class="innei-footer__list">
+          <li><a href="/rss.xml">RSS 订阅</a></li>
+          <li><a href="/search">搜索</a></li>
+        </ul>
+      </div>
+
+      <div class="innei-footer__col">
+        <h2 class="innei-footer__heading">
+          <span class="innei-footer__no">05</span>版式
+        </h2>
+        <div class="innei-footer__themes" role="group" aria-label="主题">
+          <button
+            type="button"
+            class="innei-footer__theme"
+            data-theme-choice="light"
+            aria-pressed="false"
+          >
+            浅色
+          </button>
+          <button
+            type="button"
+            class="innei-footer__theme"
+            data-theme-choice="dark"
+            aria-pressed="false"
+          >
+            深色
+          </button>
+        </div>
+      </div>
+    </nav>
+  </footer>
+</section>
 
       <section class="hero" aria-labelledby="home-title">
         <div class="hero-bar">
@@ -2169,5 +3655,91 @@ const siteDays = earliestPubDate
         </div>
       </section>
     </div>
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+
+    /* ---------- 主题：与现有 ThemeToggle 同键 ---------- */
+    const THEME_KEY = 'theme-preference';
+    const themeButtons = Array.from(
+      document.querySelectorAll('.page.home-page [data-theme-choice]'),
+    );
+
+    const currentTheme = () =>
+      root.dataset.theme === 'dark' || root.classList.contains('dark')
+        ? 'dark'
+        : 'light';
+
+    const syncThemeButtons = () => {
+      const theme = currentTheme();
+
+      for (const button of themeButtons) {
+        button.setAttribute(
+          'aria-pressed',
+          String(button.dataset.themeChoice === theme),
+        );
+      }
+    };
+
+    const applyTheme = (theme) => {
+      root.dataset.theme = theme;
+      root.classList.toggle('dark', theme === 'dark');
+
+      try {
+        localStorage.setItem(THEME_KEY, theme);
+      } catch {}
+
+      syncThemeButtons();
+    };
+
+    for (const button of themeButtons) {
+      button.addEventListener('click', () => {
+        applyTheme(button.dataset.themeChoice === 'dark' ? 'dark' : 'light');
+      });
+    }
+
+    syncThemeButtons();
+
+    if ('MutationObserver' in window) {
+      new MutationObserver(syncThemeButtons).observe(root, {
+        attributes: true,
+        attributeFilter: ['data-theme', 'class'],
+      });
+    }
+
+    /* ---------- 动效：仅 B 变体 + 脚本就绪（js-reveal） ---------- */
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+
+    if (
+      root.dataset.variant === 'motion' &&
+      !reduceMotion &&
+      'IntersectionObserver' in window
+    ) {
+      root.classList.add('js-reveal');
+
+      const targets = document.querySelectorAll(
+        '.page.home-page [data-scroll-reveal]',
+      );
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+
+            entry.target.classList.add('is-in');
+            observer.unobserve(entry.target);
+          }
+        },
+        { threshold: 0.15 },
+      );
+
+      for (const target of targets) {
+        observer.observe(target);
+      }
+    }
+  })();
+</script>
   </main>
 </BaseLayout>
