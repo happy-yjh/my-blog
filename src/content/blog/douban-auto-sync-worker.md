@@ -3,6 +3,7 @@ title: '基于 Cloudflare Worker 的豆瓣数据定时同步方案'
 description: '利用 Cloudflare Worker 的 Cron 触发器实现豆瓣标记数据的周期性抓取，经 GitHub API 写入仓库并触发 Pages 自动部署，构建无人工干预的数据同步链路。'
 pubDate: '2026-12-21'
 tags: ['Cloudflare', 'Worker', '自动化', '博客搭建']
+type: 'article'
 ---
 
 ## 背景

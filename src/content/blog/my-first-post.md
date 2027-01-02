@@ -3,6 +3,7 @@ title: '我的第一篇技术学习笔记'
 description: '今天成功用 VS Code 和 Astro 搭建起了个人博客！'
 pubDate: '2026-10-05'
 tags: ['Astro', '博客搭建', '前端']
+type: 'article'
 ---
 
 ## 今日进展
