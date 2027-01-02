@@ -1305,3 +1305,8 @@ html[data-variant='motion'] .index-card:hover{transform:translateY(-6px)}
   html[data-variant='motion'] .hero,html[data-variant='motion'] .home-section,html[data-variant='motion'] .post-card,html[data-variant='motion'] .page-intro,html[data-variant='motion'] .latest-item{animation:none}
   html[data-variant='motion'] .latest-link:hover,html[data-variant='motion'] .index-card:hover{transform:none}
 }
+html[data-variant='paper'] .latest-link{display:grid;grid-template-columns:3rem 7.5rem minmax(0,1fr) 2rem;gap:1rem;align-items:start}
+html[data-variant='paper'] .latest-tags{display:none!important}
+html[data-variant='paper'] .latest-arrow{color:var(--accent-text)!important}
+html[data-variant='paper'] .latest-type{display:block;margin-bottom:.35rem}
+@media(max-width:640px){html[data-variant='paper'] .latest-link{grid-template-columns:2.2rem minmax(0,1fr)}html[data-variant='paper'] .latest-date{grid-column:2}html[data-variant='paper'] .latest-content{grid-column:2}html[data-variant='paper'] .latest-arrow{display:none}}
